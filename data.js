@@ -1906,6 +1906,320 @@
       }
     }
   },
+  "progressionStructures": {
+    "sat": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Engenheiro, Engenheiro Agrônomo, Químico, Arquiteto, Tecnólogo em Cooperativismo, Zootecnista, Geólogo e Geógrafo (Administração Direta — mesma estrutura).",
+      "estruturaResumo": "5 classes (A a E) × 7 níveis de referência (I a VII) = 35 posições.",
+      "classes": [
+        { "code": "E", "hint": "Doutorado" },
+        { "code": "D", "hint": "Mestrado" },
+        { "code": "C", "hint": "Especialização (≥ 360h)" },
+        { "code": "B", "hint": "Graduação + Aperfeiçoamento" },
+        { "code": "A", "hint": "Graduação (ingresso)" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Progressão Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos de efetivo exercício em cada nível + atestado de efetivo exercício e avaliação de desempenho satisfatória + cursos de capacitação (mínimo 80h-aula não cumulativas).",
+        "artigos": "Arts. 13 e 14 da Lei nº 8.428/2007"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Mudança de classe (A → E) mantendo o mesmo nível",
+        "regra": "Baseada em titulação profissional, após cumprimento do estágio probatório: 5 anos da Classe A para B (incluído probatório) e 2 anos para classes subsequentes.",
+        "artigos": "Arts. 5º, 6º (§ 2º), 11 e 12 da Lei nº 8.428/2007"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe, mantendo o mesmo nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 8.428/2007 (arts. 4º, 5º, 6º e 10–14) e Tabela Padrão SEAD/PB 2026 (p. 18)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/8817"
+    },
+    "ast": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Técnico Administrativo — Grupo Ocupacional AST (cargo único, jornada de 40h semanais — art. 15).",
+      "estruturaResumo": "6 classes (A a F) × 7 níveis de referência (I a VII) = 42 posições.",
+      "classes": [
+        { "code": "F", "hint": "Mestrado compatível" },
+        { "code": "E", "hint": "Especialização compatível" },
+        { "code": "D", "hint": "Graduação compatível" },
+        { "code": "C", "hint": "Médio/Técnico + 240h" },
+        { "code": "B", "hint": "Médio/Técnico + 160h" },
+        { "code": "A", "hint": "Nível Médio ou Técnico (ingresso)" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Progressão Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Após estágio probatório (3 anos), AED e estabilidade: aprovação nas Avaliações de Desempenho dos últimos 5 anos + cursos de capacitação com carga mínima de 40h não cumulativas.",
+        "artigos": "Arts. 19 e 23–25 da Lei nº 14.386/2026"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Mudança de classe (A → F) mantendo o mesmo nível",
+        "regra": "Após estágio probatório (3 anos), AED e estabilidade: dispensados quaisquer interstícios de tempo, mediante comprovação de capacitação ou titulação compatível (art. 9º).",
+        "artigos": "Arts. 9º, 19, 20 e 21 da Lei nº 14.386/2026"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe por capacitação/titulação, mantendo o nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 14.386/2026 (arts. 8º–10, 15 e 18–25) e Tabela Padrão SEAD/PB 2026 (págs. 17–18)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/18744"
+    },
+    "ppgg": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Técnico em Políticas Públicas e Gestão Governamental — Grupo PPGG-1100 (carreira única).",
+      "estruturaResumo": "5 classes (A a E) × 7 níveis de referência (I a VII) = 35 posições.",
+      "classes": [
+        { "code": "E", "hint": "Doutorado (defesa de tese)" },
+        { "code": "D", "hint": "Mestrado (defesa de dissertação)" },
+        { "code": "C", "hint": "Especialização (≥ 360h)" },
+        { "code": "B", "hint": "Aperfeiçoamento (≥ 280h)" },
+        { "code": "A", "hint": "Graduação (ingresso)" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Progressão Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos em cada nível + Avaliação de Desempenho satisfatória + cursos de capacitação (mínimo 80h-aula não cumulativas) + avaliação periódica de aferição de conhecimentos.",
+        "artigos": "Arts. 15 e 16 da Lei nº 8.435/2007"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Mudança de classe (A → E) mantendo o mesmo nível",
+        "regra": "Baseada em titulação (art. 6º): 5 anos da Classe A para B (incluído estágio probatório) e interstício de 2 anos para classes subsequentes.",
+        "artigos": "Arts. 6º, 13 e 14 da Lei nº 8.435/2007"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe por titulação, mantendo o mesmo nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 8.435/2007 (arts. 6º e 12–16) e Tabela Padrão SEAD/PB 2026 (p. 13)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/8824"
+    },
+    "aci": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Auditor de Contas Públicas / Auditor de Controle Interno (quadro efetivo ACI-1800, excluídas funções/gerências em comissão).",
+      "estruturaResumo": "7 classes (A a G) × 7 níveis de referência (I a VII) = 49 posições.",
+      "notaEscopo": "A Lei nº 8.698/2008 denomina ambas as modalidades como 'Promoção Funcional' (Horizontal e Vertical). A estrutura A–G × I–VII foi confirmada também na Tabela de Subsídio SEAD/PB 2026 (págs. 10–11).",
+      "classes": [
+        { "code": "G", "hint": "Classe G (topo)" },
+        { "code": "F", "hint": "Classe F" },
+        { "code": "E", "hint": "Classe E" },
+        { "code": "D", "hint": "Classe D" },
+        { "code": "C", "hint": "Classe C" },
+        { "code": "B", "hint": "Após estágio probatório" },
+        { "code": "A", "hint": "Nível Superior (ingresso)" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Promoção Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos de efetivo exercício em cada nível de referência + resultado satisfatório na Avaliação de Desempenho.",
+        "artigos": "Arts. 8º e 9º da Lei nº 8.698/2008"
+      },
+      "vertical": {
+        "titulo": "Promoção Funcional Vertical",
+        "eixo": "Mudança de classe (A → G) mantendo o mesmo nível",
+        "regra": "A→B após aprovação no estágio probatório + avaliação satisfatória nos últimos 12 meses; avanços de +1 a +4 classes conforme nova graduação, especialização (≥ 360h), mestrado ou doutorado (art. 10, II–V).",
+        "artigos": "Arts. 5º, 8º e 10 da Lei nº 8.698/2008"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I (ou salto previsto no art. 10) | mudança de classe mantendo o mesmo nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 8.698/2008 (arts. 5º e 8º–10) e Tabela Padrão SEAD/PB 2026 (págs. 10–11)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/9120"
+    },
+    "gaj": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Agente de Segurança Penitenciária / Policial Penal — Grupo Ocupacional GAJ-1700 (códigos 1701 a 1705).",
+      "estruturaResumo": "5 classes (A a E) × 7 níveis de referência (I a VII) = 35 posições.",
+      "notaEscopo": "A Lei nº 11.359/2019 denomina a mudança de classe como 'Progressão Funcional Vertical' (arts. 19–20, condicionada a vagas por classe) e a mudança de nível como 'Promoção Funcional Horizontal' (arts. 21–22).",
+      "classes": [
+        { "code": "E", "hint": "Pós-Graduação" },
+        { "code": "D", "hint": "Graduação" },
+        { "code": "C", "hint": "Superior / Tecnólogo" },
+        { "code": "B", "hint": "Médio + qualificação" },
+        { "code": "A", "hint": "Nível Médio (ingresso)" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Promoção Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos de efetivo exercício em cada nível + avaliação de desempenho satisfatória + cursos de capacitação (mínimo 40h), observadas as ressalvas dos §§ 1º e 2º do art. 22.",
+        "artigos": "Arts. 21 e 22 da Lei nº 11.359/2019"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Mudança de classe (A → E) mantendo o mesmo nível",
+        "regra": "Baseada em titulação (art. 5º), após estágio probatório e condicionada à quantidade de vagas ofertadas por classe: 5 anos da Classe A para B (incluído probatório) e mínimo de 2 anos para classes subsequentes.",
+        "artigos": "Arts. 5º, 18, 19 e 20 da Lei nº 11.359/2019"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe (respeitadas vagas e requisitos), mantendo o nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 11.359/2019 (arts. 4º–5º e 18–22) e Tabela Padrão SEAD/PB 2026 (págs. 9–10)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/13275"
+    },
+    "ospb": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Quadro de Atividade Artística (ARS, 25h) e Quadro de Apoio Artístico (AA, 25h ou 40h) — ambos compartilham a mesma matriz A–E × I–VII (arts. 11–12).",
+      "estruturaResumo": "5 classes (A a E) × 7 níveis de referência (I a VII) = 35 posições.",
+      "notaEscopo": "Os dois quadros (ARS e AA) possuem tabelas de vencimentos distintas (Anexos III e IV) e áreas de formação específicas por cargo (art. 11, I–IV), mas compartilham a mesma matriz A–E × I–VII.",
+      "classes": [
+        { "code": "E", "hint": "Doutorado (área do cargo)" },
+        { "code": "D", "hint": "Mestrado (área do cargo)" },
+        { "code": "C", "hint": "Especialização (área do cargo)" },
+        { "code": "B", "hint": "Nível Superior (área do cargo)" },
+        { "code": "A", "hint": "Nível Médio" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Progressão Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos no nível anterior + aprovação na Avaliação de Desempenho anual + cursos de capacitação validados pela SECULT.",
+        "artigos": "Arts. 22–25 da Lei nº 14.407/2026"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Mudança de classe (A → E) mantendo o mesmo nível",
+        "regra": "Dispensados quaisquer interstícios de tempo, mediante comprovação de formação ou titulação reconhecida pelo MEC e validada pela SECULT (art. 11).",
+        "artigos": "Arts. 11, 26–28 da Lei nº 14.407/2026"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe por titulação, mantendo o mesmo nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 14.407/2026 (arts. 6º, 11–12, 16 e 22–28) e Tabela Padrão SEAD/PB 2026 (págs. 18–19)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/18790"
+    },
+    "sei": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "12 cargos efetivos do Grupo SEI-2000 (Consultores, Analistas, Nível Médio e Nível Fundamental — art. 4º), todos escalonados em 3 classes (A–C) × 7 níveis (I–VII).",
+      "estruturaResumo": "3 classes (A a C) × 7 níveis de referência (I a VII) = 21 posições.",
+      "notaEscopo": "Todos os 12 cargos compartilham a grade A–C × I–VII (art. 4º, §§ 2º–3º), mas o requisito de titulação para cada classe varia conforme o nível do cargo (Consultor: Esp./Mest./Dout.; Analista: Sup./Esp. 360h/Mest.; Médio: cursos 120h/200h).",
+      "classes": [
+        { "code": "C", "hint": "3ª classe (titulação/cursos conforme cargo)" },
+        { "code": "B", "hint": "2ª classe (titulação/cursos conforme cargo)" },
+        { "code": "A", "hint": "Classe inicial de ingresso" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Progressão Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos em cada nível + avaliação de desempenho satisfatória + cursos de capacitação (mínimo 40h-aula não cumulativas; exigência perde eficácia se não houver oferta pelo Estado).",
+        "artigos": "Art. 18 (e parágrafo único) da Lei nº 8.436/2007"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Mudança de classe (A → C) mantendo o mesmo nível",
+        "regra": "Após estágio probatório, com interstício de 5 anos por classe e comprovação da titulação/capacitação específica do cargo (arts. 14–16).",
+        "artigos": "Arts. 11–16 da Lei nº 8.436/2007"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe conforme titulação do cargo, mantendo o nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 8.436/2007 (arts. 4º, 9º e 11–18) e Tabela Padrão SEAD/PB 2026 (págs. 16–17)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2007/8825/8825_texto_integral.pdf"
+    },
+    "dps": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Áreas de Jornalismo, Publicidade e Propaganda (nível superior) e Serviços Técnicos (nível médio) — todos os 12 cargos compartilham a grade A–C × I–VII (art. 5º).",
+      "estruturaResumo": "3 classes (A a C) × 7 níveis de referência (I a VII) = 21 posições.",
+      "notaEscopo": "As áreas de Nível Superior e de Serviços Técnicos possuem tabelas de vencimentos separadas na SEAD (pág. 13), mas compartilham a mesma estrutura A–C × I–VII.",
+      "classes": [
+        { "code": "C", "hint": "Classe C (topo)" },
+        { "code": "B", "hint": "Classe B" },
+        { "code": "A", "hint": "Classe A (ingresso)" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Progressão Funcional Horizontal",
+        "eixo": "Mudança de nível de referência (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos em cada nível + avaliação de desempenho satisfatória + cursos de capacitação (mínimo 40h-aula não cumulativas; exigência perde eficácia sem oferta pública).",
+        "artigos": "Art. 15 da Lei nº 7.956/2006"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Mudança de classe (A → C) mantendo o mesmo nível",
+        "regra": "Baseada em titulação/qualificação profissional e condicionada à existência de vagas (arts. 10–12).",
+        "artigos": "Arts. 5º e 10–12 da Lei nº 7.956/2006"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe (conforme requisitos e vagas), mantendo o nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 7.956/2006 (arts. 4º–5º, 8º e 10–15) e Tabela Padrão SEAD/PB 2026 (p. 13)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/8105"
+    },
+    "cehap": {
+      "type": "matrix",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Empregados efetivos do Quadro Permanente CLT da CEHAP (Grupos de Engenharia/Arquitetura, Adm./Finanças, Jurídico, Apoio Técnico e Apoio Administrativo — art. 4º).",
+      "estruturaResumo": "3 classes (A a C) × 7 níveis de referência (I a VII) = 21 posições.",
+      "notaEscopo": "Todos os cargos do Quadro Permanente CLT compartilham a grade A–C × I–VII (art. 13, parágrafo único), variando a qualificação exigida por escolaridade (Superior: Esp. 360h / Mestrado; Médio: cursos ≥ 120h).",
+      "classes": [
+        { "code": "C", "hint": "Classe C (Mestrado / qualificação)" },
+        { "code": "B", "hint": "Classe B (Esp. 360h / cursos 120h)" },
+        { "code": "A", "hint": "Classe A (ingresso)" }
+      ],
+      "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"],
+      "horizontal": {
+        "titulo": "Progressão Funcional Horizontal",
+        "eixo": "Movimentação de uma referência para a seguinte (I → VII) na mesma classe",
+        "regra": "Interstício de 5 anos de efetivo exercício em cada nível de referência + resultado satisfatório na Avaliação de Desempenho anual.",
+        "artigos": "Arts. 16 e 17 da Lei nº 8.447/2008"
+      },
+      "vertical": {
+        "titulo": "Progressão Funcional Vertical",
+        "eixo": "Movimentação de classe (A → C) mantendo o mesmo nível",
+        "regra": "Baseada em titulação/qualificação (arts. 19–20): 1ª progressão vertical após 5 anos de efetivo exercício e subsequentes após 2 anos.",
+        "artigos": "Arts. 13 (p. único) e 18–20 da Lei nº 8.447/2008"
+      },
+      "comoLer": {
+        "horizontal": "A-I → A-II | mesma classe, próximo nível de referência.",
+        "vertical": "A-I → B-I | próxima classe por titulação/capacitação, mantendo o nível."
+      },
+      "fonteTitulo": "Lei Estadual nº 8.447/2008 (arts. 4º, 12–13 e 15–20 — DOE-PB 03/01/2008)",
+      "fonteUrl": "https://cehap.pb.gov.br/anexos/RH-ControleInterno/LEI%20N%C2%BA%208.447-2008%20%20-%20PCCR%20CEHAP.pdf"
+    },
+    "pge": {
+      "type": "linear",
+      "conferidoEm": "01/12/2026",
+      "cargosAbrangidos": "Procurador do Estado — códigos SEJ-301, SEJ-302 e SEJ-303 (carreira única).",
+      "estruturaResumo": "Estrutura linear em 3 classes (sem desdobramento horizontal em níveis).",
+      "steps": [
+        { "code": "2ª Classe", "sub": "SEJ-301 · Ingresso na carreira" },
+        { "code": "1ª Classe", "sub": "SEJ-302 · Promoção intermediária" },
+        { "code": "Classe Especial", "sub": "SEJ-303 · Topo da carreira" }
+      ],
+      "modalidadeUnica": {
+        "titulo": "Promoção entre classes (modalidade única)",
+        "regra": "Acesso à classe imediatamente superior processado pelo Conselho Superior da PGE segundo critérios alternativos de antiguidade e merecimento (2/3 das vagas por merecimento), exigindo 2 anos de efetivo exercício na classe de origem.",
+        "artigos": "Arts. 15, 30, 31 (§ 2º) e 32 da Lei Complementar nº 86/2008"
+      },
+      "comoLer": {
+        "linear": "2ª Classe → 1ª Classe → Classe Especial | a carreira não possui níveis horizontais; o avanço ocorre apenas por promoção entre classes."
+      },
+      "fonteTitulo": "Lei Complementar Estadual nº 86/2008 (arts. 15 e 30–32) e Tabela Padrão SEAD/PB 2026 (p. 10)",
+      "fonteUrl": "https://sapl.al.pb.leg.br/norma/9387"
+    }
+  },
   "siglaDescriptions": {
     "GAJ": "Grupo Apoio Judiciário da Administração Penitenciária",
     "ALPB": "Assembleia Legislativa da Paraíba",

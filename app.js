@@ -697,7 +697,7 @@
           ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">${escapeHtml(getAdiShortLabel(plan.impacto_adi_7218))}</span>`
           : '';
         const progRule = getProgressionForPlan(plan);
-        const matrix = (progRule && progRule.matriz) ? progRule.matriz : null;
+        const progStruct = (DATA.progressionStructures && DATA.progressionStructures[plan.id]) || null;
 
         const cargosSummaryLabel = analysis.rows.length > 0
           ? `Ver ${analysis.rows.length} ${analysis.rows.length === 1 ? 'cargo documentado' : 'cargos documentados'} e progressão`
@@ -716,35 +716,49 @@
             </ul>`
           : `<p class="plan-cargos-empty">Detalhamento nominal por cargo não cadastrado nesta síntese. Consulte a norma-base (${escapeHtml(plan.norma_base)}) para a relação completa de cargos.</p>`;
 
-        const progMiniHtml = progRule
-          ? `<div class="plan-prog-mini"><strong>Evolução (${escapeHtml(progRule.status)}):</strong> ${escapeHtml(progRule.intersticio)}</div>`
-          : `<div class="plan-prog-mini"><strong>Evolução (síntese normativa):</strong> ${escapeHtml(plan.evolucao)}</div>`;
+        const progMiniHtml = progStruct
+          ? `<div class="plan-prog-mini"><strong>Estrutura conferida (${escapeHtml(progStruct.conferidoEm)}):</strong> ${escapeHtml(progStruct.estruturaResumo)}</div>`
+          : (progRule
+            ? `<div class="plan-prog-mini"><strong>Evolução (${escapeHtml(progRule.status)}):</strong> ${escapeHtml(progRule.intersticio)}</div>`
+            : `<div class="plan-prog-mini"><strong>Evolução (síntese normativa):</strong> ${escapeHtml(plan.evolucao)}</div>`);
 
-        const miniMatrixHtml = matrix
-          ? `
+        let miniVisualHtml = '';
+        if (progStruct && progStruct.type === 'matrix') {
+          miniVisualHtml = `
             <div class="plan-mini-matrix">
-              <div class="plan-mini-matrix-title">Matriz auditada (Classe ↑ × Nível →)</div>
+              <div class="plan-mini-matrix-title">Tabela visual conferida (Classe ↑ × Nível →)</div>
               <div class="prog-matrix-scroll" style="padding:4px 0 0;">
                 <table class="prog-matrix-table prog-matrix-table-compact" aria-label="Matriz resumida de progressão">
                   <thead>
                     <tr>
-                      <th class="prog-matrix-corner">↑/→</th>
-                      ${matrix.niveis.map(function (n) { return `<th class="prog-matrix-col-head">${escapeHtml(n)}</th>`; }).join('')}
+                      <th class="prog-matrix-corner" scope="col">↑/→</th>
+                      ${progStruct.niveis.map(function (n) { return `<th class="prog-matrix-col-head" scope="col">${escapeHtml(n)}</th>`; }).join('')}
                     </tr>
                   </thead>
                   <tbody>
-                    ${matrix.classes.map(function (c) {
+                    ${progStruct.classes.map(function (c) {
                       return `<tr>
-                        <th class="prog-matrix-row-head">${escapeHtml(c)}</th>
-                        ${matrix.niveis.map(function (n) { return `<td class="prog-matrix-cell">${escapeHtml(c)}-${escapeHtml(n)}</td>`; }).join('')}
+                        <th class="prog-matrix-row-head" scope="row">${escapeHtml(c.code)}</th>
+                        ${progStruct.niveis.map(function (n) { return `<td class="prog-matrix-cell">${escapeHtml(c.code)}-${escapeHtml(n)}</td>`; }).join('')}
                       </tr>`;
                     }).join('')}
                   </tbody>
                 </table>
               </div>
             </div>
-          `
-          : '';
+          `;
+        } else if (progStruct && progStruct.type === 'linear') {
+          miniVisualHtml = `
+            <div class="plan-mini-matrix">
+              <div class="plan-mini-matrix-title">Estrutura linear conferida (${escapeHtml(progStruct.modalidadeUnica.titulo)})</div>
+              <div class="prog-linear-mini">
+                ${progStruct.steps.map(function (st, idx) {
+                  return `${idx > 0 ? '<span class="prog-linear-arrow" aria-hidden="true">→</span>' : ''}<span class="prog-linear-pill">${escapeHtml(st.code)}</span>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <article class="plan-row" data-plan-id="${escapeHtml(plan.id)}">
@@ -792,12 +806,12 @@
 
             <details class="plan-cargos-details">
               <summary class="plan-cargos-summary">${escapeHtml(cargosSummaryLabel)}</summary>
-              <div class="plan-cargos-body${matrix ? ' plan-cargos-split' : ''}">
+              <div class="plan-cargos-body${miniVisualHtml ? ' plan-cargos-split' : ''}">
                 <div class="plan-cargos-col">
                   ${cargosBodyHtml}
                   ${progMiniHtml}
                 </div>
-                ${miniMatrixHtml}
+                ${miniVisualHtml}
               </div>
             </details>
           </article>
@@ -1068,128 +1082,241 @@
       return;
     }
 
-    // ABA 3: EVOLUÇÃO NA CARREIRA
+    // ABA 3: EVOLUÇÃO NA CARREIRA (componente visual reutilizável baseado em fonte conferida)
     if (state.activeDrawerTab === 'evolucao') {
-      const progRule = getProgressionForPlan(plan);
-      const drawerMatrix = (progRule && progRule.matriz) ? progRule.matriz : null;
+      const struct = (DATA.progressionStructures && DATA.progressionStructures[plan.id]) || null;
+      const cleanSigla = formatDisplaySigla(plan.sigla);
 
-      const structuredProgHtml = progRule
-        ? `
+      if (struct && struct.type === 'matrix') {
+        const notaEscopoHtml = struct.notaEscopo
+          ? `<div class="prog-board-note">${escapeHtml(struct.notaEscopo)}</div>`
+          : '';
+
+        bodyEl.innerHTML = `
           <div class="detail-section">
-            <h3>Regras documentadas para esta carreira (${escapeHtml(progRule.status)})</h3>
-            <div class="prog-meta-pills">
-              <div class="prog-meta-pill">
-                <span class="prog-meta-pill-label">Tempo / Interstício</span>
-                <span class="prog-meta-pill-val">${escapeHtml(progRule.tempo || progRule.intersticio)}</span>
+            <div class="prog-board" data-prog-plan="${escapeHtml(plan.id)}">
+              <div class="prog-board-header">
+                <div>
+                  <div class="prog-board-kicker">PROGRESSÃO NA CARREIRA · ${escapeHtml(plan.sigla)}</div>
+                  <h3 class="prog-board-title">Uma posição combina classe e nível de referência</h3>
+                  <div class="prog-board-sub">${escapeHtml(struct.estruturaResumo)}</div>
+                </div>
+                <span class="prog-verified-badge" title="Estrutura conferida diretamente na legislação oficial">
+                  ✓ Conferido em ${escapeHtml(struct.conferidoEm)}
+                </span>
               </div>
-              <div class="prog-meta-pill">
-                <span class="prog-meta-pill-label">Escolaridade / Titulação</span>
-                <span class="prog-meta-pill-val">${escapeHtml(progRule.graduacao || 'Conforme lei-base da carreira')}</span>
-              </div>
-            </div>
 
-            <div class="prog-track">
-              <div class="prog-track-title">PROGRESSÃO HORIZONTAL (mudança de nível/referência →)</div>
-              <div class="prog-steps">
-                <div class="prog-step">
-                  <span class="prog-step-num">1</span>
-                  <div class="prog-step-text"><strong>Interstício</strong><span>${escapeHtml(progRule.tempo || progRule.intersticio)}</span></div>
+              <div class="prog-board-scope">
+                <strong>Cargos abrangidos:</strong> ${escapeHtml(struct.cargosAbrangidos)}
+              </div>
+              ${notaEscopoHtml}
+
+              <div class="prog-board-canvas">
+                <div class="prog-axes-bar" aria-label="Eixos de evolução na carreira">
+                  <div class="prog-axis-pill prog-axis-v">
+                    <span class="prog-axis-icon" aria-hidden="true">↑</span>
+                    <div class="prog-axis-copy">
+                      <strong>${escapeHtml(struct.vertical.titulo)}</strong>
+                      <span>${escapeHtml(struct.vertical.eixo)}</span>
+                    </div>
+                  </div>
+                  <div class="prog-axis-pill prog-axis-h">
+                    <span class="prog-axis-icon" aria-hidden="true">→</span>
+                    <div class="prog-axis-copy">
+                      <strong>${escapeHtml(struct.horizontal.titulo)}</strong>
+                      <span>${escapeHtml(struct.horizontal.eixo)}</span>
+                    </div>
+                  </div>
                 </div>
-                <span class="prog-step-arrow" aria-hidden="true">→</span>
-                <div class="prog-step">
-                  <span class="prog-step-num">2</span>
-                  <div class="prog-step-text"><strong>Critério na norma</strong><span>${escapeHtml(progRule.horizontal)}</span></div>
+
+                <p class="table-scroll-hint">Deslize a tabela lateralmente para visualizar todos os níveis →</p>
+
+                <div class="prog-matrix-scroll" tabindex="0" aria-label="Tabela visual interativa de progressão na carreira">
+                  <table class="prog-matrix-table prog-matrix-interactive">
+                    <caption class="sr-only">
+                      Tabela de progressão na carreira ${escapeHtml(plan.nome)}: ${escapeHtml(struct.estruturaResumo)}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th class="prog-matrix-corner prog-sticky-col" scope="col">
+                          <span class="prog-axis-v-tag">↑ Classe</span>
+                          <span class="prog-axis-h-tag">Nível →</span>
+                        </th>
+                        ${struct.niveis.map(function (n) {
+                          return `<th class="prog-matrix-col-head" scope="col">${escapeHtml(n)}</th>`;
+                        }).join('')}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${struct.classes.map(function (cls, cIdx) {
+                        return `
+                          <tr>
+                            <th class="prog-matrix-row-head prog-sticky-col" scope="row" title="${escapeHtml(cls.hint)}">
+                              <span class="prog-class-code">${escapeHtml(cls.code)}</span>
+                              <span class="prog-class-hint">${escapeHtml(cls.hint)}</span>
+                            </th>
+                            ${struct.niveis.map(function (niv, nIdx) {
+                              const posLabel = `${cls.code}-${niv}`;
+                              return `
+                                <td class="prog-matrix-cell-td">
+                                  <button
+                                    type="button"
+                                    class="prog-cell-btn"
+                                    data-prog-cell="${escapeHtml(posLabel)}"
+                                    data-class-idx="${cIdx}"
+                                    data-level-idx="${nIdx}"
+                                    aria-pressed="false"
+                                    aria-label="Posição ${escapeHtml(posLabel)}: Classe ${escapeHtml(cls.code)} — ${escapeHtml(cls.hint)}, Nível ${escapeHtml(niv)}"
+                                  >${escapeHtml(posLabel)}</button>
+                                </td>
+                              `;
+                            }).join('')}
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
                 </div>
-                <span class="prog-step-arrow" aria-hidden="true">→</span>
-                <div class="prog-step prog-step-result">
-                  <span class="prog-step-num">3</span>
-                  <div class="prog-step-text"><strong>Efeito</strong><span>Avanço horizontal na mesma classe</span></div>
+
+                <div class="prog-selection-live" id="prog-selection-live" role="status" aria-live="polite">
+                  Selecione qualquer posição da tabela (ex.: <strong>A-I</strong>) por clique ou teclado para destacar a <strong>${escapeHtml(struct.horizontal.titulo)} (→)</strong> e a <strong>${escapeHtml(struct.vertical.titulo)} (↑)</strong>.
                 </div>
               </div>
-            </div>
 
-            <div class="prog-track prog-track-vertical">
-              <div class="prog-track-title">PROMOÇÃO VERTICAL (mudança de classe ↑)</div>
-              <div class="prog-steps">
-                <div class="prog-step">
-                  <span class="prog-step-num">1</span>
-                  <div class="prog-step-text"><strong>Qualificação / Mérito</strong><span>${escapeHtml(progRule.vertical)}</span></div>
+              <div class="prog-modalities-grid">
+                <div class="prog-mod-card prog-mod-horizontal">
+                  <div class="prog-mod-head">
+                    <span class="prog-mod-symbol" aria-hidden="true">→</span>
+                    <strong>${escapeHtml(struct.horizontal.titulo)}</strong>
+                  </div>
+                  <p class="prog-mod-rule">${escapeHtml(struct.horizontal.regra)}</p>
+                  <div class="prog-mod-ref">${escapeHtml(struct.horizontal.artigos)}</div>
                 </div>
-                <span class="prog-step-arrow" aria-hidden="true">→</span>
-                <div class="prog-step">
-                  <span class="prog-step-num">2</span>
-                  <div class="prog-step-text"><strong>Requisitos</strong><span>${escapeHtml(progRule.requisitos)}</span></div>
-                </div>
-                <span class="prog-step-arrow" aria-hidden="true">→</span>
-                <div class="prog-step prog-step-result">
-                  <span class="prog-step-num">3</span>
-                  <div class="prog-step-text"><strong>Efeito</strong><span>Mudança de classe</span></div>
+
+                <div class="prog-mod-card prog-mod-vertical">
+                  <div class="prog-mod-head">
+                    <span class="prog-mod-symbol" aria-hidden="true">↑</span>
+                    <strong>${escapeHtml(struct.vertical.titulo)}</strong>
+                  </div>
+                  <p class="prog-mod-rule">${escapeHtml(struct.vertical.regra)}</p>
+                  <div class="prog-mod-ref">${escapeHtml(struct.vertical.artigos)}</div>
                 </div>
               </div>
-            </div>
 
-            <div class="info-panel" style="margin-top:12px;">
-              <strong>Estágio probatório:</strong> ${escapeHtml(progRule.estagio_probatorio)}
-            </div>
-          </div>
-        `
-        : `
-          <div class="detail-section">
-            <h3>Regras de evolução funcional</h3>
-            <div class="info-panel">
-              <strong>Síntese registrada na base:</strong> ${escapeHtml(plan.evolucao)}
-            </div>
-            <div class="info-panel info-panel-warn" style="margin-top:12px;">
-              <strong>Detalhamento estruturado pendente:</strong> esta carreira ainda não possui ficha detalhada de interstícios, critérios de avaliação e matriz de classes auditada artigo por artigo neste portal. Para não generalizar regras de outros planos, consulte diretamente a <a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>.
+              <div class="prog-board-footer">
+                <div class="prog-how-to-read">
+                  <div class="prog-how-title">COMO LER</div>
+                  <div><strong>→ Horizontal:</strong> ${escapeHtml(struct.comoLer.horizontal)}</div>
+                  <div><strong>↑ Vertical:</strong> ${escapeHtml(struct.comoLer.vertical)}</div>
+                </div>
+                <p class="prog-disclaimer">
+                  As posições exibidas ilustram a estrutura prevista na legislação e <strong>não representam direito automático</strong>: a concessão depende do cumprimento dos requisitos legais, disponibilidade/vagas quando aplicável e análise administrativa de cada caso.
+                </p>
+                <div class="prog-source-line">
+                  <strong>Fonte oficial:</strong>
+                  <a href="${escapeHtml(struct.fonteUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(struct.fonteTitulo)} ↗</a>
+                  · Conferido em ${escapeHtml(struct.conferidoEm)}
+                </div>
+              </div>
             </div>
           </div>
         `;
+        return;
+      }
 
-      const matrixHtml = drawerMatrix
-        ? `
+      if (struct && struct.type === 'linear') {
+        bodyEl.innerHTML = `
           <div class="detail-section">
-            <div class="prog-matrix-box">
-              <div class="prog-matrix-head">
-                <div class="prog-matrix-title">Matriz de Progressão Auditada (${escapeHtml(formatDisplaySigla(plan.sigla))})</div>
-                <div class="prog-matrix-sub">Fonte: ${escapeHtml((progRule && progRule.fonte_matriz) || plan.norma_base)}</div>
+            <div class="prog-board" data-prog-plan="${escapeHtml(plan.id)}">
+              <div class="prog-board-header">
+                <div>
+                  <div class="prog-board-kicker">PROGRESSÃO NA CARREIRA · ${escapeHtml(plan.sigla)}</div>
+                  <h3 class="prog-board-title">Evolução linear em classes sucessivas</h3>
+                  <div class="prog-board-sub">${escapeHtml(struct.estruturaResumo)}</div>
+                </div>
+                <span class="prog-verified-badge" title="Estrutura conferida diretamente na legislação oficial">
+                  ✓ Conferido em ${escapeHtml(struct.conferidoEm)}
+                </span>
               </div>
-              <div class="prog-matrix-axis-h">PROGRESSÃO HORIZONTAL · MUDANÇA DE NÍVEL →</div>
-              <div class="prog-matrix-scroll" tabindex="0">
-                <table class="prog-matrix-table" aria-label="Matriz auditada de progressão classe por nível">
-                  <thead>
-                    <tr>
-                      <th class="prog-matrix-corner">Classe ↑ / Nível →</th>
-                      ${drawerMatrix.niveis.map(function (n) { return `<th class="prog-matrix-col-head">${escapeHtml(n)}</th>`; }).join('')}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${drawerMatrix.classes.map(function (c) {
-                      return `<tr>
-                        <th class="prog-matrix-row-head">${escapeHtml(c)}</th>
-                        ${drawerMatrix.niveis.map(function (n) { return `<td class="prog-matrix-cell">${escapeHtml(c)}-${escapeHtml(n)}</td>`; }).join('')}
-                      </tr>`;
-                    }).join('')}
-                  </tbody>
-                </table>
+
+              <div class="prog-board-scope">
+                <strong>Cargos abrangidos:</strong> ${escapeHtml(struct.cargosAbrangidos)}
               </div>
-              <div class="prog-matrix-legend">
-                <strong>Como ler esta matriz específica:</strong>
-                <span><strong>Horizontal:</strong> avanço de nível na mesma classe (ex.: A-I → A-II), conforme interstício e avaliação previstos na lei desta carreira.</span>
-                <span><strong>Vertical:</strong> mudança de classe mantendo o nível (ex.: A-I → B-I), conforme qualificação/titulação prevista na lei desta carreira.</span>
+
+              <div class="prog-board-canvas">
+                <div class="prog-axis-h-banner">
+                  <span class="prog-axis-icon" aria-hidden="true">→</span>
+                  <span><strong>${escapeHtml(struct.modalidadeUnica.titulo.toUpperCase())}</strong></span>
+                </div>
+
+                <ol class="prog-linear-track" aria-label="Ordem linear das classes da carreira">
+                  ${struct.steps.map(function (st, idx) {
+                    return `
+                      <li class="prog-linear-step">
+                        <span class="prog-linear-num" aria-hidden="true">${idx + 1}</span>
+                        <div class="prog-linear-code">${escapeHtml(st.code)}</div>
+                        <div class="prog-linear-sub">${escapeHtml(st.sub)}</div>
+                      </li>
+                    `;
+                  }).join('')}
+                </ol>
+              </div>
+
+              <div class="prog-modalities-grid prog-modalities-single">
+                <div class="prog-mod-card prog-mod-horizontal">
+                  <div class="prog-mod-head">
+                    <span class="prog-mod-symbol" aria-hidden="true">→</span>
+                    <strong>${escapeHtml(struct.modalidadeUnica.titulo)}</strong>
+                  </div>
+                  <p class="prog-mod-rule">${escapeHtml(struct.modalidadeUnica.regra)}</p>
+                  <div class="prog-mod-ref">${escapeHtml(struct.modalidadeUnica.artigos)}</div>
+                </div>
+              </div>
+
+              <div class="prog-board-footer">
+                <div class="prog-how-to-read">
+                  <div class="prog-how-title">COMO LER</div>
+                  <div><strong>→ Progressão linear:</strong> ${escapeHtml(struct.comoLer.linear)}</div>
+                </div>
+                <p class="prog-disclaimer">
+                  A representação ilustra a estrutura prevista em lei e <strong>não constitui direito automático</strong>: a promoção depende de vaga, cumprimento dos requisitos legais e deliberação do órgão competente.
+                </p>
+                <div class="prog-source-line">
+                  <strong>Fonte oficial:</strong>
+                  <a href="${escapeHtml(struct.fonteUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(struct.fonteTitulo)} ↗</a>
+                  · Conferido em ${escapeHtml(struct.conferidoEm)}
+                </div>
               </div>
             </div>
           </div>
-        `
-        : '';
+        `;
+        return;
+      }
 
+      // Estado pendente honesto para carreiras cuja estrutura ainda não foi auditada artigo por artigo
       bodyEl.innerHTML = `
-        ${structuredProgHtml}
-        ${matrixHtml}
         <div class="detail-section">
-          <h3>Fonte normativa da evolução</h3>
+          <h3>Evolução na carreira — síntese disponível</h3>
+          <div class="info-panel">
+            ${escapeHtml(plan.evolucao)}
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Tabela visual de progressão</h3>
+          <div class="info-panel info-panel-warn">
+            <strong>Estrutura visual pendente de levantamento documental.</strong>
+            <p style="margin:8px 0 0;">
+              Para não presumir classes, níveis, interstícios nem unificar cargos com estruturas distintas, a visualização gráfica de progressão desta carreira somente será habilitada após conferência integral dos artigos e anexos na legislação vigente.
+            </p>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Fonte normativa para consulta direta</h3>
           <div class="info-panel">
             <strong>Norma-base:</strong> <a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>
-            · <button type="button" class="btn btn-ghost btn-sm" id="drawer-go-glossario" style="padding:2px 6px;min-height:auto;">Ver definições de classe, nível e interstício no Glossário →</button>
+            · <button type="button" class="btn btn-ghost btn-sm" id="drawer-go-glossario" style="padding:2px 6px;min-height:auto;">Ver definições no Glossário →</button>
           </div>
         </div>
       `;
@@ -2042,13 +2169,112 @@
       });
     });
 
-    document.getElementById('drawer-body').addEventListener('click', function (e) {
+    function handleProgressionCellSelect(cellBtn) {
+      const board = cellBtn.closest('.prog-board');
+      if (!board || !DATA || !DATA.progressionStructures) return;
+      const planId = board.dataset.progPlan;
+      const struct = DATA.progressionStructures[planId];
+      if (!struct || struct.type !== 'matrix') return;
+
+      const wasSelected = cellBtn.getAttribute('aria-pressed') === 'true';
+      const allBtns = board.querySelectorAll('.prog-cell-btn[data-prog-cell]');
+      allBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.classList.remove('is-selected', 'is-next-h', 'is-next-v');
+      });
+
+      const liveEl = board.querySelector('#prog-selection-live');
+      if (wasSelected) {
+        if (liveEl) {
+          liveEl.innerHTML = `Selecione qualquer posição da tabela (ex.: <strong>A-I</strong>) por clique ou teclado para destacar a <strong>${escapeHtml(struct.horizontal.titulo)} (→)</strong> e a <strong>${escapeHtml(struct.vertical.titulo)} (↑)</strong>.`;
+        }
+        return;
+      }
+
+      cellBtn.setAttribute('aria-pressed', 'true');
+      cellBtn.classList.add('is-selected');
+
+      const cIdx = Number(cellBtn.dataset.classIdx);
+      const nIdx = Number(cellBtn.dataset.levelIdx);
+      const cls = struct.classes[cIdx];
+      const niv = struct.niveis[nIdx];
+      if (!cls || !niv) return;
+
+      const pos = `${cls.code}-${niv}`;
+      let hSummary = '';
+      if (nIdx + 1 < struct.niveis.length) {
+        const nextNiv = struct.niveis[nIdx + 1];
+        const nextHPos = `${cls.code}-${nextNiv}`;
+        const nextHBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${cIdx}"][data-level-idx="${nIdx + 1}"]`);
+        if (nextHBtn) nextHBtn.classList.add('is-next-h');
+        hSummary = `<strong>${escapeHtml(pos)} → ${escapeHtml(nextHPos)}</strong> (mesma classe ${escapeHtml(cls.code)}, próximo nível ${escapeHtml(nextNiv)})`;
+      } else {
+        hSummary = `Último nível previsto na classe ${escapeHtml(cls.code)} (Nível ${escapeHtml(niv)})`;
+      }
+
+      let vSummary = '';
+      if (cIdx - 1 >= 0) {
+        const nextCls = struct.classes[cIdx - 1];
+        const nextVPos = `${nextCls.code}-${niv}`;
+        const nextVBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${cIdx - 1}"][data-level-idx="${nIdx}"]`);
+        if (nextVBtn) nextVBtn.classList.add('is-next-v');
+        vSummary = `<strong>${escapeHtml(pos)} → ${escapeHtml(nextVPos)}</strong> (classe ${escapeHtml(nextCls.code)} — ${escapeHtml(nextCls.hint)}, mesmo nível ${escapeHtml(niv)})`;
+      } else {
+        vSummary = `Classe máxima prevista na estrutura (${escapeHtml(cls.code)})`;
+      }
+
+      if (liveEl) {
+        liveEl.innerHTML = `
+          <div class="prog-live-head">
+            <span class="prog-live-pos">${escapeHtml(pos)}</span>
+            <span><strong>Classe ${escapeHtml(cls.code)}</strong> — ${escapeHtml(cls.hint)} · <strong>Nível ${escapeHtml(niv)}</strong></span>
+          </div>
+          <div class="prog-live-paths">
+            <div class="prog-live-path prog-live-h"><span class="prog-live-tag">→ ${escapeHtml(struct.horizontal.titulo)}:</span> ${hSummary}</div>
+            <div class="prog-live-path prog-live-v"><span class="prog-live-tag">↑ ${escapeHtml(struct.vertical.titulo)}:</span> ${vSummary}</div>
+          </div>
+          <div class="prog-live-note">Leitura ilustrativa; o avanço efetivo depende dos requisitos legais e da análise administrativa de cada caso.</div>
+        `;
+      }
+    }
+
+    const drawerBodyEl = document.getElementById('drawer-body');
+    drawerBodyEl.addEventListener('click', function (e) {
+      const cellBtn = e.target.closest('.prog-cell-btn[data-prog-cell]');
+      if (cellBtn) {
+        handleProgressionCellSelect(cellBtn);
+        return;
+      }
       if (e.target.closest('#drawer-go-direitos')) {
         closePlanDrawer();
         switchView('direitos');
       } else if (e.target.closest('#drawer-go-glossario')) {
         closePlanDrawer();
         switchView('glossario');
+      }
+    });
+
+    drawerBodyEl.addEventListener('keydown', function (e) {
+      const cellBtn = e.target.closest('.prog-cell-btn[data-prog-cell]');
+      if (!cellBtn) return;
+      const board = cellBtn.closest('.prog-board');
+      if (!board) return;
+
+      const cIdx = Number(cellBtn.dataset.classIdx);
+      const nIdx = Number(cellBtn.dataset.levelIdx);
+      let nextC = cIdx;
+      let nextN = nIdx;
+
+      if (e.key === 'ArrowRight') nextN += 1;
+      else if (e.key === 'ArrowLeft') nextN -= 1;
+      else if (e.key === 'ArrowUp') nextC -= 1;
+      else if (e.key === 'ArrowDown') nextC += 1;
+      else return;
+
+      const targetBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${nextC}"][data-level-idx="${nextN}"]`);
+      if (targetBtn) {
+        e.preventDefault();
+        targetBtn.focus();
       }
     });
 
