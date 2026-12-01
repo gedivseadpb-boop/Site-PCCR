@@ -468,7 +468,7 @@
 
     const sortedGroups = [];
     if (featuredPlans.length > 0) {
-      sortedGroups.push(['Grupos Principais (17 PCCRs)', featuredPlans]);
+      sortedGroups.push(['Grupos Principais', featuredPlans]);
     }
     if (otherPlans.length > 0) {
       sortedGroups.push(['Demais Planos Estaduais', otherPlans]);
@@ -484,25 +484,7 @@
     }
 
     function inferMatrixForPlan(plan, progRule) {
-      if (progRule && progRule.matriz) return progRule.matriz;
-      const txt = `${plan.evolucao || ''} ${plan.faixa_resumo || ''}`;
-      const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-      const mClass = txt.match(/([A-G])\s*[–\-a]\s*([A-G])/i);
-      const mNivel = txt.match(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X)\s*[–\-a]\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)\b/);
-      if (mClass && mNivel) {
-        const c1 = letters.indexOf(mClass[1].toUpperCase());
-        const c2 = letters.indexOf(mClass[2].toUpperCase());
-        const n1 = romans.indexOf(mNivel[1]);
-        const n2 = romans.indexOf(mNivel[2]);
-        if (c1 !== -1 && c2 >= c1 && n1 !== -1 && n2 >= n1) {
-          return {
-            classes: letters.slice(c1, c2 + 1).reverse(),
-            niveis: romans.slice(n1, n2 + 1)
-          };
-        }
-      }
-      return null;
+      return (progRule && progRule.matriz) ? progRule.matriz : null;
     }
 
     gridEl.innerHTML = sortedGroups.map(function (entry) {
@@ -829,26 +811,7 @@
       const estagioDesc = (progRule && progRule.estagio_probatorio) || 'Regra geral: exige conclusão do estágio probatório (3 anos) e estabilidade para efetivação.';
       const requisitosDesc = (progRule && progRule.requisitos) || 'Avaliação de Desempenho (AED) satisfatória e requisitos da lei-base.';
 
-      let drawerMatrix = (progRule && progRule.matriz) || null;
-      if (!drawerMatrix) {
-        const txt = `${plan.evolucao || ''} ${plan.faixa_resumo || ''}`;
-        const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-        const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-        const mClass = txt.match(/([A-G])\s*[–\-a]\s*([A-G])/i);
-        const mNivel = txt.match(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X)\s*[–\-a]\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)\b/);
-        if (mClass && mNivel) {
-          const c1 = letters.indexOf(mClass[1].toUpperCase());
-          const c2 = letters.indexOf(mClass[2].toUpperCase());
-          const n1 = romans.indexOf(mNivel[1]);
-          const n2 = romans.indexOf(mNivel[2]);
-          if (c1 !== -1 && c2 >= c1 && n1 !== -1 && n2 >= n1) {
-            drawerMatrix = {
-              classes: letters.slice(c1, c2 + 1).reverse(),
-              niveis: romans.slice(n1, n2 + 1)
-            };
-          }
-        }
-      }
+      const drawerMatrix = (progRule && progRule.matriz) ? progRule.matriz : null;
 
       const matrixHtml = drawerMatrix
         ? `

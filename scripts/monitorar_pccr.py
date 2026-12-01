@@ -5,8 +5,11 @@ Consulta SAPL/ALPB, DOE-PB (A União), Portal do Servidor (SEAD-PB) e
 Tabela Padrão Remuneratório (Transparência PB), comparando com o estado
 salvo em .github/monitor-state.json.
 
-Uso:
-  python3 scripts/monitorar_pccr.py
+Regras de integridade:
+- Nunca grava hash de string vazia (e3b0c44298fc1c14).
+- Nunca sobrescreve hash, links ou sapl_seen_ids quando há erro HTTP,
+  timeout, exceção ou retorno vazio.
+- Só marca initialized=true quando há coleta real bem-sucedida.
 """
 
 from __future__ import annotations
@@ -29,7 +32,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 STATE_FILE = ROOT_DIR / ".github" / "monitor-state.json"
 REPORT_FILE = Path(os.environ.get("PCCR_REPORT_FILE", "/tmp/pccr_updates.md"))
 
-USER_AGENT = "Site-PCCR-Monitor/1.0 (+https://github.com/gedivseadpb-boop/Site-PCCR)"
+EMPTY_SHA256_PREFIX = "e3b0c44298fc1c14"
+
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+)
 TIMEOUT_SECONDS = 25
 
 KEYWORDS = [
@@ -42,12 +50,13 @@ KEYWORDS = [
     "vencimento",
     "subsídio",
     "subsidio",
-    "reajuste salarial",
-    "reajuste remunerat",
+    "reajuste",
     "servidor público",
     "servidor publico",
     "servidores públicos",
     "servidores publicos",
+    "cargo",
+    "carreira",
 ]
 
 MONITORED_PAGES = [
@@ -105,12 +114,19 @@ def fetch_url(url: str) -> bytes:
         url,
         headers={
             "User-Agent": USER_AGENT,
-            "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
+            "Accept": "application/json, text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
         },
     )
     ctx = ssl.create_default_context()
     with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS, context=ctx) as resp:
-        return resp.read()
+        status = getattr(resp, "status", 200)
+        if status >= 400:
+            raise urllib.error.HTTPError(url, status, f"HTTP {status}", resp.headers, None)
+        data = resp.read()
+        if not data or not data.strip():
+            raise ValueError("Retorno HTTP vazio")
+        return data
 
 
 def matches_keywords(text: str) -> bool:
@@ -140,7 +156,7 @@ def save_state(state: dict[str, Any]) -> None:
     )
 
 
-def check_sapl(state: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
+def check_sapl(state: dict[str, Any]) -> tuple[list[dict[str, str]], list[str], bool]:
     findings: list[dict[str, str]] = []
     warnings: list[str] = []
     seen = set(state.get("sapl_seen_ids", []))
@@ -149,13 +165,18 @@ def check_sapl(state: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
         raw = fetch_url(SAPL_API_URL)
         payload = json.loads(raw.decode("utf-8", errors="replace"))
         results = payload.get("results", [])
+        if not isinstance(results, list) or len(results) == 0:
+            raise ValueError("API SAPL retornou lista vazia de normas")
     except Exception as exc:
-        warnings.append(f"SAPL/ALPB indisponível nesta execução: {exc}")
-        return findings, warnings
+        msg = f"SAPL/ALPB falhou ({type(exc).__name__}: {exc}) — estado anterior preservado"
+        warnings.append(msg)
+        print(f"[ERRO] {msg}", file=sys.stderr)
+        return findings, warnings, False
 
     new_seen = set(seen)
+    matched_count = 0
     for item in results:
-        norm_id = str(item.get("id", ""))
+        norm_id = str(item.get("id", "")).strip()
         if not norm_id:
             continue
         ementa = str(item.get("ementa") or "").strip()
@@ -164,8 +185,9 @@ def check_sapl(state: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
         data_norma = str(item.get("data") or "").strip()
         combined = f"{titulo} {ementa} {assunto}"
 
+        new_seen.add(norm_id)
         if matches_keywords(combined):
-            new_seen.add(norm_id)
+            matched_count += 1
             if norm_id not in seen:
                 findings.append(
                     {
@@ -178,53 +200,85 @@ def check_sapl(state: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
                 )
 
     state["sapl_seen_ids"] = sorted(new_seen)[-500:]
-    return findings, warnings
+    print(f"[OK] SAPL/ALPB: {len(results)} normas lidas, {matched_count} aderentes a palavras-chave, {len(state['sapl_seen_ids'])} IDs rastreados.")
+    return findings, warnings, True
 
 
-def check_pages(state: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
+def check_pages(state: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str], int]:
     findings: list[dict[str, Any]] = []
     warnings: list[str] = []
     pages_state = state.setdefault("pages", {})
+    ok_count = 0
 
     for page in MONITORED_PAGES:
         pid = page["id"]
         url = page["url"]
         try:
             raw = fetch_url(url)
-            html = raw.decode("utf-8", errors="replace")
+            html = raw.decode("utf-8", errors="replace").strip()
+            if not html:
+                raise ValueError("HTML vazio")
         except Exception as exc:
-            warnings.append(f"{page['name']} indisponível nesta execução: {exc}")
+            msg = f"{page['name']} falhou ({type(exc).__name__}: {exc}) — estado anterior preservado"
+            warnings.append(msg)
+            print(f"[ERRO] {msg}", file=sys.stderr)
             continue
 
         parser = LinkExtractor()
         parser.feed(html)
 
         relevant_links: list[str] = []
+        all_links: list[str] = []
         for href, text in parser.links:
+            if href.startswith("#") or href.lower().startswith("javascript:"):
+                continue
             abs_url = urllib.parse.urljoin(url, href)
+            label = text or abs_url
+            entry = f"- [{label}]({abs_url})"
+            if entry not in all_links:
+                all_links.append(entry)
             if matches_keywords(f"{text} {abs_url}") or abs_url.lower().endswith(".pdf"):
-                label = text or abs_url
-                entry = f"- [{label}]({abs_url})"
                 if entry not in relevant_links:
                     relevant_links.append(entry)
 
-        # Fingerprint baseada nos links relevantes encontrados na página
-        fingerprint_source = "\n".join(sorted(relevant_links))
-        digest = hashlib.sha256(fingerprint_source.encode("utf-8")).hexdigest()[:16]
+        # Se houver links relevantes, usa-os; caso contrário usa todos os links ou texto normalizado
+        if relevant_links:
+            tracked_links = relevant_links
+            fingerprint_source = "\n".join(sorted(relevant_links))
+        elif all_links:
+            tracked_links = all_links[:50]
+            fingerprint_source = "\n".join(sorted(all_links))
+        else:
+            tracked_links = []
+            fingerprint_source = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
 
+        if not fingerprint_source:
+            msg = f"{page['name']} sem conteúdo indexável — estado anterior preservado"
+            warnings.append(msg)
+            print(f"[ERRO] {msg}", file=sys.stderr)
+            continue
+
+        digest = hashlib.sha256(fingerprint_source.encode("utf-8")).hexdigest()[:16]
+        if digest == EMPTY_SHA256_PREFIX:
+            msg = f"{page['name']} gerou hash vazio — estado anterior preservado"
+            warnings.append(msg)
+            print(f"[ERRO] {msg}", file=sys.stderr)
+            continue
+
+        ok_count += 1
         prev = pages_state.get(pid, {})
         prev_links = set(prev.get("links", []))
         prev_hash = prev.get("hash")
-
-        new_links = [lnk for lnk in relevant_links if lnk not in prev_links]
+        new_links = [lnk for lnk in tracked_links if lnk not in prev_links]
 
         pages_state[pid] = {
             "hash": digest,
-            "links": relevant_links[:200],
+            "links": tracked_links[:200],
             "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         }
+        print(f"[OK] {page['name']}: hash={digest}, links={len(tracked_links)} ({len(html)} bytes).")
 
-        if prev_hash is not None and (digest != prev_hash or new_links):
+        if prev_hash is not None and prev_hash != EMPTY_SHA256_PREFIX and (digest != prev_hash or new_links):
             findings.append(
                 {
                     "name": page["name"],
@@ -233,7 +287,7 @@ def check_pages(state: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]
                 }
             )
 
-    return findings, warnings
+    return findings, warnings, ok_count
 
 
 def set_github_output(name: str, value: str) -> None:
@@ -247,20 +301,23 @@ def main() -> int:
     state = load_state()
     was_initialized = bool(state.get("initialized"))
 
-    sapl_findings, sapl_warnings = check_sapl(state)
-    page_findings, page_warnings = check_pages(state)
+    sapl_findings, sapl_warnings, sapl_ok = check_sapl(state)
+    page_findings, page_warnings, pages_ok = check_pages(state)
+
+    all_warnings = sapl_warnings + page_warnings
+    any_success = sapl_ok or pages_ok > 0
+
+    if not any_success:
+        print("[ERRO] Nenhuma fonte pôde ser coletada; estado não foi alterado.", file=sys.stderr)
+        set_github_output("has_updates", "false")
+        return 0
 
     state["initialized"] = True
     state["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat()
     save_state(state)
 
-    all_warnings = sapl_warnings + page_warnings
-    for w in all_warnings:
-        print(f"[AVISO] {w}", file=sys.stderr)
-
-    # Na primeira execução apenas cria a linha de base (evita falso alerta inicial)
     if not was_initialized:
-        print("Linha de base inicial registrada em .github/monitor-state.json.")
+        print("Linha de base inicial registrada com dados reais em .github/monitor-state.json.")
         set_github_output("has_updates", "false")
         return 0
 

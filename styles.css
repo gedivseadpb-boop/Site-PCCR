@@ -368,22 +368,22 @@ main {
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0;
 }
 
 .kpi-item {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-left: 3px solid var(--pb-navy);
-  border-radius: 3px;
-  padding: 12px 14px;
-  margin-right: 0;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--line-subtle);
+  border-radius: 0;
+  padding: 2px 24px 2px 0;
+  margin-right: 24px;
 }
 
 .kpi-item:last-child {
-  border-right: 1px solid #cbd5e1;
+  border-right: none;
   margin-right: 0;
-  padding-right: 14px;
+  padding-right: 0;
 }
 
 .kpi-value {
