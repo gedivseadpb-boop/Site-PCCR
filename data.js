@@ -62,7 +62,7 @@
       "nivel": "Nível 1 · Ficha Resumida da Carreira",
       "escopo": "Identificação, órgão, cargos, requisito de ingresso, jornada, evolução, faixa inicial/final, lei principal, última alteração, data de referência e situação",
       "diferencialVsPiaui": "Substitui o modelo 'tabela vazia' do Piauí (44,8% sem dados) por transparência explícita de vigência e regime.",
-      "status": "Implementado no data.js e na aba Catálogo 34 PCCRs"
+      "status": "Implementado no catálogo principal"
     },
     {
       "nivel": "Nível 2 · Tabela Remuneratória Estruturada",
@@ -74,13 +74,13 @@
       "nivel": "Nível 3 · Guia de Direitos e Vantagens (14 campos)",
       "escopo": "Nome, quem tem direito, requisitos, documentos, cálculo, base legal, início, impedimentos, acumulação, procedimento, unidade responsável, prazo, recurso e histórico",
       "diferencialVsPiaui": "Núcleo operacional da GEDIV (art. 56 do Decreto nº 41.415/2021 e Lei nº 13.099/2024), ausente no portal do Piauí.",
-      "status": "Template estruturado incluído no data.js (expansão em curso)"
+      "status": "Modelo estruturado na seção Direitos e vantagens"
     },
     {
       "nivel": "Nível 4 · Linha do Tempo Normativa e Judicial",
       "escopo": "Lei original, alterações, MPs convertidas, decretos, leis históricas revogadas e decisões judiciais (ADI 7.218/PB, ADI 825.584, ADI 5559)",
-      "diferencialVsPiaui": "Evita duplicar leis revogadas como fichas separadas (35 -> 34 fichas ativas) e garante segurança na conferência retroativa.",
-      "status": "Implementado no campo historico_normativo do data.js"
+      "diferencialVsPiaui": "Evita duplicar leis revogadas como fichas separadas (35 → 34 fichas ativas) e garante segurança na conferência retroativa.",
+      "status": "Integrado à linha do tempo de cada ficha"
     }
   ],
   "direitosVantagensSchema": [
@@ -166,7 +166,7 @@
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Total R$ 6.308,96 (A-I) a R$ 12.515,69 (E-VII) — Venc. + Risco 50% + Repr. R$ 1.090,30 + Alim. R$ 600,00",
       "evolucao": "5 classes (A–E) × 7 níveis (I–VII). Progressão vertical condicionada a vagas por classe; horizontal conforme Lei nº 11.359/2019.",
-      "alertas": "PPI da Lei nº 14.406/2026 extinta em 01/01/2026. Tese do 'relatório GAJ.docx' sobre art. 8º, § 2º da Lei 14.381/2026 é hipótese não validada pela PGE (não publicar como regra).",
+      "alertas": "PPI da Lei nº 14.406/2026 extinta em 01/01/2026. Nota técnica interna sobre o GAJ sobre art. 8º, § 2º da Lei 14.381/2026 é hipótese não validada pela PGE (não publicar como regra).",
       "fonte_tabela": "SEAD/PB — Padrão Remuneratório 2026 (págs. 9–10)",
       "url_tabela": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf",
       "historico_normativo": [
@@ -1714,7 +1714,7 @@
       "prioridade": "P0 · Saneado",
       "planos": "SSA-Saúde",
       "status": "Resolvido",
-      "situacao": "ZIP manual apontava link 18744 (AST) no lugar de 9947",
+      "situacao": "Levantamento anterior apontava link incorreto (AST) no lugar da norma de Saúde (9947)",
       "acao": "Corrigido para SAPL/norma/9947 + cadeia 2007–2023 + tabela SEAD 2026",
       "url": "https://sapl3.al.pb.leg.br/norma/9947"
     },
@@ -1783,7 +1783,7 @@
       "url": "https://sapl.al.pb.leg.br/norma/19111"
     },
     {
-      "prioridade": "P2 · Modelo Piauí -> PB",
+      "prioridade": "P2 · Modelo Piauí → PB",
       "planos": "Seção Direitos e Vantagens",
       "status": "Pendente",
       "situacao": "HTML atual traz apenas 3 licenças gerais da LC 58/2003",

@@ -495,8 +495,16 @@
         const vMeta = getVigenciaMeta(plan.situacao_vigencia);
         const isCompared = state.compareIds.indexOf(plan.id) !== -1;
         const cleanSigla = formatDisplaySigla(plan.sigla);
+        const adiImpactText = plan.impacto_adi_7218 || '';
+        const adiLabel = adiImpactText.indexOf('Inconstitucionalidade') !== -1
+          ? 'ADI 7.218/PB (modulação 24m)'
+          : adiImpactText.indexOf('Preservada') !== -1
+            ? 'ADI 7.218/PB (preservada)'
+            : adiImpactText.indexOf('Beneficiária') !== -1
+              ? 'ADI 7.218/PB (art. 132 CF)'
+              : 'STF ADI 7.218/PB';
         const adiHtml = hasAdiImpact(plan)
-          ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">STF ADI 7.218/PB</span>`
+          ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">${adiLabel}</span>`
           : '';
         const linkedCargos = getLinkedSalaryRows(plan);
         const progRule = getProgressionForPlan(plan);
@@ -670,7 +678,7 @@
 
     const badgesEl = document.getElementById('drawer-badges');
     badgesEl.innerHTML = `
-      <span class="status-line"><span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>Tabela: ${escapeHtml(plan.status_tabela)}</span>
+      <span class="status-line"><span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(plan.status_tabela)}</span>
       <span class="status-line"><span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(vMeta.label)}</span>
       ${hasAdiImpact(plan) ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">ADI 7.218/PB: ${escapeHtml(plan.impacto_adi_7218)}</span>` : ''}
     `;
@@ -686,7 +694,7 @@
     const bodyEl = document.getElementById('drawer-body');
 
     if (state.activeDrawerTab === 'resumo') {
-      const groupNote = plan.sigla !== cleanSigla ? ` · Grupo ${escapeHtml(plan.sigla)}` : '';
+      const groupNote = plan.sigla !== cleanSigla ? ` · <span style="white-space:nowrap;">Grupo ${escapeHtml(plan.sigla)}</span>` : '';
       bodyEl.innerHTML = `
         <div class="detail-section">
           <h3>Quadro de transparência dos dados (Nível 1)</h3>
@@ -1131,11 +1139,15 @@
               ${selectedPlans.map(function (p) {
                 return `
                   <th class="compare-col-head">
-                    <div class="plan-sigla" style="margin-bottom:4px;">${escapeHtml(formatDisplaySigla(p.sigla))}</div>
-                    <div style="font-size:0.92rem;color:var(--ink-1);text-transform:none;letter-spacing:0;">${escapeHtml(p.nome)}</div>
-                    <div style="margin-top:8px;display:flex;gap:6px;">
-                      <button type="button" class="btn btn-secondary btn-sm" data-open-plan="${escapeHtml(p.id)}">Abrir ficha</button>
-                      <button type="button" class="btn btn-ghost btn-sm" data-remove-compare="${escapeHtml(p.id)}">Remover</button>
+                    <div class="compare-col-head-inner">
+                      <div>
+                        <div class="plan-sigla" style="margin-bottom:4px;">${escapeHtml(formatDisplaySigla(p.sigla))}</div>
+                        <div style="font-size:0.92rem;color:var(--ink-1);text-transform:none;letter-spacing:0;">${escapeHtml(p.nome)}</div>
+                      </div>
+                      <div style="margin-top:8px;display:flex;gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" data-open-plan="${escapeHtml(p.id)}">Abrir ficha</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-remove-compare="${escapeHtml(p.id)}">Remover</button>
+                      </div>
                     </div>
                   </th>
                 `;
@@ -1536,7 +1548,7 @@
 
     document.getElementById('meta-base-date').textContent = DATA.metadata.baseDateBR || '01/12/2026';
     const auditEl = document.getElementById('meta-audit-date');
-    if (auditEl) auditEl.textContent = `${DATA.metadata.driveAuditCutoffBR || '21/08/2026'} · GEDIV / SEAD-PI`;
+    if (auditEl) auditEl.textContent = `${DATA.metadata.driveAuditCutoffBR || '21/08/2026'} · GEDIV / SEAD-PB`;
     if (DATA.metadata.portalTransparenciaUrl) {
       document.getElementById('meta-master-link').href = DATA.metadata.portalTransparenciaUrl;
     }

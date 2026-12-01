@@ -1794,3 +1794,29 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Padronização de links internos, alinhamento do cabeçalho e colunas do comparador */
+.drawer-body a,
+.data-table a {
+  color: var(--pb-link);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.drawer-body a:hover,
+.data-table a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.section-header p {
+  max-width: 62ch;
+}
+
+.compare-col-head-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 112px;
+}
