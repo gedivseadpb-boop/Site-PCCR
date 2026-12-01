@@ -1,6 +1,17 @@
 {
-  "initialized": false,
-  "last_run": null,
+  "initialized": true,
+  "last_run": "2026-12-01T18:46:51.916577+00:00",
   "sapl_seen_ids": [],
-  "pages": {}
+  "pages": {
+    "transparencia_tabela": {
+      "hash": "e3b0c44298fc1c14",
+      "links": [],
+      "checked_at": "2026-12-01T18:46:50.361657+00:00"
+    },
+    "sead_portal": {
+      "hash": "e3b0c44298fc1c14",
+      "links": [],
+      "checked_at": "2026-12-01T18:46:51.152675+00:00"
+    }
+  }
 }
