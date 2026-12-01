@@ -1,0 +1,51 @@
+name: Monitorar atualizações de PCCR
+
+on:
+  schedule:
+    # Segunda a sexta-feira, às 08h00 (horário de Brasília / 11h00 UTC)
+    - cron: '0 11 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  monitorar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Executar monitoramento das fontes oficiais
+        id: monitor
+        env:
+          PCCR_REPORT_FILE: /tmp/pccr_updates.md
+        run: python3 scripts/monitorar_pccr.py
+
+      - name: Abrir Issue com atualizações detectadas
+        if: steps.monitor.outputs.has_updates == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATA_HOJE=$(date -u +"%d/%m/%Y")
+          gh label create "atualizacao-pccr" --color "0E8A16" --description "Possível atualização detectada nas fontes oficiais de PCCR" --force || true
+          gh issue create \
+            --title "Possível atualização de PCCR detectada (${DATA_HOJE})" \
+            --label "atualizacao-pccr" \
+            --body-file /tmp/pccr_updates.md
+
+      - name: Salvar estado atualizado do monitoramento
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet .github/monitor-state.json; then
+            git add .github/monitor-state.json
+            git commit -m "chore: atualizar estado do monitoramento PCCR"
+            git push
+          fi
