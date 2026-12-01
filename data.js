@@ -24,7 +24,7 @@
       "numero": "Lei Complementar nº 58/2003",
       "data": "2003-12-30",
       "resumo": "Regime Jurídico dos Servidores Públicos Civis do Estado da Paraíba.",
-      "url": "https://sapl3.al.pb.leg.br/norma/10035"
+      "url": "https://sapl.al.pb.leg.br/norma/10035"
     },
     {
       "numero": "Decreto nº 41.415/2021 (art. 56)",
@@ -244,7 +244,7 @@
       "situacao_vigencia": "Vigente (requer consolidação)",
       "impacto_adi_7218": "Não aplicável",
       "norma_base": "Lei nº 8.428/2007 (10/12/2007)",
-      "url_norma_base": "https://sapl3.al.pb.leg.br/norma/8817",
+      "url_norma_base": "https://sapl.al.pb.leg.br/norma/8817",
       "ultima_alteracao": "Lei nº 14.381/2026 (23/04/2026, +10%)",
       "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/19111",
       "status_tabela": "Tabela 2026 publicada",
@@ -276,7 +276,7 @@
       "situacao_vigencia": "Vigente (requer consolidação)",
       "impacto_adi_7218": "Não aplicável",
       "norma_base": "Lei nº 8.698/2008 (27/11/2008)",
-      "url_norma_base": "https://sapl3.al.pb.leg.br/norma/9120",
+      "url_norma_base": "https://sapl.al.pb.leg.br/norma/9120",
       "ultima_alteracao": "Lei nº 11.784/2020 e Lei nº 14.381/2026 (23/04/2026)",
       "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/19111",
       "status_tabela": "Tabela 2026 publicada",
@@ -501,7 +501,7 @@
       "evolucao": "Progressão vertical e horizontal mediante interstício, avaliação e cursos (primeira progressão com interstício mais longo).",
       "alertas": "STF ADI 7.218/PB atinge o cargo de Advogado (ATA-102, art. 4º, I, 'b' e art. 21). Sem tabela nominal 2026 publicada pela SEAD.",
       "fonte_tabela": "Lei nº 8.699/2008 + Art. 4º da Lei nº 14.381/2026",
-      "url_tabela": "https://sapl3.al.pb.leg.br/media/sapl/public/normajuridica/2008/9121/9121_texto_integral.pdf",
+      "url_tabela": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2008/9121/9121_texto_integral.pdf",
       "historico_normativo": [
         {
           "data": "2008-11-27",
@@ -686,7 +686,7 @@
       "evolucao": "Progressão vertical e horizontal entre níveis (art. 20 da Lei nº 8.642/2008) e licença para capacitação.",
       "alertas": "STF ADI 7.218/PB atinge o cargo de Advogado (GANS-JUCEP-101, art. 4º, I, 'a' e art. 24, I).",
       "fonte_tabela": "Lei nº 8.642/2008 + Art. 4º da Lei nº 14.381/2026",
-      "url_tabela": "https://sapl3.al.pb.leg.br/media/sapl/public/normajuridica/2008/9051/9051_texto_integral.pdf",
+      "url_tabela": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2008/9051/9051_texto_integral.pdf",
       "historico_normativo": [
         {
           "data": "2008-08-28",
@@ -717,7 +717,7 @@
       "norma_base": "Lei nº 10.432/2015 (20/01/2015)",
       "url_norma_base": "https://sapl.al.pb.leg.br/norma/11628",
       "ultima_alteracao": "Lei nº 14.263/2026 (+6%), Lei nº 14.327/2026 e Lei nº 14.658/2026",
-      "url_ultima_alteracao": "https://sapl3.al.pb.leg.br/norma/18644",
+      "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/18644",
       "status_tabela": "Anexo em ODS/PDF (2026)",
       "faixa_resumo": "Data-base 2026 (+6% em 2 parcelas: jan e out/2026); última parcela de comissionados entra em vigor em 01/12/2026",
       "evolucao": "6 classes (A–F) × 3 padrões; progressão a cada 2 anos após probatório e promoção entre classes.",
@@ -757,7 +757,7 @@
       "situacao_vigencia": "Vigente",
       "impacto_adi_7218": "Não aplicável",
       "norma_base": "Lei Complementar nº 58/2003 (30/12/2003)",
-      "url_norma_base": "https://sapl3.al.pb.leg.br/norma/10035",
+      "url_norma_base": "https://sapl.al.pb.leg.br/norma/10035",
       "ultima_alteracao": "Lei nº 14.381/2026 (+10%) e Lei nº 14.406/2026 (PPI/PPR)",
       "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/19111",
       "status_tabela": "Tabela 2026 publicada",
@@ -870,7 +870,7 @@
       "norma_base": "Lei nº 8.634/2008 (07/08/2008)",
       "url_norma_base": "https://auniao.pb.gov.br/servicos/doe/2008/agosto/diario-oficial-08-08-2008.pdf",
       "ultima_alteracao": "Lei nº 14.380/2026 (23/04/2026) + reajuste +10% (SEAD 2026)",
-      "url_ultima_alteracao": "https://sapl3.al.pb.leg.br/norma/18739",
+      "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/18739",
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Classes A–E × Níveis I–VII: R$ 3.566,20 (A-I) a R$ 8.358,59 (E-VII)",
       "evolucao": "Vertical por titulação após probatório (promoção A→B após 5 anos no texto-base); horizontal a cada 5 anos + avaliação + 80h de cursos.",
@@ -979,7 +979,7 @@
       "situacao_vigencia": "Vigente",
       "impacto_adi_7218": "Não aplicável",
       "norma_base": "Lei nº 8.435/2007 (17/12/2007)",
-      "url_norma_base": "https://sapl3.al.pb.leg.br/norma/8824",
+      "url_norma_base": "https://sapl.al.pb.leg.br/norma/8824",
       "ultima_alteracao": "Lei nº 14.467/2026 (19/05/2026) + reajuste +10% (SEAD 2026)",
       "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/18862?display",
       "status_tabela": "Tabela 2026 publicada",
@@ -1095,7 +1095,7 @@
       "situacao_vigencia": "Vigente (requer consolidação)",
       "impacto_adi_7218": "Não aplicável",
       "norma_base": "Lei nº 8.436/2007 (17/12/2007)",
-      "url_norma_base": "https://sapl3.al.pb.leg.br/media/sapl/public/normajuridica/2007/8825/8825_texto_integral.pdf",
+      "url_norma_base": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2007/8825/8825_texto_integral.pdf",
       "ultima_alteracao": "Lei nº 14.381/2026 (23/04/2026, +10%)",
       "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/19111",
       "status_tabela": "Tabela 2026 publicada",
@@ -1127,7 +1127,7 @@
       "situacao_vigencia": "Vigente (requer consolidação)",
       "impacto_adi_7218": "Não aplicável",
       "norma_base": "Lei nº 7.376/2003 (11/08/2003) e Lei nº 8.705/2008",
-      "url_norma_base": "https://sapl3.al.pb.leg.br/norma/9947",
+      "url_norma_base": "https://sapl.al.pb.leg.br/norma/9947",
       "ultima_alteracao": "Cadeia 2007–2023 (12.699/2023) + Lei nº 14.381/2026 (+10%)",
       "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/19111",
       "status_tabela": "Tabela 2026 publicada",
@@ -1243,9 +1243,9 @@
       "situacao_vigencia": "Vigente",
       "impacto_adi_7218": "Não aplicável",
       "norma_base": "Lei nº 14.386/2026 (29/04/2026)",
-      "url_norma_base": "https://sapl3.al.pb.leg.br/norma/18744",
+      "url_norma_base": "https://sapl.al.pb.leg.br/norma/18744",
       "ultima_alteracao": "Lei nº 14.386/2026 (norma instituidora de 2026)",
-      "url_ultima_alteracao": "https://sapl3.al.pb.leg.br/media/sapl/public/normajuridica/2026/18744/lei_14.386.pdf",
+      "url_ultima_alteracao": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2026/18744/lei_14.386.pdf",
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Classes A–F × Níveis I–VII: R$ 1.912,78 (A-I) a R$ 5.155,73 (F-VII)",
       "evolucao": "Vertical por capacitação/titulação sem interstício; horizontal a cada 5 anos com avaliação dos últimos 5 anos e capacitação mínima de 40h. Nota (arts. 19 e 23–25): o estágio probatório conta para o interstício de 5 anos, mas a concessão só ocorre após 3 anos, AED e estabilidade.",
@@ -1716,7 +1716,7 @@
       "status": "Resolvido",
       "situacao": "Levantamento anterior apontava link incorreto (AST) no lugar da norma de Saúde (9947)",
       "acao": "Corrigido para SAPL/norma/9947 + cadeia 2007–2023 + tabela SEAD 2026",
-      "url": "https://sapl3.al.pb.leg.br/norma/9947"
+      "url": "https://sapl.al.pb.leg.br/norma/9947"
     },
     {
       "prioridade": "P0 · Saneado",
@@ -1788,7 +1788,7 @@
       "status": "Pendente",
       "situacao": "Catálogo atual traz 3 licenças gerais da LC 58/2003",
       "acao": "Expandir Nível 3 com fichas padronizadas de 14 campos por vantagem (competência GEDIV — Dec. 41.415/2021, art. 56)",
-      "url": "https://sapl3.al.pb.leg.br/norma/10035"
+      "url": "https://sapl.al.pb.leg.br/norma/10035"
     }
   ],
   "progressionRules": {
@@ -1905,7 +1905,104 @@
         "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"]
       }
     }
-  }
+  },
+  "siglaDescriptions": {
+    "GAJ": "Grupo Apoio Judiciário da Administração Penitenciária",
+    "ALPB": "Assembleia Legislativa da Paraíba",
+    "SAT": "Grupo Servidores Civis da Área Tecnológica",
+    "ACI": "Grupo Auditoria e Controle Interno",
+    "CEHAP": "Companhia Estadual de Habitação Popular",
+    "DPE-PB": "Defensoria Pública do Estado da Paraíba",
+    "DETRAN-PB": "Departamento Estadual de Trânsito da Paraíba",
+    "DPS": "Grupo Divulgação e Promoção",
+    "FAP": "Grupo Fiscalização Agropecuária",
+    "FUNAD": "Fundação Centro Integrado de Apoio à Pessoa com Deficiência",
+    "FUNDAC": "Fundação Desenvolvimento da Criança e do Adolescente",
+    "PB Saúde": "Fundação Paraibana de Gestão em Saúde",
+    "IMEQ-PB": "Instituto de Metrologia e Qualidade Industrial da Paraíba",
+    "INTERPA": "Instituto de Terras e Planejamento Agrícola da Paraíba",
+    "JUCEP": "Junta Comercial do Estado da Paraíba",
+    "MPPB": "Ministério Público da Paraíba",
+    "LC 58/2003": "Regime Jurídico dos Servidores Públicos Civis da Paraíba",
+    "OSPB": "Orquestra Sinfônica da Paraíba",
+    "ATI": "Grupo Outras Atividades Auxiliares",
+    "ANS": "Grupo Outras Atividades de Nível Superior",
+    "GPC": "Grupo Polícia Civil",
+    "PMPB / CBMPB": "Polícia Militar e Corpo de Bombeiros Militar da Paraíba",
+    "PPGG": "Grupo Políticas Públicas e Gestão Governamental",
+    "PGE-PB": "Procuradoria-Geral do Estado da Paraíba",
+    "MAG": "Grupo Magistério / Profissionais da Educação",
+    "SEI": "Grupo Serviços de Informática",
+    "SSA": "Grupo Serviços de Saúde",
+    "SFT": "Grupo Servidores Fiscais Tributários",
+    "SUPLAN": "Superintendência de Obras do Plano de Desenvolvimento do Estado",
+    "AST": "Grupo Técnicos Administrativos",
+    "TCE-PB": "Tribunal de Contas do Estado da Paraíba",
+    "TJPB": "Tribunal de Justiça da Paraíba",
+    "UEPB": "Universidade Estadual da Paraíba"
+  },
+  "glossary": [
+    {
+      "termo": "PCCR",
+      "categoria": "Carreira",
+      "definicao": "Plano de Cargos, Carreira e Remuneração. É a lei (ou conjunto de leis) que define os cargos, requisitos de ingresso, regras de evolução e estrutura remuneratória de uma carreira pública."
+    },
+    {
+      "termo": "Vencimento básico",
+      "categoria": "Remuneração",
+      "definicao": "Valor-base fixado em lei para o cargo, classe e nível de referência. Pode ser acrescido de gratificações, adicionais ou parcelas indenizatórias conforme a legislação da carreira."
+    },
+    {
+      "termo": "Subsídio",
+      "categoria": "Remuneração",
+      "definicao": "Modalidade de remuneração paga em parcela única, vedado o acréscimo de gratificações ou adicionais comuns, salvo parcelas indenizatórias ou exceções constitucionais."
+    },
+    {
+      "termo": "Total com parcelas",
+      "categoria": "Remuneração",
+      "definicao": "Soma publicada pela fonte oficial que reúne vencimento básico e parcelas adicionais (como representação, gratificação de risco, produtividade ou auxílio-alimentação). Não deve ser comparada diretamente a tabelas que informam apenas o vencimento básico."
+    },
+    {
+      "termo": "Reajuste linear",
+      "categoria": "Remuneração",
+      "definicao": "Percentual de revisão geral aplicado em lei sobre tabelas existentes (como os +10% da Lei nº 14.381/2026). Quando não há republicação de tabela nominal consolidada, o valor exato depende de conferência na lei-base e no órgão."
+    },
+    {
+      "termo": "Classe",
+      "categoria": "Evolução",
+      "definicao": "Agrupamento vertical dentro de uma carreira (geralmente indicado por letras, como A, B, C, D, E, conforme o plano específico). A mudança de classe costuma ocorrer por promoção (titulação, qualificação ou mérito)."
+    },
+    {
+      "termo": "Nível ou Referência",
+      "categoria": "Evolução",
+      "definicao": "Degrau horizontal dentro de uma mesma classe (geralmente indicado por algarismos romanos, como I a VII, ou números, conforme a lei do plano). O avanço de nível costuma ocorrer por tempo de serviço (interstício) e avaliação de desempenho."
+    },
+    {
+      "termo": "Progressão horizontal e vertical",
+      "categoria": "Evolução",
+      "definicao": "Progressão horizontal é a mudança de nível/referência dentro da mesma classe. Progressão vertical (ou promoção) é a passagem para outra classe superior, geralmente exigindo qualificação, titulação ou critério específico previsto na lei da carreira."
+    },
+    {
+      "termo": "Interstício",
+      "categoria": "Evolução",
+      "definicao": "Tempo mínimo de efetivo exercício exigido em lei para que o servidor possa concorrer a uma nova progressão ou promoção."
+    },
+    {
+      "termo": "AED e Estágio Probatório",
+      "categoria": "Evolução",
+      "definicao": "Estágio probatório é o período inicial (em regra 3 anos) de avaliação para aquisição de estabilidade no cargo efetivo. AED é a Avaliação Especial ou Periódica de Desempenho exigida pela legislação."
+    },
+    {
+      "termo": "ADI 7.218/PB (STF)",
+      "categoria": "Legislação",
+      "definicao": "Ação Direta de Inconstitucionalidade julgada pelo Supremo Tribunal Federal que declarou inconstitucionalidade parcial (com modulação de 24 meses) de dispositivos sobre cargos jurídicos em cinco entidades estaduais (DETRAN, FUNAD, IMEQ, JUCEP e SUPLAN), preservando a UEPB em condição distinta e reafirmando a exclusividade da PGE-PB (art. 132 da CF)."
+    },
+    {
+      "termo": "SEAD · DEREH · GEDIV",
+      "categoria": "Institucional",
+      "definicao": "Secretaria de Estado da Administração (SEAD), Diretoria Executiva de Recursos Humanos (DEREH) e Gerência Executiva de Concessão de Direitos e Vantagens (GEDIV)."
+    }
+  ]
 };
 
   global.PCCR_DATA = PCCR_DATA;

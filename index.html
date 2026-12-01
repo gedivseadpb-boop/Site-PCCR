@@ -3,37 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PCCR da Paraíba | SEAD · GEDIV</title>
-  <meta name="description" content="PCCR da Paraíba — Encontre cargos, carreiras, vencimentos e legislação do serviço público estadual. SEAD · DEREH · GEDIV.">
-  <link rel="stylesheet" href="styles.css">
+  <title>PCCR da Paraíba · Consulta Pública de Carreiras e Remuneração</title>
+  <meta name="description" content="Consulte Planos de Cargos, Carreira e Remuneração (PCCR) do Estado da Paraíba: legislação, tabelas remuneratórias documentadas, progressões, direitos gerais e fontes oficiais.">
+  <link rel="stylesheet" href="styles.css?v=3.0">
 </head>
 <body>
   <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
 
   <header class="site-header">
-    <!-- Cabeçalho Institucional Oficial Governo da Paraíba · SEAD · GEDIV -->
+    <!-- Barra Institucional Superior -->
     <div class="institutional-banner">
       <div class="container banner-inner">
-        <a class="banner-brand" href="#view-catalogo" id="brand-home-link" aria-label="Início — PCCR da Paraíba · SEAD · GEDIV">
-          <div class="banner-org-text">
-            <div class="banner-org-acronym">GEDIV · DEREH · SEAD</div>
-            <div class="banner-org-name">Gerência Executiva de Concessão de Direitos e Vantagens</div>
-          </div>
+        <a class="banner-brand" href="#view-catalogo" id="brand-home-link" aria-label="Página inicial — PCCR da Paraíba">
           <img
             class="banner-gov-logo"
             src="assets/governo-pb-logo.png"
-            alt="Governo da Paraíba"
+            alt="Brasão do Governo do Estado da Paraíba"
             width="196"
             height="84"
           >
+          <div class="banner-brand-copy">
+            <span class="banner-eyebrow">Governo da Paraíba · SEAD · DEREH · GEDIV</span>
+            <span class="banner-site-name">Portal PCCR da Paraíba</span>
+          </div>
         </a>
 
-        <div class="banner-title-block">
-          <h1 class="banner-title" id="hero-heading">PCCR da Paraíba</h1>
-          <p class="banner-subtitle">Encontre cargos, carreiras, vencimentos e legislação do serviço público estadual.</p>
-        </div>
-
-        <div class="banner-spacer">
+        <div class="banner-meta">
+          <span class="env-badge" title="Ambiente de consulta pública publicado em GitHub Pages, em atualização editorial contínua">
+            <span class="env-badge-dot" aria-hidden="true"></span>
+            Catálogo público em revisão editorial
+          </span>
           <button
             type="button"
             class="mobile-menu-btn"
@@ -42,51 +41,84 @@
             aria-controls="mobile-nav-panel"
             aria-label="Abrir menu de navegação"
           >
-            ☰
+            <span aria-hidden="true">☰</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Barra de navegação editorial com sublinhado -->
+    <!-- Navegação Principal Sticky -->
     <div class="subnav-bar">
       <div class="container subnav-inner">
         <nav class="primary-nav" aria-label="Navegação principal">
           <button type="button" class="nav-btn" data-view="catalogo" aria-current="page">Carreiras e planos</button>
           <button type="button" class="nav-btn" data-view="comparar">
-            Comparar carreiras
-            <span class="nav-count" id="nav-compare-count">0</span>
+            Comparar
+            <span class="nav-count" id="nav-compare-count" aria-label="Carreiras selecionadas">0/4</span>
           </button>
           <button type="button" class="nav-btn" data-view="direitos">Direitos e vantagens</button>
-          <button type="button" class="nav-btn" data-view="governanca">Governança e fontes</button>
+          <button type="button" class="nav-btn" data-view="governanca">Governança e pendências</button>
+          <button type="button" class="nav-btn" data-view="glossario">Glossário</button>
         </nav>
 
         <div class="subnav-ref">
-          <span>Ref. <strong id="meta-base-date">01/12/2026</strong></span>
-          <span aria-hidden="true">·</span>
+          <span>Atualização geral: <strong id="meta-base-date">01/12/2026</strong></span>
+          <span class="sep-dot" aria-hidden="true">·</span>
           <a id="meta-master-link" href="https://transparencia.pb.gov.br/tabela-padrao-remuneratorio" target="_blank" rel="noopener noreferrer">
-            Tabela Padrão SEAD 2026 ↗
+            Tabela Padrão SEAD ↗
           </a>
         </div>
       </div>
     </div>
 
-    <div class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Menu mobile">
+    <!-- Menu Mobile -->
+    <nav class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Menu de navegação móvel" hidden>
       <button type="button" class="nav-btn" data-view="catalogo" aria-current="page">Carreiras e planos</button>
       <button type="button" class="nav-btn" data-view="comparar">
         Comparar carreiras
-        <span class="nav-count" id="mobile-compare-count">0</span>
+        <span class="nav-count" id="mobile-compare-count">0/4</span>
       </button>
       <button type="button" class="nav-btn" data-view="direitos">Direitos e vantagens</button>
-      <button type="button" class="nav-btn" data-view="governanca">Governança e fontes</button>
-    </div>
+      <button type="button" class="nav-btn" data-view="governanca">Governança e pendências</button>
+      <button type="button" class="nav-btn" data-view="glossario">Glossário de termos</button>
+    </nav>
   </header>
 
   <main id="conteudo-principal" tabindex="-1">
-    <!-- FAIXA EDITORIAL DE INDICADORES -->
-    <section class="metrics-band" id="metrics-band" aria-label="Indicadores de cobertura da base">
+    <!-- APRESENTAÇÃO INICIAL E INDICADORES (exibidos na visão do catálogo) -->
+    <section class="hero-band" id="metrics-band" aria-labelledby="hero-heading">
       <div class="container">
-        <div class="kpi-strip" id="kpi-strip"></div>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-title" id="hero-heading">Planos de Cargos, Carreira e Remuneração da Paraíba</h1>
+            <p class="hero-lead">
+              Consulte as carreiras do serviço público estadual, confira leis vigentes, tabelas remuneratórias documentadas, regras de progressão e o que ainda aguarda publicação ou conferência.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" id="btn-hero-focus-search">Consultar carreiras</button>
+              <button type="button" class="btn btn-secondary" data-jump-view="glossario">Entender siglas e termos</button>
+            </div>
+          </div>
+
+          <aside class="hero-guide" aria-label="Como usar este portal">
+            <div class="hero-guide-title">Como consultar com segurança</div>
+            <ol class="hero-guide-steps">
+              <li><strong>Localize sua carreira</strong> pelo nome, cargo, órgão, sigla ou número da lei.</li>
+              <li><strong>Verifique o estado do dado</strong> — distinguimos tabela publicada, reajuste linear sem tabela e item pendente.</li>
+              <li><strong>Confirme na fonte oficial</strong> pelos links diretos do SAPL/ALPB, DOE-PB e Transparência PB.</li>
+            </ol>
+          </aside>
+        </div>
+
+        <div class="kpi-strip" id="kpi-strip" aria-label="Indicadores derivados da base atual"></div>
+
+        <details class="states-legend-details">
+          <summary class="states-legend-summary">
+            <span>Entenda os estados dos dados exibidos neste portal</span>
+            <span class="summary-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="states-legend-grid" id="states-legend-grid"></div>
+        </details>
       </div>
     </section>
 
@@ -99,24 +131,36 @@
           <div class="search-row">
             <div class="search-field">
               <span class="search-icon" aria-hidden="true">⌕</span>
-              <label class="sr-only" for="search-input">Buscar carreira, sigla, área ou norma</label>
+              <label class="sr-only" for="search-input">Buscar carreira, cargo, sigla, órgão ou número de lei</label>
               <input
                 id="search-input"
                 class="search-input"
                 type="search"
-                placeholder="Buscar por carreira, sigla (ex.: GAJ, OSPB), área ou número de lei..."
+                placeholder="Buscar por carreira, cargo (ex.: Enfermeiro, Delegado), sigla (ex.: AST, SAT) ou lei..."
                 autocomplete="off"
               >
               <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Limpar texto da busca" hidden>×</button>
             </div>
-            <select id="sort-select" class="filter-select" style="width:auto;min-width:215px;" aria-label="Ordenar resultados">
-              <option value="nome">Ordenar: Nome (A–Z)</option>
-              <option value="ambito">Ordenar: Âmbito institucional</option>
-              <option value="status">Ordenar: Disponibilidade da tabela</option>
-            </select>
+            <div class="sort-wrap">
+              <label class="sr-only" for="sort-select">Ordenar resultados</label>
+              <select id="sort-select" class="filter-select sort-select">
+                <option value="nome">Ordenar: Nome (A–Z)</option>
+                <option value="ambito">Ordenar: Âmbito institucional</option>
+                <option value="status">Ordenar: Estado da tabela</option>
+              </select>
+            </div>
           </div>
 
           <div class="filters-grid">
+            <div class="filter-group">
+              <label class="filter-label" for="filter-recorte">Recorte do catálogo</label>
+              <select id="filter-recorte" class="filter-select">
+                <option value="all">Todos os planos</option>
+                <option value="principais">Grupos Principais (17 PCCRs)</option>
+                <option value="demais">Demais Planos Estaduais</option>
+              </select>
+            </div>
+
             <div class="filter-group">
               <label class="filter-label" for="filter-ambito">Âmbito institucional</label>
               <select id="filter-ambito" class="filter-select">
@@ -125,24 +169,24 @@
             </div>
 
             <div class="filter-group">
-              <label class="filter-label" for="filter-status">Disponibilidade da tabela</label>
+              <label class="filter-label" for="filter-status">Estado da tabela</label>
               <select id="filter-status" class="filter-select">
-                <option value="">Todas as situações</option>
+                <option value="">Todos os estados</option>
               </select>
             </div>
 
             <div class="filter-group">
-              <label class="filter-label" for="filter-vigencia">Situação da revisão / vigência</label>
+              <label class="filter-label" for="filter-vigencia">Revisão e vigência</label>
               <select id="filter-vigencia" class="filter-select">
                 <option value="">Todas as situações</option>
               </select>
             </div>
 
             <div class="filter-group">
-              <label class="filter-label" for="filter-adi">Impacto STF (ADI 7.218/PB)</label>
+              <label class="filter-label" for="filter-adi">Decisão STF (ADI 7.218/PB)</label>
               <select id="filter-adi" class="filter-select">
                 <option value="all">Todos os planos</option>
-                <option value="impactados">Com impacto ou modulação STF</option>
+                <option value="impactados">Com decisão ou menção STF</option>
                 <option value="nao">Sem impacto direto</option>
               </select>
             </div>
@@ -161,16 +205,16 @@
         </div>
 
         <div class="results-bar">
-          <div class="results-count" id="results-count" aria-live="polite">Carregando base consolidada...</div>
+          <div class="results-count" id="results-count" aria-live="polite">Carregando catálogo...</div>
           <div class="active-chips" id="active-chips" aria-label="Filtros ativos"></div>
         </div>
 
         <div class="directory-list" id="cards-grid"></div>
 
         <div class="empty-state" id="empty-state" hidden>
-          <h3>Nenhuma ficha encontrada para os critérios atuais</h3>
+          <h3>Nenhuma carreira encontrada para os critérios atuais</h3>
           <p id="empty-state-detail">
-            Não há carreiras que atendam simultaneamente aos filtros selecionados. Remova um critério ou limpe todos os filtros para retomar a consulta.
+            Nenhuma carreira atende simultaneamente aos filtros selecionados. Remova um critério ou limpe os filtros para retomar a consulta.
           </p>
           <button type="button" class="btn btn-primary" id="btn-empty-clear">Limpar todos os filtros</button>
         </div>
@@ -181,9 +225,9 @@
         <div class="section-header">
           <div>
             <h2 id="compare-heading">Comparar carreiras</h2>
-            <p>Selecione de 2 a 4 planos para comparar lado a lado regime jurídico, disponibilidade remuneratória, evolução funcional e ressalvas oficiais.</p>
+            <p>Compare de 2 a 4 carreiras lado a lado. O portal verifica automaticamente diferenças de composição remuneratória, jornada e vigência para evitar conclusões incorretas.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="section-header-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-export-compare-csv">Exportar comparação (CSV)</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-compare">Limpar seleção</button>
           </div>
@@ -191,9 +235,9 @@
 
         <div class="compare-selector-bar">
           <div class="compare-picker-row">
-            <label class="filter-label" for="compare-add-select" style="margin-right:4px;">Adicionar carreira à comparação:</label>
-            <select id="compare-add-select" class="filter-select" style="flex:1 1 280px;max-width:460px;">
-              <option value="">Escolha uma carreira (máx. 4)...</option>
+            <label class="filter-label" for="compare-add-select">Adicionar carreira (limite de 4):</label>
+            <select id="compare-add-select" class="filter-select compare-select">
+              <option value="">Escolha uma carreira...</option>
             </select>
             <button type="button" class="btn btn-primary btn-sm" id="btn-compare-add">Adicionar</button>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-back-catalog-from-compare">← Voltar ao catálogo</button>
@@ -201,6 +245,7 @@
           <div class="compare-selected-pills" id="compare-selected-pills"></div>
         </div>
 
+        <div id="compare-compatibility-banner" aria-live="polite"></div>
         <div id="compare-content"></div>
       </section>
 
@@ -209,58 +254,76 @@
         <div class="section-header">
           <div>
             <h2 id="direitos-heading">Direitos e vantagens</h2>
-            <p>Fichas padronizadas em 14 campos (Nível 3 GEDIV-PB) para licenças gerais da LC nº 58/2003 e normas transversais do serviço público estadual.</p>
+            <p>Consulta estruturada de direitos estatutários já documentados e normas transversais com efeito sobre múltiplas carreiras.</p>
+          </div>
+        </div>
+
+        <div class="scope-notice" role="note">
+          <div class="scope-notice-badge">Cobertura parcial</div>
+          <div>
+            <strong>O que está disponível hoje:</strong> 3 fichas padronizadas de licenças gerais previstas na <strong>Lei Complementar nº 58/2003</strong> (aplicáveis a servidores civis estatutários da Administração Direta e autarquias regidas pelo RJU) e 6 normas transversais de referência. Outros direitos, adicionais, gratificações e regras de regimes próprios (CLT e militares) ainda estão em levantamento editorial e não constam nesta seção.
           </div>
         </div>
 
         <div class="direitos-grid" id="direitos-grid"></div>
 
-        <div class="section-header" style="margin-top:12px;">
-          <div>
-            <h3 style="margin:0 0 4px;font-size:1.15rem;">Legislação transversal de referência</h3>
-            <p>Normas gerais e decisões judiciais com efeito sobre múltiplos planos de carreira.</p>
-          </div>
+        <div class="section-subheader">
+          <h3>Legislação transversal de referência</h3>
+          <p>Normas gerais com alcance sobre múltiplos planos de carreira, com data de publicação e link oficial.</p>
         </div>
         <div class="laws-grid" id="laws-grid"></div>
       </section>
 
-      <!-- VIEW 4: GOVERNANÇA E FONTES -->
+      <!-- VIEW 4: GOVERNANÇA, FONTES E PENDÊNCIAS -->
       <section id="view-governanca" aria-labelledby="governanca-heading" hidden>
         <div class="section-header">
           <div>
-            <h2 id="governanca-heading">Governança editorial e fontes</h2>
-            <p>Arquitetura em 4 níveis (SEAD/PI → GEDIV-PB) e trilha de auditoria documental (P0/P1/P2).</p>
+            <h2 id="governanca-heading">Governança, datas e pendências</h2>
+            <p>Transparência sobre a origem dos dados, datas de referência distintas e itens que aguardam extração, publicação ou validação jurídica.</p>
+          </div>
+        </div>
+
+        <div class="dates-grid" aria-label="Datas de referência distintas">
+          <div class="date-card">
+            <span class="date-card-label">Atualização geral do catálogo</span>
+            <strong class="date-card-value" id="gov-date-catalog">01/12/2026</strong>
+            <span class="date-card-note">Data da consolidação legislativa registrada no portal.</span>
+          </div>
+          <div class="date-card">
+            <span class="date-card-label">Tabela Padrão SEAD/PB</span>
+            <strong class="date-card-value">09/06/2026</strong>
+            <span class="date-card-note">Edição publicada no Portal da Transparência PB.</span>
+          </div>
+          <div class="date-card">
+            <span class="date-card-label">Corte do levantamento documental</span>
+            <strong class="date-card-value" id="gov-date-audit">21/08/2026</strong>
+            <span class="date-card-note">Auditoria documental GEDIV/SEAD-PB do acervo base.</span>
+          </div>
+          <div class="date-card">
+            <span class="date-card-label">Conferência por carreira</span>
+            <strong class="date-card-value">Individual em cada ficha</strong>
+            <span class="date-card-note">Datas gerais não substituem a publicação nem a vigência de cada lei.</span>
           </div>
         </div>
 
         <div class="detail-section">
-          <h3>Arquitetura de Publicização em 4 Níveis</h3>
-          <div class="table-wrap">
-            <table class="data-table" id="model-table">
-              <thead>
-                <tr>
-                  <th>Nível</th>
-                  <th>Escopo obrigatório</th>
-                  <th>Diferencial frente ao modelo do Piauí</th>
-                  <th>Situação na base</th>
-                </tr>
-              </thead>
-              <tbody id="model-table-body"></tbody>
-            </table>
+          <div class="table-toolbar">
+            <h3>Fila de pendências e saneamento documental</h3>
+            <div class="segmented-control" role="group" aria-label="Filtrar fila de governança">
+              <button type="button" class="seg-btn" data-audit-filter="all" aria-pressed="true">Todas</button>
+              <button type="button" class="seg-btn" data-audit-filter="Pendente" aria-pressed="false">Pendentes</button>
+              <button type="button" class="seg-btn" data-audit-filter="Resolvido" aria-pressed="false">Saneadas</button>
+            </div>
           </div>
-        </div>
-
-        <div class="detail-section" style="margin-top:24px;">
-          <h3>Auditoria de saneamento e pendências documentais</h3>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" aria-label="Tabela de pendências e saneamento documental">
             <table class="data-table" id="audit-table">
               <thead>
                 <tr>
                   <th>Prioridade / Eixo</th>
-                  <th>Planos afetados</th>
-                  <th>Status</th>
-                  <th>Situação observada</th>
-                  <th>Saneamento / Ação recomendada</th>
+                  <th>Carreira ou item</th>
+                  <th>Situação atual</th>
+                  <th>Informação ou achado</th>
+                  <th>Próxima ação / Evidência</th>
                   <th>Fonte</th>
                 </tr>
               </thead>
@@ -268,54 +331,106 @@
             </table>
           </div>
         </div>
+
+        <div class="detail-section" style="margin-top:32px;">
+          <h3>Organização editorial em 4 camadas</h3>
+          <div class="table-wrap" tabindex="0" aria-label="Tabela da arquitetura editorial em 4 níveis">
+            <table class="data-table" id="model-table">
+              <thead>
+                <tr>
+                  <th>Camada</th>
+                  <th>Escopo previsto</th>
+                  <th>Critério editorial adotado</th>
+                  <th>Situação atual</th>
+                </tr>
+              </thead>
+              <tbody id="model-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: GLOSSÁRIO DE TERMOS E SIGLAS -->
+      <section id="view-glossario" aria-labelledby="glossario-heading" hidden>
+        <div class="section-header">
+          <div>
+            <h2 id="glossario-heading">Glossário de termos e siglas</h2>
+            <p>Explicações em linguagem direta para termos jurídicos, conceitos remuneratórios e siglas de grupos ocupacionais usados neste portal.</p>
+          </div>
+        </div>
+
+        <div class="glossary-search-bar">
+          <label class="sr-only" for="glossary-search-input">Filtrar termos ou siglas no glossário</label>
+          <input
+            id="glossary-search-input"
+            class="search-input"
+            type="search"
+            placeholder="Filtrar termo ou sigla (ex.: subsídio, interstício, GAJ, ADI 7.218)..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="glossary-grid" id="glossary-grid"></div>
+
+        <div class="section-subheader" style="margin-top:32px;">
+          <h3>Siglas das carreiras e órgãos</h3>
+          <p>Correspondência rápida entre as siglas exibidas no catálogo e o nome completo do plano ou instituição.</p>
+        </div>
+        <div class="siglas-grid" id="siglas-grid"></div>
       </section>
     </div>
   </main>
 
-  <!-- FAIXA INFERIOR: SOBRE O CATÁLOGO & VERSÕES + COLUNA LINKS ÚTEIS -->
-  <section class="bottom-info-band" aria-label="Sobre o catálogo, versões e links úteis">
+  <!-- FAIXA INFERIOR: SOBRE O CATÁLOGO + LINKS ÚTEIS -->
+  <section class="bottom-info-band" aria-label="Sobre o catálogo, natureza do ambiente e links úteis">
     <div class="container bottom-info-grid">
       <details open>
         <summary class="catalog-about-summary">
-          <span>Sobre o catálogo <span class="catalog-about-caret" aria-hidden="true">▾</span></span>
-          <span class="catalog-about-meta">Base de 21/08/2026 · Atualização legislativa 01/12/2026 · Vigência em revisão</span>
+          <span>Sobre este catálogo e aviso de uso</span>
+          <span class="summary-chevron" aria-hidden="true">▾</span>
         </summary>
         <div class="catalog-about-body">
           <p>
-            Este portal reúne, em um só lugar, os Planos de Cargos, Carreira e Remuneração (PCCR) do Estado da Paraíba para facilitar a consulta de servidores, gestores e cidadãos. As informações foram organizadas pela equipe da <strong>GEDIV/SEAD-PB</strong> com base no levantamento de <strong>21 de agosto de 2026</strong> e atualização legislativa de <strong>01 de dezembro de 2026</strong>.
+            Este portal reúne os Planos de Cargos, Carreira e Remuneração (PCCR) mapeados no Estado da Paraíba para facilitar a consulta pública de servidores, gestores e cidadãos. O acervo foi estruturado com base no levantamento documental de <strong>21 de agosto de 2026</strong> e atualização legislativa geral de <strong>01 de dezembro de 2026</strong>.
           </p>
           <p>
-            O catálogo tem caráter informativo e está em constante atualização. Para decisões administrativas ou análise jurídica de casos específicos, consulte sempre o texto integral da lei vigente e suas alterações diretamente nos links oficiais de cada ficha. Cada órgão ou entidade responde pela gestão do seu próprio quadro.
+            <strong>Natureza do ambiente e ressalva legal:</strong> este endereço (<code>github.io</code>) hospeda um catálogo informativo em revisão editorial contínua e <strong>não substitui a publicação oficial nem equivale a parecer jurídico ou certidão remuneratória</strong>. Para decisões administrativas ou conferência definitiva de vigência e valores, consulte sempre o texto integral da legislação no SAPL/ALPB, no Diário Oficial do Estado e junto ao setor de pessoal do órgão correspondente.
           </p>
 
-          <div class="version-strip" aria-label="Informações das versões da base">
+          <div class="version-strip" aria-label="Informações de referência do catálogo">
             <div>
               <div class="version-item-label">Versão do catálogo</div>
-              <div class="version-item-value">v2.0.0</div>
+              <div class="version-item-value">v3.0 (base 2.0.0)</div>
             </div>
             <div>
               <div class="version-item-label">Atualização legislativa</div>
-              <div class="version-item-value">01/12/2026 (SEAD 09/06/2026)</div>
+              <div class="version-item-value">01/12/2026 · SEAD 09/06/2026</div>
             </div>
             <div>
-              <div class="version-item-label">Curadoria</div>
-              <div class="version-item-value" id="meta-audit-date">GEDIV · DEREH · SEAD-PB</div>
+              <div class="version-item-label">Curadoria registrada</div>
+              <div class="version-item-value" id="meta-audit-date">21/08/2026 · GEDIV / SEAD-PB</div>
             </div>
           </div>
 
-          <p class="catalog-copyright" style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 0.78rem; color: #475569;">
-            © 2026 Governo do Estado da Paraíba · Secretaria de Estado da Administração (SEAD) · Gerência Executiva de Concessão de Direitos e Vantagens (GEDIV). Todos os direitos reservados.
+          <p class="catalog-copyright">
+            © 2026 Governo do Estado da Paraíba · Secretaria de Estado da Administração (SEAD) · Gerência Executiva de Concessão de Direitos e Vantagens (GEDIV).
           </p>
         </div>
       </details>
 
       <aside class="useful-links-column" aria-labelledby="useful-links-heading">
-        <h2 class="useful-links-title" id="useful-links-heading">Links Úteis</h2>
+        <h2 class="useful-links-title" id="useful-links-heading">Fontes oficiais</h2>
         <ul class="useful-links-list">
           <li class="useful-link-item">
             <a href="https://sapl.al.pb.leg.br/norma/pesquisar" target="_blank" rel="noopener noreferrer">
               <span class="useful-link-name">Legislação estadual ↗</span>
               <span class="useful-link-desc">SAPL · Assembleia Legislativa da Paraíba</span>
+            </a>
+          </li>
+          <li class="useful-link-item">
+            <a href="https://transparencia.pb.gov.br/tabela-padrao-remuneratorio" target="_blank" rel="noopener noreferrer">
+              <span class="useful-link-name">Tabela Padrão Remuneratório ↗</span>
+              <span class="useful-link-desc">Portal da Transparência · SEAD-PB</span>
             </a>
           </li>
           <li class="useful-link-item">
@@ -326,8 +441,8 @@
           </li>
           <li class="useful-link-item">
             <a href="https://auniao.pb.gov.br/servicos/doe" target="_blank" rel="noopener noreferrer">
-              <span class="useful-link-name">Diário Oficial ↗</span>
-              <span class="useful-link-desc">A União · Diário Oficial do Estado da Paraíba</span>
+              <span class="useful-link-name">Diário Oficial do Estado ↗</span>
+              <span class="useful-link-desc">A União · DOE-PB</span>
             </a>
           </li>
         </ul>
@@ -339,8 +454,8 @@
   <aside class="compare-tray" id="compare-tray" aria-label="Carreiras selecionadas para comparação" hidden>
     <div class="compare-tray-info" id="compare-tray-info"></div>
     <div class="compare-tray-actions">
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-tray-clear">Limpar</button>
-      <button type="button" class="btn btn-primary btn-sm" style="background:#ffffff;color:#003978;" id="btn-tray-open">Comparar agora →</button>
+      <button type="button" class="btn btn-tray-ghost btn-sm" id="btn-tray-clear">Limpar</button>
+      <button type="button" class="btn btn-tray-primary btn-sm" id="btn-tray-open">Comparar agora →</button>
     </div>
   </aside>
 
@@ -355,27 +470,28 @@
       tabindex="-1"
     >
       <div class="drawer-topbar">
-        <button type="button" class="btn btn-secondary btn-sm" id="drawer-back-btn">← Voltar aos resultados</button>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button type="button" class="btn btn-secondary btn-sm" id="drawer-compare-btn" aria-pressed="false">Comparar</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="drawer-close-btn" aria-label="Fechar ficha">Fechar (Esc) ✕</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="drawer-back-btn">← Voltar ao catálogo</button>
+        <div class="drawer-topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="drawer-compare-btn" aria-pressed="false">+ Comparar</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="drawer-close-btn" aria-label="Fechar ficha (tecla Esc)">Fechar ✕</button>
         </div>
       </div>
 
       <div class="drawer-header">
-        <div id="drawer-sigla-wrap"></div>
+        <div id="drawer-sigla-wrap" class="drawer-sigla-wrap"></div>
         <h2 id="drawer-title">Ficha da carreira</h2>
         <div class="plan-status-cluster" id="drawer-badges"></div>
       </div>
 
       <div class="drawer-tabs" role="tablist" aria-label="Seções da ficha da carreira">
-        <button type="button" class="drawer-tab" role="tab" data-tab="resumo" aria-selected="true">1. Resumo e vigência</button>
-        <button type="button" class="drawer-tab" role="tab" data-tab="remuneracao" aria-selected="false">2. Remuneração e fontes</button>
-        <button type="button" class="drawer-tab" role="tab" data-tab="evolucao" aria-selected="false">3. Evolução e direitos</button>
-        <button type="button" class="drawer-tab" role="tab" data-tab="historico" aria-selected="false">4. Linha do tempo e alertas</button>
+        <button type="button" class="drawer-tab" id="tab-resumo" role="tab" data-tab="resumo" aria-selected="true" aria-controls="drawer-body">1. Visão geral</button>
+        <button type="button" class="drawer-tab" id="tab-remuneracao" role="tab" data-tab="remuneracao" aria-selected="false" aria-controls="drawer-body">2. Remuneração</button>
+        <button type="button" class="drawer-tab" id="tab-evolucao" role="tab" data-tab="evolucao" aria-selected="false" aria-controls="drawer-body">3. Evolução</button>
+        <button type="button" class="drawer-tab" id="tab-direitos" role="tab" data-tab="direitos" aria-selected="false" aria-controls="drawer-body">4. Direitos</button>
+        <button type="button" class="drawer-tab" id="tab-historico" role="tab" data-tab="historico" aria-selected="false" aria-controls="drawer-body">5. Fontes e alertas</button>
       </div>
 
-      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-body" id="drawer-body" role="tabpanel" aria-labelledby="tab-resumo" tabindex="0"></div>
     </div>
   </div>
 
@@ -386,15 +502,15 @@
     <div class="container footer-inner">
       <div>
         <div class="footer-brand-title">SEAD · DEREH · GEDIV</div>
-        <div>Gerência Executiva de Concessão de Direitos e Vantagens · Governo do Estado da Paraíba</div>
+        <div>Gerência Executiva de Concessão de Direitos e Vantagens · Estado da Paraíba</div>
       </div>
-      <div>
-        PCCR da Paraíba · v2.0.0 · Ref. 01/12/2026
+      <div class="footer-meta">
+        Portal PCCR da Paraíba · Catálogo informativo em evolução · Ref. 01/12/2026
       </div>
     </div>
   </footer>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=3.0"></script>
+  <script src="app.js?v=3.0"></script>
 </body>
 </html>
