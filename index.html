@@ -48,7 +48,7 @@
       </div>
     </div>
 
-    <!-- Barra de navegação principal centralizada -->
+    <!-- Barra de navegação editorial com sublinhado -->
     <div class="subnav-bar">
       <div class="container subnav-inner">
         <nav class="primary-nav" aria-label="Navegação principal">
@@ -60,6 +60,14 @@
           <button type="button" class="nav-btn" data-view="direitos">Direitos e vantagens</button>
           <button type="button" class="nav-btn" data-view="governanca">Governança e fontes</button>
         </nav>
+
+        <div class="subnav-ref">
+          <span>Ref. <strong id="meta-base-date">01/12/2026</strong></span>
+          <span aria-hidden="true">·</span>
+          <a id="meta-master-link" href="https://transparencia.pb.gov.br/tabela-padrao-remuneratorio" target="_blank" rel="noopener noreferrer">
+            Tabela Padrão SEAD 2026 ↗
+          </a>
+        </div>
       </div>
     </div>
 
@@ -75,29 +83,19 @@
   </header>
 
   <main id="conteudo-principal" tabindex="-1">
-    <div class="container">
+    <!-- FAIXA EDITORIAL DE INDICADORES -->
+    <section class="metrics-band" id="metrics-band" aria-label="Indicadores de cobertura da base">
+      <div class="container">
+        <div class="kpi-strip" id="kpi-strip"></div>
+      </div>
+    </section>
+
+    <div class="container workspace">
       <div id="global-error" class="error-banner" role="alert" hidden></div>
 
       <!-- VIEW 1: CATÁLOGO DE CARREIRAS -->
-      <section id="view-catalogo" aria-labelledby="overview-heading">
-        <div class="overview-card">
-          <div class="overview-top">
-            <h2 class="overview-heading" id="overview-heading">Panorama consolidado dos 34 PCCRs ativos</h2>
-            <div class="overview-meta">
-              <span><strong>Referência legislativa:</strong> <span id="meta-base-date">01/12/2026</span></span>
-              <span>·</span>
-              <span><strong>Auditoria documental:</strong> <span id="meta-audit-date">21/08/2026</span></span>
-              <span>·</span>
-              <a id="meta-master-link" href="https://transparencia.pb.gov.br/tabela-padrao-remuneratorio" target="_blank" rel="noopener noreferrer">
-                Tabela Padrão SEAD/PB 2026 ↗
-              </a>
-            </div>
-          </div>
-
-          <div class="kpi-strip" id="kpi-strip" aria-label="Indicadores de cobertura da base"></div>
-        </div>
-
-        <div class="controls-card" role="search" aria-label="Busca e filtros de carreiras">
+      <section id="view-catalogo" aria-label="Catálogo de carreiras e planos">
+        <div class="controls-panel" role="search" aria-label="Busca e filtros de carreiras">
           <div class="search-row">
             <div class="search-field">
               <span class="search-icon" aria-hidden="true">⌕</span>
@@ -106,12 +104,12 @@
                 id="search-input"
                 class="search-input"
                 type="search"
-                placeholder="Buscar por carreira, sigla (ex.: GAJ-1700, OSPB), área ou número de lei..."
+                placeholder="Buscar por carreira, sigla (ex.: GAJ, OSPB), área ou número de lei..."
                 autocomplete="off"
               >
               <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="Limpar texto da busca" hidden>×</button>
             </div>
-            <select id="sort-select" class="filter-select" style="width:auto;min-width:210px;" aria-label="Ordenar resultados">
+            <select id="sort-select" class="filter-select" style="width:auto;min-width:215px;" aria-label="Ordenar resultados">
               <option value="nome">Ordenar: Nome (A–Z)</option>
               <option value="ambito">Ordenar: Âmbito institucional</option>
               <option value="status">Ordenar: Disponibilidade da tabela</option>
@@ -129,7 +127,7 @@
             <div class="filter-group">
               <label class="filter-label" for="filter-status">Disponibilidade da tabela</label>
               <select id="filter-status" class="filter-select">
-                <option value="">Todas as situações de tabela</option>
+                <option value="">Todas as situações</option>
               </select>
             </div>
 
@@ -152,7 +150,7 @@
 
           <div class="filter-meta-row">
             <p class="filter-logic-note">
-              Critérios combinados por interseção (<strong>E</strong>): os resultados exibidos atendem simultaneamente a todos os filtros ativos.
+              Critérios combinados por interseção (<strong>E</strong>): todos os filtros ativos se aplicam simultaneamente.
             </p>
             <div class="export-actions">
               <span id="export-unavailable-reason" class="export-reason" hidden></span>
@@ -167,7 +165,7 @@
           <div class="active-chips" id="active-chips" aria-label="Filtros ativos"></div>
         </div>
 
-        <div class="cards-grid" id="cards-grid"></div>
+        <div class="directory-list" id="cards-grid"></div>
 
         <div class="empty-state" id="empty-state" hidden>
           <h3>Nenhuma ficha encontrada para os critérios atuais</h3>
@@ -191,7 +189,7 @@
           </div>
         </div>
 
-        <div class="compare-selector-card">
+        <div class="compare-selector-bar">
           <div class="compare-picker-row">
             <label class="filter-label" for="compare-add-select" style="margin-right:4px;">Adicionar carreira à comparação:</label>
             <select id="compare-add-select" class="filter-select" style="flex:1 1 280px;max-width:460px;">
@@ -219,7 +217,7 @@
 
         <div class="section-header" style="margin-top:12px;">
           <div>
-            <h3 style="margin:0 0 4px;font-size:1.18rem;">Legislação transversal de referência</h3>
+            <h3 style="margin:0 0 4px;font-size:1.15rem;">Legislação transversal de referência</h3>
             <p>Normas gerais e decisões judiciais com efeito sobre múltiplos planos de carreira.</p>
           </div>
         </div>
@@ -231,12 +229,12 @@
         <div class="section-header">
           <div>
             <h2 id="governanca-heading">Governança editorial e fontes</h2>
-            <p>Arquitetura em 4 níveis inspirada no estudo comparativo SEAD/PI → GEDIV-PB e trilha de auditoria documental (P0/P1/P2).</p>
+            <p>Arquitetura em 4 níveis (SEAD/PI → GEDIV-PB) e trilha de auditoria documental (P0/P1/P2).</p>
           </div>
         </div>
 
         <div class="detail-section">
-          <h3>Arquitetura de Publicização em 4 Níveis (SEAD/PI → GEDIV-PB)</h3>
+          <h3>Arquitetura de Publicização em 4 Níveis</h3>
           <div class="table-wrap">
             <table class="data-table" id="model-table">
               <thead>
@@ -277,7 +275,7 @@
   <!-- FAIXA INFERIOR: SOBRE O CATÁLOGO & VERSÕES + COLUNA LINKS ÚTEIS -->
   <section class="bottom-info-band" aria-label="Sobre o catálogo, versões e links úteis">
     <div class="container bottom-info-grid">
-      <details class="catalog-about-box" open>
+      <details open>
         <summary class="catalog-about-summary">
           <span>Sobre o catálogo <span class="catalog-about-caret" aria-hidden="true">▾</span></span>
           <span class="catalog-about-meta">Base de 21/08/2026 · Atualização legislativa 01/12/2026 · Vigência em revisão</span>
@@ -294,17 +292,17 @@
           </p>
 
           <div class="version-strip" aria-label="Informações das versões da base">
-            <div class="version-pill">
-              <div class="version-pill-label">Versão da base</div>
-              <div class="version-pill-value">v2.0.0-consolidada</div>
+            <div>
+              <div class="version-item-label">Versão da base</div>
+              <div class="version-item-value">v2.0.0-consolidada</div>
             </div>
-            <div class="version-pill">
-              <div class="version-pill-label">Referência legislativa</div>
-              <div class="version-pill-value">01/12/2026 (SEAD 09/06/2026)</div>
+            <div>
+              <div class="version-item-label">Referência legislativa</div>
+              <div class="version-item-value">01/12/2026 (SEAD 09/06/2026)</div>
             </div>
-            <div class="version-pill">
-              <div class="version-pill-label">Auditoria documental</div>
-              <div class="version-pill-value">21/08/2026 · GEDIV / SEAD-PI</div>
+            <div>
+              <div class="version-item-label">Auditoria documental</div>
+              <div class="version-item-value" id="meta-audit-date">21/08/2026 · GEDIV / SEAD-PI</div>
             </div>
           </div>
         </div>
@@ -341,7 +339,7 @@
     <div class="compare-tray-info" id="compare-tray-info"></div>
     <div class="compare-tray-actions">
       <button type="button" class="btn btn-secondary btn-sm" id="btn-tray-clear">Limpar</button>
-      <button type="button" class="btn btn-primary btn-sm" style="background:#ffffff;color:#07356a;" id="btn-tray-open">Comparar agora →</button>
+      <button type="button" class="btn btn-primary btn-sm" style="background:#ffffff;color:#003978;" id="btn-tray-open">Comparar agora →</button>
     </div>
   </aside>
 
@@ -366,7 +364,7 @@
       <div class="drawer-header">
         <div id="drawer-sigla-wrap"></div>
         <h2 id="drawer-title">Ficha da carreira</h2>
-        <div class="plan-badges" id="drawer-badges"></div>
+        <div class="plan-status-cluster" id="drawer-badges"></div>
       </div>
 
       <div class="drawer-tabs" role="tablist" aria-label="Seções da ficha da carreira">
@@ -389,8 +387,8 @@
         <div class="footer-brand-title">SEAD · DEREH · GEDIV</div>
         <div>Gerência Executiva de Concessão de Direitos e Vantagens · Governo do Estado da Paraíba</div>
       </div>
-      <div class="footer-version-note">
-        PCCR da Paraíba · Versão 2.0.0-consolidada · Referência 01/12/2026
+      <div>
+        PCCR da Paraíba · v2.0.0-consolidada · Ref. 01/12/2026
       </div>
     </div>
   </footer>

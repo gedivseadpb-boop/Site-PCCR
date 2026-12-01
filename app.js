@@ -1,6 +1,6 @@
 /**
  * PCCR da Paraíba | SEAD · DEREH · GEDIV
- * Interface web consolidada — Busca, Filtros, Ficha em 4 Níveis, Comparação, Direitos e Governança
+ * Interface editorial governamental — Busca, Filtros, Ficha em 4 Níveis, Comparação, Direitos e Governança
  */
 (function () {
   'use strict';
@@ -43,6 +43,10 @@
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase();
+  }
+
+  function formatDisplaySigla(sigla) {
+    return String(sigla || '').replace(/-\d+$/, '');
   }
 
   function formatBRL(val) {
@@ -138,48 +142,60 @@
   }
 
   /* ------------------------------------------------------------------------
-     Classificação semântica (Disponibilidade x Revisão x Alerta ADI)
+     Classificação semântica discreta (ponto + rótulo sóbrio)
      ------------------------------------------------------------------------ */
 
   function getTableStatusMeta(status) {
     const s = String(status || '');
     if (s === 'Tabela 2026 publicada') {
       return {
-        badgeClass: 'badge-ok',
+        dotClass: 'dot-ok',
+        tagClass: 'tag-ok',
+        isNominal: true,
         valueType: 'Tabela nominal 2026 publicada',
         disclaimer: 'Valores nominais extraídos de tabela oficial 2026 publicada.'
       };
     }
     if (s.indexOf('Reajuste 2026 linear') !== -1) {
       return {
-        badgeClass: 'badge-info',
+        dotClass: 'dot-info',
+        tagClass: 'tag-info',
+        isNominal: false,
         valueType: 'Reajuste linear 2026 (+10%) sem tabela nominal republicada',
         disclaimer: 'Reajuste linear pela Lei nº 14.381/2026 sobre a tabela da lei-base; não equivale a nova tabela nominal consolidada.'
       };
     }
     if (s.indexOf('Anexo em') !== -1) {
       return {
-        badgeClass: 'badge-warn',
+        dotClass: 'dot-warn',
+        tagClass: 'tag-warn',
+        isNominal: false,
         valueType: 'Anexo oficial em PDF/ODS (extração nominal pendente)',
         disclaimer: 'Valores nominais residem em anexo PDF/ODS oficial do órgão e aguardam extração estruturada.'
       };
     }
     if (s.indexOf('2027') !== -1) {
       return {
-        badgeClass: 'badge-warn',
+        dotClass: 'dot-warn',
+        tagClass: 'tag-warn',
+        isNominal: false,
         valueType: 'Em implantação (efeitos a partir de jan/2027)',
         disclaimer: 'Norma sancionada sem tabela monetária publicada em anexo; vigência financeira prevista para 2027.'
       };
     }
     if (s.indexOf('2024') !== -1) {
       return {
-        badgeClass: 'badge-neutral',
+        dotClass: 'dot-neutral',
+        tagClass: '',
+        isNominal: false,
         valueType: 'Referência publicada em 2024 (regime próprio CLT)',
         disclaimer: 'Referência normativa de 2024 fora da Lei nº 14.381/2026; não localizada resolução de reajuste 2025/2026.'
       };
     }
     return {
-      badgeClass: 'badge-danger',
+      dotClass: 'dot-danger',
+      tagClass: 'tag-danger',
+      isNominal: false,
       valueType: 'Indisponível / Em levantamento',
       disclaimer: 'Dado remuneratório ainda em levantamento técnico junto à SEAD; não exibir como valor vigente validado.'
     };
@@ -188,15 +204,15 @@
   function getVigenciaMeta(vigencia) {
     const v = String(vigencia || '');
     if (v === 'Vigente' || v === 'Vigente (regime próprio)') {
-      return { badgeClass: 'badge-ok', label: v };
+      return { dotClass: 'dot-ok', tagClass: 'tag-ok', label: v };
     }
     if (v.indexOf('requer consolidação') !== -1 || v.indexOf('implantação') !== -1) {
-      return { badgeClass: 'badge-warn', label: v };
+      return { dotClass: 'dot-warn', tagClass: 'tag-warn', label: v };
     }
     if (v.indexOf('suspensão') !== -1 || v.indexOf('levantamento') !== -1) {
-      return { badgeClass: 'badge-danger', label: v };
+      return { dotClass: 'dot-danger', tagClass: 'tag-danger', label: v };
     }
-    return { badgeClass: 'badge-neutral', label: v || 'Não informado' };
+    return { dotClass: 'dot-neutral', tagClass: '', label: v || 'Não informado' };
   }
 
   function hasAdiImpact(plan) {
@@ -204,11 +220,11 @@
     return v && v !== 'Não aplicável';
   }
 
-  function getAdiBadgeClass(adi) {
+  function getAdiTagClass(adi) {
     const v = String(adi || '');
-    if (v.indexOf('Inconstitucionalidade') !== -1) return 'badge-danger';
-    if (v.indexOf('Preservada') !== -1 || v.indexOf('Beneficiária') !== -1) return 'badge-info';
-    return 'badge-neutral';
+    if (v.indexOf('Inconstitucionalidade') !== -1) return 'tag-danger';
+    if (v.indexOf('Preservada') !== -1 || v.indexOf('Beneficiária') !== -1) return 'tag-info';
+    return '';
   }
 
   function getLinkedSalaryRows(plan) {
@@ -273,23 +289,12 @@
 
   function getActiveFiltersList() {
     const chips = [];
-    if (state.search.trim()) {
-      chips.push({ key: 'search', label: `Busca: "${state.search.trim()}"` });
-    }
-    if (state.ambito) {
-      chips.push({ key: 'ambito', label: `Âmbito: ${state.ambito}` });
-    }
-    if (state.statusTabela) {
-      chips.push({ key: 'statusTabela', label: `Tabela: ${state.statusTabela}` });
-    }
-    if (state.vigencia) {
-      chips.push({ key: 'vigencia', label: `Revisão/Vigência: ${state.vigencia}` });
-    }
-    if (state.adiFilter === 'impactados') {
-      chips.push({ key: 'adiFilter', label: 'STF ADI 7.218/PB: Com impacto' });
-    } else if (state.adiFilter === 'nao') {
-      chips.push({ key: 'adiFilter', label: 'STF ADI 7.218/PB: Sem impacto' });
-    }
+    if (state.search.trim()) chips.push({ key: 'search', label: `Busca: "${state.search.trim()}"` });
+    if (state.ambito) chips.push({ key: 'ambito', label: `Âmbito: ${state.ambito}` });
+    if (state.statusTabela) chips.push({ key: 'statusTabela', label: `Tabela: ${state.statusTabela}` });
+    if (state.vigencia) chips.push({ key: 'vigencia', label: `Revisão/Vigência: ${state.vigencia}` });
+    if (state.adiFilter === 'impactados') chips.push({ key: 'adiFilter', label: 'STF ADI 7.218/PB: Com impacto' });
+    else if (state.adiFilter === 'nao') chips.push({ key: 'adiFilter', label: 'STF ADI 7.218/PB: Sem impacto' });
     return chips;
   }
 
@@ -312,7 +317,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Renderização: KPIs e Catálogo
+     Renderização: Faixa de Indicadores e Diretório Estruturado
      ------------------------------------------------------------------------ */
 
   function renderKPIs() {
@@ -325,31 +330,15 @@
     const adiCount = plans.filter(function (p) { return String(p.impacto_adi_7218).indexOf('Inconstitucionalidade') !== -1; }).length;
 
     strip.innerHTML = [
-      {
-        label: 'Planos ativos',
-        value: String(total),
-        note: '5 leis revogadas movidas ao histórico'
-      },
-      {
-        label: 'Tabelas nominais 2026',
-        value: String(nominais),
-        note: 'SEAD 09/06/2026 + DPE DOE'
-      },
-      {
-        label: 'Reajuste linear (+10%)',
-        value: String(lineares),
-        note: 'Lei nº 14.381/2026 sem tabela nominal'
-      },
-      {
-        label: 'Impactados ADI 7.218',
-        value: String(adiCount),
-        note: 'DETRAN, FUNAD, IMEQ, JUCEP, SUPLAN'
-      }
+      { value: String(total), label: 'Planos ativos', note: '5 leis revogadas no histórico' },
+      { value: String(nominais), label: 'Tabelas nominais 2026', note: 'SEAD 09/06/2026 e DPE DOE' },
+      { value: String(lineares), label: 'Reajuste linear (+10%)', note: 'Lei nº 14.381/2026' },
+      { value: String(adiCount), label: 'Impactados ADI 7.218/PB', note: 'DETRAN, FUNAD, IMEQ, JUCEP, SUPLAN' }
     ].map(function (item) {
       return `
-        <div class="kpi-card">
-          <div class="kpi-label">${escapeHtml(item.label)}</div>
+        <div class="kpi-item">
           <div class="kpi-value">${escapeHtml(item.value)}</div>
+          <div class="kpi-label">${escapeHtml(item.label)}</div>
           <div class="kpi-note">${escapeHtml(item.note)}</div>
         </div>
       `;
@@ -409,7 +398,6 @@
       ? `Exibindo todos os ${total} planos ativos`
       : `Exibindo ${filtered.length} de ${total} planos ativos`;
 
-    // Exportação explicada quando indisponível
     if (filtered.length === 0) {
       btnCsv.disabled = true;
       btnJson.disabled = true;
@@ -422,7 +410,6 @@
       reasonEl.textContent = '';
     }
 
-    // Chips de filtros ativos
     const activeChips = getActiveFiltersList();
     if (activeChips.length === 0) {
       chipsEl.innerHTML = '';
@@ -452,27 +439,33 @@
       const tMeta = getTableStatusMeta(plan.status_tabela);
       const vMeta = getVigenciaMeta(plan.situacao_vigencia);
       const isCompared = state.compareIds.indexOf(plan.id) !== -1;
+      const cleanSigla = formatDisplaySigla(plan.sigla);
       const adiHtml = hasAdiImpact(plan)
-        ? `<span class="badge ${getAdiBadgeClass(plan.impacto_adi_7218)}">STF ADI 7.218/PB</span>`
+        ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">STF ADI 7.218/PB</span>`
         : '';
 
       return `
-        <article class="plan-card" data-plan-id="${escapeHtml(plan.id)}">
-          <div class="plan-card-header">
-            <div>
-              <span class="plan-sigla">${escapeHtml(plan.sigla)}</span>
-              <h3 class="plan-title">${escapeHtml(plan.nome)}</h3>
-              <p class="plan-meta-line">${escapeHtml(plan.ambito)} · ${escapeHtml(plan.regime_juridico)}</p>
+        <article class="plan-row" data-plan-id="${escapeHtml(plan.id)}">
+          <div class="plan-identity">
+            <div class="plan-sigla-row">
+              <span class="plan-sigla">${escapeHtml(cleanSigla)}</span>
+              <span class="plan-ambito">${escapeHtml(plan.ambito)} · ${escapeHtml(plan.regime_juridico)}</span>
+            </div>
+            <h3 class="plan-title">${escapeHtml(plan.nome)}</h3>
+            <div class="plan-status-cluster" aria-label="Situação documental do plano">
+              <span class="status-line" title="Disponibilidade da tabela remuneratória">
+                <span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>
+                ${escapeHtml(plan.status_tabela)}
+              </span>
+              <span class="status-line" title="Situação de vigência e revisão">
+                <span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>
+                ${escapeHtml(vMeta.label)}
+              </span>
+              ${adiHtml}
             </div>
           </div>
 
-          <div class="plan-badges" aria-label="Situação documental do plano">
-            <span class="badge ${tMeta.badgeClass}" title="Disponibilidade da tabela remuneratória">Tabela: ${escapeHtml(plan.status_tabela)}</span>
-            <span class="badge ${vMeta.badgeClass}" title="Situação de vigência e revisão">${escapeHtml(vMeta.label)}</span>
-            ${adiHtml}
-          </div>
-
-          <div class="plan-remun-box">
+          <div class="plan-remun-col">
             <div class="plan-remun-type">${escapeHtml(tMeta.valueType)}</div>
             <p class="plan-remun-value">${escapeHtml(plan.faixa_resumo)}</p>
             <div class="plan-source-mini">
@@ -481,9 +474,9 @@
             </div>
           </div>
 
-          <div class="plan-card-footer">
+          <div class="plan-actions-col">
             <button type="button" class="btn btn-primary btn-sm" data-open-plan="${escapeHtml(plan.id)}">
-              Abrir ficha completa →
+              Abrir ficha →
             </button>
             <button
               type="button"
@@ -491,7 +484,7 @@
               data-toggle-compare="${escapeHtml(plan.id)}"
               aria-pressed="${isCompared ? 'true' : 'false'}"
             >
-              ${isCompared ? '✓ Na comparação' : '+ Comparar'}
+              ${isCompared ? '✓ Comparando' : '+ Comparar'}
             </button>
           </div>
         </article>
@@ -540,22 +533,22 @@
     const tMeta = getTableStatusMeta(plan.status_tabela);
     const vMeta = getVigenciaMeta(plan.situacao_vigencia);
     const isCompared = state.compareIds.indexOf(plan.id) !== -1;
+    const cleanSigla = formatDisplaySigla(plan.sigla);
 
     document.getElementById('drawer-sigla-wrap').innerHTML =
-      `<span class="plan-sigla">${escapeHtml(plan.sigla)}</span> <span style="font-size:0.8rem;color:var(--text-tertiary);margin-left:6px;">${escapeHtml(plan.area)}</span>`;
+      `<span class="plan-sigla">${escapeHtml(cleanSigla)}</span> <span style="font-size:0.8rem;color:var(--ink-3);margin-left:6px;">${escapeHtml(plan.area)}</span>`;
     document.getElementById('drawer-title').textContent = plan.nome;
 
     const badgesEl = document.getElementById('drawer-badges');
     badgesEl.innerHTML = `
-      <span class="badge ${tMeta.badgeClass}">Tabela: ${escapeHtml(plan.status_tabela)}</span>
-      <span class="badge ${vMeta.badgeClass}">Revisão/Vigência: ${escapeHtml(vMeta.label)}</span>
-      <span class="badge badge-neutral">${escapeHtml(plan.regime_juridico)}</span>
-      ${hasAdiImpact(plan) ? `<span class="badge ${getAdiBadgeClass(plan.impacto_adi_7218)}">ADI 7.218/PB: ${escapeHtml(plan.impacto_adi_7218)}</span>` : ''}
+      <span class="status-line"><span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>Tabela: ${escapeHtml(plan.status_tabela)}</span>
+      <span class="status-line"><span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(vMeta.label)}</span>
+      ${hasAdiImpact(plan) ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">ADI 7.218/PB: ${escapeHtml(plan.impacto_adi_7218)}</span>` : ''}
     `;
 
     const cmpBtn = document.getElementById('drawer-compare-btn');
     cmpBtn.setAttribute('aria-pressed', isCompared ? 'true' : 'false');
-    cmpBtn.textContent = isCompared ? '✓ Na comparação' : '+ Comparar';
+    cmpBtn.textContent = isCompared ? '✓ Comparando' : '+ Comparar';
 
     document.querySelectorAll('.drawer-tab').forEach(function (tab) {
       tab.setAttribute('aria-selected', tab.dataset.tab === state.activeDrawerTab ? 'true' : 'false');
@@ -564,6 +557,7 @@
     const bodyEl = document.getElementById('drawer-body');
 
     if (state.activeDrawerTab === 'resumo') {
+      const groupNote = plan.sigla !== cleanSigla ? ` · Grupo ${escapeHtml(plan.sigla)}` : '';
       bodyEl.innerHTML = `
         <div class="detail-section">
           <h3>Quadro de transparência dos dados (Nível 1)</h3>
@@ -578,11 +572,11 @@
             </div>
             <div class="transparency-item">
               <div class="transparency-label">Data de referência legislativa</div>
-              <div class="transparency-value">${escapeHtml(DATA.metadata.baseDateBR)} (Auditoria Drive: ${escapeHtml(DATA.metadata.driveAuditCutoffBR)})</div>
+              <div class="transparency-value">${escapeHtml(DATA.metadata.baseDateBR)} (Auditoria: ${escapeHtml(DATA.metadata.driveAuditCutoffBR)})</div>
             </div>
             <div class="transparency-item">
               <div class="transparency-label">Âmbito e regime jurídico</div>
-              <div class="transparency-value">${escapeHtml(plan.ambito)} · ${escapeHtml(plan.regime_juridico)}</div>
+              <div class="transparency-value">${escapeHtml(plan.ambito)} · ${escapeHtml(plan.regime_juridico)}${groupNote}</div>
             </div>
           </div>
         </div>
@@ -654,7 +648,7 @@
       bodyEl.innerHTML = `
         <div class="detail-section">
           <h3>Tipo de valor apresentado e ressalva</h3>
-          <div class="callout-box ${tMeta.badgeClass === 'badge-ok' ? '' : 'callout-warn'}">
+          <div class="callout-box ${tMeta.isNominal ? '' : 'callout-warn'}">
             <div style="font-weight:700;margin-bottom:4px;">${escapeHtml(tMeta.valueType)}</div>
             <div style="margin-bottom:8px;">${escapeHtml(tMeta.disclaimer)}</div>
             <div><strong>Referência resumida:</strong> ${escapeHtml(plan.faixa_resumo)}</div>
@@ -694,7 +688,6 @@
       return;
     }
 
-    // Tab: historico
     const hist = Array.isArray(plan.historico_normativo) ? plan.historico_normativo : [];
     bodyEl.innerHTML = `
       <div class="detail-section">
@@ -738,17 +731,18 @@
     const idx = state.compareIds.indexOf(planId);
     const plan = DATA.plans.find(function (p) { return p.id === planId; });
     if (!plan) return;
+    const cleanSigla = formatDisplaySigla(plan.sigla);
 
     if (idx !== -1) {
       state.compareIds.splice(idx, 1);
-      showToast(`${plan.sigla} removida da comparação.`);
+      showToast(`${cleanSigla} removida da comparação.`);
     } else {
       if (state.compareIds.length >= MAX_COMPARE) {
         showToast(`Limite de ${MAX_COMPARE} carreiras atingido. Remova uma para adicionar outra.`);
         return;
       }
       state.compareIds.push(planId);
-      showToast(`${plan.sigla} adicionada à comparação (${state.compareIds.length}/${MAX_COMPARE}).`);
+      showToast(`${cleanSigla} adicionada à comparação (${state.compareIds.length}/${MAX_COMPARE}).`);
     }
 
     safeSaveCompare(state.compareIds);
@@ -770,7 +764,7 @@
       tray.hidden = false;
       const siglas = state.compareIds.map(function (id) {
         const p = DATA.plans.find(function (x) { return x.id === id; });
-        return p ? p.sigla : id;
+        return p ? formatDisplaySigla(p.sigla) : id;
       });
       info.innerHTML = `<strong>${count}/${MAX_COMPARE} selecionadas para comparar:</strong> <span>${escapeHtml(siglas.join(' · '))}</span>`;
     } else {
@@ -784,14 +778,13 @@
     const contentEl = document.getElementById('compare-content');
     const exportBtn = document.getElementById('btn-export-compare-csv');
 
-    // Popular seletor com carreiras ainda não selecionadas
     const sortedPlans = DATA.plans.slice().sort(function (a, b) {
       return a.nome.localeCompare(b.nome, 'pt-BR');
     });
     selectEl.innerHTML = '<option value="">Escolha uma carreira para comparar (máx. 4)...</option>' +
       sortedPlans.map(function (p) {
         const disabled = state.compareIds.indexOf(p.id) !== -1 ? ' disabled' : '';
-        return `<option value="${escapeHtml(p.id)}"${disabled}>${escapeHtml(p.sigla)} — ${escapeHtml(p.nome)}</option>`;
+        return `<option value="${escapeHtml(p.id)}"${disabled}>${escapeHtml(formatDisplaySigla(p.sigla))} — ${escapeHtml(p.nome)}</option>`;
       }).join('');
 
     const selectedPlans = state.compareIds
@@ -801,12 +794,12 @@
     exportBtn.disabled = selectedPlans.length === 0;
 
     if (selectedPlans.length === 0) {
-      pillsEl.innerHTML = '<span style="font-size:0.84rem;color:var(--text-tertiary);">Nenhuma carreira selecionada. Use o seletor acima ou clique em "+ Comparar" no catálogo.</span>';
+      pillsEl.innerHTML = '<span style="font-size:0.84rem;color:var(--ink-3);">Nenhuma carreira selecionada. Use o seletor acima ou clique em "+ Comparar" no catálogo.</span>';
       contentEl.innerHTML = `
         <div class="empty-state">
           <h3>Selecione carreiras para iniciar a comparação</h3>
           <p>Você pode escolher até 4 planos de carreira para analisar lado a lado disponibilidade de tabela, regime jurídico, evolução funcional e ressalvas oficiais.</p>
-          <button type="button" class="btn btn-primary" id="btn-compare-sample">Carregar exemplo (GAJ-1700 × OSPB × DETRAN)</button>
+          <button type="button" class="btn btn-primary" id="btn-compare-sample">Carregar exemplo (GAJ × OSPB × DETRAN)</button>
         </div>
       `;
       return;
@@ -815,7 +808,7 @@
     pillsEl.innerHTML = selectedPlans.map(function (p) {
       return `
         <span class="filter-chip">
-          <span><strong>${escapeHtml(p.sigla)}</strong> · ${escapeHtml(p.nome)}</span>
+          <span><strong>${escapeHtml(formatDisplaySigla(p.sigla))}</strong> · ${escapeHtml(p.nome)}</span>
           <button type="button" data-remove-compare="${escapeHtml(p.id)}" aria-label="Remover ${escapeHtml(p.nome)} da comparação">×</button>
         </span>
       `;
@@ -824,7 +817,7 @@
     const rows = [
       {
         label: 'Âmbito e área',
-        render: function (p) { return `${escapeHtml(p.ambito)}<br><span style="color:var(--text-tertiary)">${escapeHtml(p.area)}</span>`; }
+        render: function (p) { return `${escapeHtml(p.ambito)}<br><span style="color:var(--ink-3)">${escapeHtml(p.area)}</span>`; }
       },
       {
         label: 'Regime jurídico',
@@ -834,22 +827,22 @@
         label: 'Situação de revisão / vigência',
         render: function (p) {
           const v = getVigenciaMeta(p.situacao_vigencia);
-          return `<span class="badge ${v.badgeClass}">${escapeHtml(v.label)}</span>`;
+          return `<span class="status-line"><span class="status-dot ${v.dotClass}" aria-hidden="true"></span>${escapeHtml(v.label)}</span>`;
         }
       },
       {
         label: 'Disponibilidade e tipo da tabela',
         render: function (p) {
           const t = getTableStatusMeta(p.status_tabela);
-          return `<span class="badge ${t.badgeClass}">${escapeHtml(p.status_tabela)}</span><div style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">${escapeHtml(t.valueType)}</div>`;
+          return `<span class="status-line"><span class="status-dot ${t.dotClass}" aria-hidden="true"></span>${escapeHtml(p.status_tabela)}</span><div style="font-size:0.78rem;color:var(--ink-3);margin-top:4px;">${escapeHtml(t.valueType)}</div>`;
         }
       },
       {
         label: 'Referência remuneratória',
         render: function (p) {
           const t = getTableStatusMeta(p.status_tabela);
-          const warnNote = t.badgeClass !== 'badge-ok'
-            ? `<div style="font-size:0.76rem;color:var(--warn-text);margin-top:6px;"><strong>Atenção:</strong> ${escapeHtml(t.disclaimer)}</div>`
+          const warnNote = !t.isNominal
+            ? `<div style="font-size:0.76rem;color:var(--text-warn);margin-top:6px;"><strong>Atenção:</strong> ${escapeHtml(t.disclaimer)}</div>`
             : '';
           return `<div>${escapeHtml(p.faixa_resumo)}</div>${warnNote}`;
         }
@@ -863,25 +856,25 @@
         render: function (p) {
           return `
             <div><a href="${escapeHtml(p.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.norma_base)} ↗</a></div>
-            <div style="margin-top:4px;font-size:0.8rem;color:var(--text-secondary);">Última: <a href="${escapeHtml(p.url_ultima_alteracao)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.ultima_alteracao)} ↗</a></div>
+            <div style="margin-top:4px;font-size:0.8rem;color:var(--ink-3);">Última: <a href="${escapeHtml(p.url_ultima_alteracao)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.ultima_alteracao)} ↗</a></div>
           `;
         }
       },
       {
         label: 'Impacto STF ADI 7.218/PB',
         render: function (p) {
-          return `<span class="badge ${getAdiBadgeClass(p.impacto_adi_7218)}">${escapeHtml(p.impacto_adi_7218)}</span>`;
+          return `<span class="tag-inline ${getAdiTagClass(p.impacto_adi_7218)}">${escapeHtml(p.impacto_adi_7218)}</span>`;
         }
       },
       {
         label: 'Fonte oficial da tabela',
         render: function (p) {
-          return `<a href="${escapeHtml(p.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.fonte_tabela)} ↗</a><div style="font-size:0.75rem;color:var(--text-tertiary);margin-top:3px;">Ref. ${escapeHtml(DATA.metadata.baseDateBR)}</div>`;
+          return `<a href="${escapeHtml(p.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.fonte_tabela)} ↗</a><div style="font-size:0.75rem;color:var(--ink-3);margin-top:3px;">Ref. ${escapeHtml(DATA.metadata.baseDateBR)}</div>`;
         }
       },
       {
         label: 'Alertas e ressalvas',
-        render: function (p) { return `<span style="font-size:0.82rem;color:var(--text-secondary);">${escapeHtml(p.alertas)}</span>`; }
+        render: function (p) { return `<span style="font-size:0.82rem;color:var(--ink-2);">${escapeHtml(p.alertas)}</span>`; }
       }
     ];
 
@@ -894,8 +887,8 @@
               ${selectedPlans.map(function (p) {
                 return `
                   <th class="compare-col-head">
-                    <div class="plan-sigla" style="margin-bottom:4px;">${escapeHtml(p.sigla)}</div>
-                    <div style="font-size:0.92rem;color:var(--text-primary);text-transform:none;letter-spacing:0;">${escapeHtml(p.nome)}</div>
+                    <div class="plan-sigla" style="margin-bottom:4px;">${escapeHtml(formatDisplaySigla(p.sigla))}</div>
+                    <div style="font-size:0.92rem;color:var(--ink-1);text-transform:none;letter-spacing:0;">${escapeHtml(p.nome)}</div>
                     <div style="margin-top:8px;display:flex;gap:6px;">
                       <button type="button" class="btn btn-secondary btn-sm" data-open-plan="${escapeHtml(p.id)}">Abrir ficha</button>
                       <button type="button" class="btn btn-ghost btn-sm" data-remove-compare="${escapeHtml(p.id)}">Remover</button>
@@ -948,7 +941,7 @@
     grid.innerHTML = (DATA.direitosGerais || []).map(function (d) {
       return `
         <article class="direito-card">
-          <span class="badge badge-info" style="margin-bottom:8px;">Ficha padronizada · 14 campos GEDIV-PB</span>
+          <span class="tag-inline tag-info">Ficha padronizada · 14 campos GEDIV-PB</span>
           <h3>${escapeHtml(d.nome)}</h3>
           <div class="direito-fields-grid">
             ${fieldLabels.map(function (pair) {
@@ -967,9 +960,9 @@
     lawsGrid.innerHTML = (DATA.transversalLaws || []).map(function (law) {
       return `
         <article class="law-card">
-          <div style="font-size:0.76rem;font-weight:700;color:var(--text-tertiary);">${escapeHtml(formatDateBR(law.data))}</div>
-          <div style="font-size:0.96rem;font-weight:700;color:var(--pb-navy);">${escapeHtml(law.numero)}</div>
-          <div style="font-size:0.86rem;color:var(--text-secondary);">${escapeHtml(law.resumo)}</div>
+          <div style="font-size:0.75rem;font-weight:600;color:var(--ink-3);">${escapeHtml(formatDateBR(law.data))}</div>
+          <div style="font-size:0.94rem;font-weight:700;color:var(--pb-navy-deep);">${escapeHtml(law.numero)}</div>
+          <div style="font-size:0.85rem;color:var(--ink-2);">${escapeHtml(law.resumo)}</div>
           <a href="${escapeHtml(law.url)}" target="_blank" rel="noopener noreferrer">Abrir texto oficial ↗</a>
         </article>
       `;
@@ -987,7 +980,7 @@
           <td><strong>${escapeHtml(row.nivel)}</strong></td>
           <td>${escapeHtml(row.escopo)}</td>
           <td>${escapeHtml(row.diferencialVsPiaui)}</td>
-          <td><span class="badge badge-info">${escapeHtml(row.status)}</span></td>
+          <td><span class="tag-inline tag-info">${escapeHtml(row.status)}</span></td>
         </tr>
       `;
     }).join('');
@@ -998,7 +991,7 @@
         <tr>
           <td><strong>${escapeHtml(row.prioridade)}</strong></td>
           <td>${escapeHtml(row.planos)}</td>
-          <td><span class="badge ${isOk ? 'badge-ok' : 'badge-warn'}">${escapeHtml(row.status)}</span></td>
+          <td><span class="status-line"><span class="status-dot ${isOk ? 'dot-ok' : 'dot-warn'}" aria-hidden="true"></span>${escapeHtml(row.status)}</span></td>
           <td>${escapeHtml(row.situacao)}</td>
           <td>${escapeHtml(row.acao)}</td>
           <td><a href="${escapeHtml(row.url)}" target="_blank" rel="noopener noreferrer">Fonte ↗</a></td>
@@ -1048,6 +1041,9 @@
       if (sec) sec.hidden = v !== viewName;
     });
 
+    const metricsBand = document.getElementById('metrics-band');
+    if (metricsBand) metricsBand.hidden = viewName !== 'catalogo';
+
     document.querySelectorAll('.nav-btn[data-view]').forEach(function (btn) {
       if (btn.dataset.view === viewName) {
         btn.setAttribute('aria-current', 'page');
@@ -1056,7 +1052,6 @@
       }
     });
 
-    // Fecha menu mobile
     const mobilePanel = document.getElementById('mobile-nav-panel');
     const mobileBtn = document.getElementById('mobile-menu-btn');
     if (mobilePanel) mobilePanel.classList.remove('is-open');
@@ -1072,7 +1067,6 @@
      ------------------------------------------------------------------------ */
 
   function bindEvents() {
-    // Navegação principal e mobile
     document.querySelectorAll('.nav-btn[data-view]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         switchView(btn.dataset.view);
@@ -1091,7 +1085,6 @@
       mobileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 
-    // Busca e filtros
     const searchInput = document.getElementById('search-input');
     const searchClearBtn = document.getElementById('search-clear-btn');
     searchInput.addEventListener('input', function () {
@@ -1132,7 +1125,6 @@
       clearAllFilters(false);
     });
 
-    // Chips ativos (delegação)
     document.getElementById('active-chips').addEventListener('click', function (e) {
       const clearBtn = e.target.closest('#btn-chips-clear-all');
       if (clearBtn) {
@@ -1162,7 +1154,6 @@
       renderCatalog();
     });
 
-    // Exportação catálogo
     document.getElementById('btn-export-csv').addEventListener('click', function () {
       const list = getFilteredPlans();
       if (list.length === 0) return;
@@ -1179,7 +1170,6 @@
       triggerDownload(payload, 'pccr_paraiba_filtrado.json', 'application/json;charset=utf-8');
     });
 
-    // Delegação na grade de cards
     document.getElementById('cards-grid').addEventListener('click', function (e) {
       const openBtn = e.target.closest('[data-open-plan]');
       if (openBtn) {
@@ -1192,7 +1182,6 @@
       }
     });
 
-    // Barra flutuante de comparação
     document.getElementById('btn-tray-clear').addEventListener('click', function () {
       state.compareIds = [];
       safeSaveCompare([]);
@@ -1204,7 +1193,6 @@
       switchView('comparar');
     });
 
-    // View Comparar
     document.getElementById('btn-compare-add').addEventListener('click', function () {
       const sel = document.getElementById('compare-add-select');
       if (!sel.value) {
@@ -1258,7 +1246,6 @@
       }
     });
 
-    // Drawer controls
     document.getElementById('drawer-back-btn').addEventListener('click', closePlanDrawer);
     document.getElementById('drawer-close-btn').addEventListener('click', closePlanDrawer);
     document.getElementById('drawer-backdrop').addEventListener('click', function (e) {
@@ -1282,7 +1269,6 @@
       }
     });
 
-    // Teclado global: Escape fecha ficha
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && state.selectedPlanId) {
         closePlanDrawer();
@@ -1305,7 +1291,8 @@
     });
 
     document.getElementById('meta-base-date').textContent = DATA.metadata.baseDateBR || '01/12/2026';
-    document.getElementById('meta-audit-date').textContent = DATA.metadata.driveAuditCutoffBR || '21/08/2026';
+    const auditEl = document.getElementById('meta-audit-date');
+    if (auditEl) auditEl.textContent = `${DATA.metadata.driveAuditCutoffBR || '21/08/2026'} · GEDIV / SEAD-PI`;
     if (DATA.metadata.portalTransparenciaUrl) {
       document.getElementById('meta-master-link').href = DATA.metadata.portalTransparenciaUrl;
     }
