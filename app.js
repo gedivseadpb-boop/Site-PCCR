@@ -51,7 +51,7 @@
 
   function formatBRL(val) {
     if (typeof val !== 'number' || Number.isNaN(val)) return '—';
-    return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\s+/g, '\u00A0');
   }
 
   function formatDateBR(iso) {
@@ -333,10 +333,10 @@
     const adiCount = plans.filter(function (p) { return String(p.impacto_adi_7218).indexOf('Inconstitucionalidade') !== -1; }).length;
 
     strip.innerHTML = [
-      { value: String(total), label: 'Planos ativos', note: '5 leis revogadas no histórico' },
-      { value: String(nominais), label: 'Tabelas nominais 2026', note: 'SEAD 09/06/2026 e DPE DOE' },
-      { value: String(lineares), label: 'Reajuste linear (+10%)', note: 'Lei nº 14.381/2026' },
-      { value: String(adiCount), label: 'Impactados ADI 7.218/PB', note: 'DETRAN, FUNAD, IMEQ, JUCEP, SUPLAN' }
+      { value: String(total), label: 'Planos ativos', note: 'Carreiras e quadros mapeados na Paraíba' },
+      { value: String(nominais), label: 'Tabelas nominais 2026', note: 'Valores publicados pela SEAD e DPE' },
+      { value: String(lineares), label: 'Reajuste linear (+10%)', note: 'Sem nova tabela nominal republicada' },
+      { value: String(adiCount), label: 'Com decisão do STF (ADI 7.218)', note: 'DETRAN, FUNAD, IMEQ, JUCEP e SUPLAN' }
     ].map(function (item) {
       return `
         <div class="kpi-item">
@@ -700,7 +700,7 @@
       const groupNote = plan.sigla !== cleanSigla ? ` · <span style="white-space:nowrap;">Grupo ${escapeHtml(plan.sigla)}</span>` : '';
       bodyEl.innerHTML = `
         <div class="detail-section">
-          <h3>Quadro de transparência dos dados (Nível 1)</h3>
+          <h3>Situação e referência da ficha</h3>
           <div class="transparency-grid">
             <div class="transparency-item">
               <div class="transparency-label">Disponibilidade da tabela</div>
@@ -722,7 +722,7 @@
         </div>
 
         <div class="detail-section">
-          <h3>Enquadramento normativo principal</h3>
+          <h3>Legislação principal</h3>
           <div class="callout-box">
             <div style="margin-bottom:8px;">
               <strong>Norma instituidora vigente:</strong> ${escapeHtml(plan.norma_base)}<br>
@@ -736,7 +736,7 @@
         </div>
 
         <div class="detail-section">
-          <h3>Alertas e ressalvas prioritárias</h3>
+          <h3>Avisos e ressalvas</h3>
           <div class="callout-box ${hasAdiImpact(plan) ? 'callout-danger' : 'callout-warn'}">
             <strong>Ressalva de governança:</strong> ${escapeHtml(plan.alertas)}
           </div>
@@ -747,19 +747,20 @@
 
     if (state.activeDrawerTab === 'remuneracao') {
       const linkedRows = getLinkedSalaryRows(plan);
+      const faixaFormatted = escapeHtml(plan.faixa_resumo).replace(/R\$\s+/g, 'R$&nbsp;');
       const rowsHtml = linkedRows.length > 0
         ? `
           <div class="detail-section">
-            <h3>Faixas nominais estruturadas (Nível 2 — Base 2026)</h3>
+            <h3>Faixas nominais por cargo (2026)</h3>
             <div class="table-wrap">
-              <table class="data-table">
+              <table class="data-table salary-table">
                 <thead>
                   <tr>
                     <th>Cargo / Referência</th>
-                    <th>Regime / Tipo</th>
-                    <th>Inicial</th>
-                    <th>Final</th>
-                    <th>Fonte</th>
+                    <th class="col-regime">Regime / Tipo</th>
+                    <th class="col-money">Inicial</th>
+                    <th class="col-money">Final</th>
+                    <th class="col-source">Fonte</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -767,10 +768,10 @@
                     return `
                       <tr>
                         <td><strong>${escapeHtml(r.cargo)}</strong></td>
-                        <td>${escapeHtml(r.regime)}</td>
-                        <td>${escapeHtml(formatBRL(r.inicial))}</td>
-                        <td>${escapeHtml(formatBRL(r.final))}</td>
-                        <td><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.fonte)} ↗</a></td>
+                        <td class="col-regime">${escapeHtml(r.regime)}</td>
+                        <td class="col-money">${escapeHtml(formatBRL(r.inicial))}</td>
+                        <td class="col-money">${escapeHtml(formatBRL(r.final))}</td>
+                        <td class="col-source"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.fonte)} ↗</a></td>
                       </tr>
                     `;
                   }).join('')}
@@ -785,23 +786,37 @@
           </div>
         `;
 
+      const disclaimerRowHtml = !tMeta.isNominal
+        ? `<div class="remun-summary-row"><span class="remun-summary-key">Ressalva</span><span class="remun-summary-val">${escapeHtml(tMeta.disclaimer)}</span></div>`
+        : '';
+
       bodyEl.innerHTML = `
         <div class="detail-section">
-          <h3>Tipo de valor apresentado e ressalva</h3>
-          <div class="callout-box ${tMeta.isNominal ? '' : 'callout-warn'}">
-            <div style="font-weight:700;margin-bottom:4px;">${escapeHtml(tMeta.valueType)}</div>
-            <div style="margin-bottom:8px;">${escapeHtml(tMeta.disclaimer)}</div>
-            <div><strong>Referência resumida:</strong> ${escapeHtml(plan.faixa_resumo)}</div>
-            <div style="margin-top:8px;">
-              <strong>Fonte oficial:</strong>
-              <a href="${escapeHtml(plan.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.fonte_tabela)} ↗</a>
-              · Data-base: ${escapeHtml(DATA.metadata.baseDateBR)}
+          <h3>Resumo remuneratório e fonte oficial</h3>
+          <div class="callout-box remun-summary-box ${tMeta.isNominal ? '' : 'callout-warn'}">
+            <div class="remun-summary-list">
+              <div class="remun-summary-row">
+                <span class="remun-summary-key">Tipo de dado</span>
+                <span class="remun-summary-val"><strong>${escapeHtml(tMeta.valueType)}</strong></span>
+              </div>
+              <div class="remun-summary-row">
+                <span class="remun-summary-key">Faixa e composição</span>
+                <span class="remun-summary-val">${faixaFormatted}</span>
+              </div>
+              ${disclaimerRowHtml}
+              <div class="remun-summary-row">
+                <span class="remun-summary-key">Fonte oficial</span>
+                <span class="remun-summary-val">
+                  <a href="${escapeHtml(plan.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.fonte_tabela)} ↗</a>
+                  · Data-base: ${escapeHtml(DATA.metadata.baseDateBR)}
+                </span>
+              </div>
             </div>
           </div>
         </div>
         ${rowsHtml}
         <div class="detail-section">
-          <h3>Observações sobre parcelas e limitações</h3>
+          <h3>Observações sobre a remuneração</h3>
           <div class="callout-box">${escapeHtml(plan.alertas)}</div>
         </div>
       `;
@@ -869,7 +884,7 @@
 
       bodyEl.innerHTML = `
         <div class="detail-section">
-          <h3>Diagrama de Evolução Funcional${progRule ? ` (${escapeHtml(progRule.status)})` : ''}</h3>
+          <h3>Progressão e promoção</h3>
 
           <div class="prog-meta-pills">
             <div class="prog-meta-pill">
@@ -926,6 +941,7 @@
         ${matrixHtml}
 
         <div class="detail-section">
+          <h3>Direitos e vantagens gerais</h3>
           <div class="prog-ref-grid">
             <div class="prog-ref-card">
               <div class="prog-ref-title">Estágio Probatório e Requisitos</div>
@@ -933,7 +949,7 @@
               <p class="prog-ref-sub"><strong>Requisitos:</strong> ${escapeHtml(requisitosDesc)}</p>
             </div>
             <div class="prog-ref-card">
-              <div class="prog-ref-title">Base Legal Subsidiária (Nível 3 GEDIV-PB)</div>
+              <div class="prog-ref-title">Regime Jurídico Único</div>
               <p>Para servidores estatutários da Administração Direta e autarquias, aplicam-se subsidiariamente as regras da <strong>Lei Complementar nº 58/2003</strong>.</p>
               <button type="button" class="btn btn-secondary btn-sm" id="drawer-go-direitos" style="margin-top:8px;">Abrir guia de Direitos e vantagens →</button>
             </div>
@@ -946,7 +962,7 @@
     const hist = Array.isArray(plan.historico_normativo) ? plan.historico_normativo : [];
     bodyEl.innerHTML = `
       <div class="detail-section">
-        <h3>Linha do tempo normativa e judicial (Nível 4)</h3>
+        <h3>Linha do tempo normativa</h3>
         ${hist.length > 0 ? `
           <ol class="timeline-list">
             ${hist.map(function (item) {
@@ -963,14 +979,14 @@
       </div>
 
       <div class="detail-section">
-        <h3>Impacto STF — ADI 7.218/PB</h3>
+        <h3>Decisão judicial (STF · ADI 7.218/PB)</h3>
         <div class="callout-box ${hasAdiImpact(plan) ? 'callout-danger' : ''}">
           <strong>Status:</strong> ${escapeHtml(plan.impacto_adi_7218)}
         </div>
       </div>
 
       <div class="detail-section">
-        <h3>Ressalvas completas da auditoria</h3>
+        <h3>Ressalvas registradas</h3>
         <div class="callout-box callout-warn">
           ${escapeHtml(plan.alertas)}
         </div>

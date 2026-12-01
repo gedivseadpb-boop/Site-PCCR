@@ -166,7 +166,7 @@
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Total R$ 6.308,96 (A-I) a R$ 12.515,69 (E-VII) — Venc. + Risco 50% + Repr. R$ 1.090,30 + Alim. R$ 600,00",
       "evolucao": "5 classes (A–E) × 7 níveis (I–VII). Progressão vertical condicionada a vagas por classe; horizontal conforme Lei nº 11.359/2019.",
-      "alertas": "PPI da Lei nº 14.406/2026 extinta em 01/01/2026. Nota técnica interna sobre o GAJ sobre art. 8º, § 2º da Lei 14.381/2026 é hipótese não validada pela PGE (não publicar como regra).",
+      "alertas": "A PPI prevista na Lei nº 14.406/2026 foi extinta em 01/01/2026. Interpretações administrativas adicionais sobre o art. 8º, § 2º da Lei nº 14.381/2026 aguardam parecer formal da PGE.",
       "fonte_tabela": "SEAD/PB — Padrão Remuneratório 2026 (págs. 9–10)",
       "url_tabela": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf",
       "historico_normativo": [
@@ -647,7 +647,7 @@
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Analista: R$ 2.330,64–R$ 5.308,06; Técnico: R$ 1.669,80–R$ 3.682,35; Auxiliar: R$ 1.669,80–R$ 3.347,60",
       "evolucao": "Classes A–E × Níveis I–VII com progressão horizontal (avaliação) e vertical (capacitação/experiência).",
-      "alertas": "Resolvido após corte do Drive: autarquia extinta pela Lei nº 11.316/2019 (sucessão EMPAER), estatutários mantidos em Quadro Especial com tabela 2026 na SEAD (conferir célula E-IV da p. 16).",
+      "alertas": "Autarquia extinta pela Lei nº 11.316/2019 (sucessão EMPAER); servidores estatutários mantidos em Quadro Especial com tabela 2026 publicada pela SEAD (p. 16).",
       "fonte_tabela": "SEAD/PB — Padrão Remuneratório 2026 (págs. 15–16)",
       "url_tabela": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf",
       "historico_normativo": [
@@ -1755,7 +1755,7 @@
       "planos": "DETRAN (NT 10/2025) e GAJ",
       "status": "Pendente",
       "situacao": "NT 10/2025 (R$ 38,78 mi/ano) e tese de nulidade do relatório GAJ sem fonte primária/parecer PGE",
-      "acao": "Manter fora da vitrine pública até anexação da NT original e parecer formal da PGE",
+      "acao": "Aguardar anexação da NT original e parecer formal da PGE antes de incorporação",
       "url": "https://sapl.al.pb.leg.br/norma/19111"
     },
     {

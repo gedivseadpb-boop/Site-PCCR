@@ -397,10 +397,8 @@ main {
 }
 
 .kpi-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--ink-1);
   margin-top: 4px;
 }
@@ -417,7 +415,8 @@ main {
    ========================================================================== */
 
 .workspace {
-  padding: 28px 0 56px;
+  padding-top: 28px;
+  padding-bottom: 56px;
 }
 
 .controls-panel {
@@ -921,6 +920,9 @@ main {
 .drawer-tab {
   appearance: none;
   border: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ink-3);
@@ -933,12 +935,21 @@ main {
 }
 
 .drawer-tab:hover { color: var(--ink-1); }
-.drawer-tab[aria-selected="true"] { color: var(--pb-navy); border-bottom-color: var(--pb-navy); }
+.drawer-tab[aria-selected="true"] {
+  color: var(--pb-navy);
+  border-left: none;
+  border-right: none;
+  border-bottom-color: var(--pb-navy);
+}
 
 .drawer-body {
-  padding: 22px 24px 36px;
+  padding: 24px 24px 36px;
   overflow-y: auto;
   flex: 1;
+}
+
+.drawer-body > .detail-section:first-child {
+  margin-top: 0;
 }
 
 .transparency-grid {
@@ -1819,4 +1830,73 @@ main {
   flex-direction: column;
   justify-content: space-between;
   min-height: 112px;
+}
+
+
+/* Alinhamento exato à esquerda no desktop e melhoria de leitura na aba Remuneração */
+.primary-nav .nav-btn:first-child {
+  padding-left: 0;
+}
+
+.kpi-strip .kpi-item:first-child {
+  padding-left: 0;
+}
+
+.remun-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.remun-summary-row {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  line-height: 1.5;
+}
+
+.remun-summary-key {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.remun-summary-val {
+  font-size: 0.88rem;
+  color: var(--ink-1);
+}
+
+.salary-table th,
+.salary-table td {
+  padding: 12px 14px;
+  line-height: 1.5;
+}
+
+.salary-table .col-money {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--pb-navy-deep);
+}
+
+.salary-table th.col-money {
+  color: var(--ink-2);
+}
+
+.salary-table .col-regime {
+  white-space: nowrap;
+}
+
+.salary-table .col-source,
+.salary-table .col-source a {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .remun-summary-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
