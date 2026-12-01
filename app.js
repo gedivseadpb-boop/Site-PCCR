@@ -229,12 +229,15 @@
 
   function getLinkedSalaryRows(plan) {
     if (!DATA || !Array.isArray(DATA.salaryRanges2026)) return [];
-    const siglaNorm = normalizeText(plan.sigla);
+    const siglaNorm = normalizeText(plan.sigla).replace(/\s*\/\s*/g, '/');
     const nomeNorm = normalizeText(plan.nome);
+    const siglaRe = siglaNorm && siglaNorm.length >= 3
+      ? new RegExp('(^|[\\s(])' + siglaNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[\\s)])')
+      : null;
     return DATA.salaryRanges2026.filter(function (row) {
-      const pNorm = normalizeText(row.plano);
-      if (siglaNorm && siglaNorm.length >= 3 && pNorm.indexOf(siglaNorm) !== -1) return true;
-      if (nomeNorm && pNorm.indexOf(nomeNorm.slice(0, 14)) !== -1) return true;
+      const pNorm = normalizeText(row.plano).replace(/\s*\/\s*/g, '/');
+      if (siglaRe && siglaRe.test(pNorm)) return true;
+      if (nomeNorm && pNorm.indexOf(nomeNorm) !== -1) return true;
       return false;
     });
   }

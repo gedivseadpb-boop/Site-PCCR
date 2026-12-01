@@ -321,7 +321,7 @@
       "evolucao": "Regime CLT (40h); Classes A–C × Níveis I–VII. Horizontal a cada 5 anos + avaliação; vertical por titulação.",
       "alertas": "Achado P1 (Drive) saneado: separada a lei-base (8.447/2008) da alteração (8.675/2008). Sem tabela nominal 2026 na SEAD.",
       "fonte_tabela": "Lei nº 8.447/2008 + Art. 4º da Lei nº 14.381/2026",
-      "url_tabela": "http://cehap.pb.gov.br/anexos/RH-ControleInterno/LEI%20N%C2%BA%208.447-2008%20%20-%20PCCR%20CEHAP.pdf",
+      "url_tabela": "https://cehap.pb.gov.br/anexos/RH-ControleInterno/LEI%20N%C2%BA%208.447-2008%20%20-%20PCCR%20CEHAP.pdf",
       "historico_normativo": [
         {
           "data": "2008-01-02",
@@ -1722,7 +1722,7 @@
       "prioridade": "P0 · Saneado",
       "planos": "OSPB, ANS-900, PPGG-1100",
       "status": "Resolvido",
-      "situacao": "HTML exibia valores pré-+10%; OSPB misturava Lei 7.861/2005 e 14.407/2026",
+      "situacao": "Versão anterior exibia valores pré-+10%; OSPB misturava Lei 7.861/2005 e 14.407/2026",
       "acao": "Aplicados valores +10% da tabela SEAD (09/06/2026) e separação histórica da OSPB",
       "url": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf"
     },
@@ -1747,7 +1747,7 @@
       "planos": "AST, ACI, CEHAP, SEI, UEPB",
       "status": "Resolvido",
       "situacao": "Contradição AST, mistura de gerências no ACI, versão CEHAP, 40h SEI, ADI 825.584 UEPB",
-      "acao": "Todos os refinamentos P1 do Drive incorporados no catálogo e no data.js",
+      "acao": "Todos os refinamentos P1 da auditoria incorporados ao catálogo",
       "url": "https://sapl.al.pb.leg.br/norma/19111"
     },
     {
@@ -1786,7 +1786,7 @@
       "prioridade": "P2 · Modelo Piauí → PB",
       "planos": "Seção Direitos e Vantagens",
       "status": "Pendente",
-      "situacao": "HTML atual traz apenas 3 licenças gerais da LC 58/2003",
+      "situacao": "Catálogo atual traz 3 licenças gerais da LC 58/2003",
       "acao": "Expandir Nível 3 com fichas padronizadas de 14 campos por vantagem (competência GEDIV — Dec. 41.415/2021, art. 56)",
       "url": "https://sapl3.al.pb.leg.br/norma/10035"
     }
