@@ -1882,11 +1882,28 @@
     },
     "MAG": {
       "status": "Auditado",
+      "tempo": "Conforme Estatuto do Magistério e PCCR MAG",
+      "graduacao": "Licenciatura / Graduação, Especialização, Mestrado e Doutorado (MEC)",
       "horizontal": "Progressão por tempo de serviço e avaliação (30h e 40h)",
       "vertical": "Promoção por titulação acadêmica (graduação, especialização, mestrado, doutorado)",
       "intersticio": "Conforme Estatuto do Magistério e PCCR MAG",
       "estagio_probatorio": "Exige estabilidade",
       "requisitos": "Titulação reconhecida pelo MEC e avaliação de desempenho"
+    },
+    "SAT-1900": {
+      "status": "Auditado · Lei nº 8.428/2007",
+      "tempo": "Interstício legal entre níveis (I a VII) conforme art. 10–11 da Lei nº 8.428/2007",
+      "graduacao": "Nível Superior (Engenharia, Arquitetura e Área Tecnológica) + Pós-Graduação / Especialização / Mestrado / Doutorado para mudança de classe (A a E)",
+      "horizontal": "Mudança de nível (I → VII) na mesma classe, por tempo de serviço e avaliação de desempenho",
+      "vertical": "Mudança de classe (A → E) no mesmo nível, baseada em qualificação profissional e titulação",
+      "intersticio": "Conforme Lei Estadual nº 8.428/2007, arts. 5º, 10, 11 e 13",
+      "estagio_probatorio": "Exige estabilidade e cumprimento dos requisitos legais",
+      "requisitos": "Avaliação de desempenho + qualificação profissional / titulação reconhecida",
+      "fonte_matriz": "Diário Oficial da Paraíba, Lei nº 8.428/2007, arts. 5º, 10, 11 e 13",
+      "matriz": {
+        "classes": ["E", "D", "C", "B", "A"],
+        "niveis": ["I", "II", "III", "IV", "V", "VI", "VII"]
+      }
     }
   }
 };

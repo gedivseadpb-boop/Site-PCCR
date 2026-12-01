@@ -769,30 +769,50 @@
         progRule = rules['UEPB-TAE'] || null;
       }
 
-      const progTableHtml = progRule
+      const tempoLabel = (progRule && (progRule.tempo || progRule.intersticio)) || 'Conforme interstício da norma-base';
+      const graduacaoLabel = (progRule && progRule.graduacao) || 'Escolaridade do cargo + titulação / capacitação prevista em lei';
+      const horizontalDesc = (progRule && progRule.horizontal) || plan.evolucao;
+      const verticalDesc = (progRule && progRule.vertical) || 'Mudança de classe mediante qualificação, titulação ou mérito';
+      const estagioDesc = (progRule && progRule.estagio_probatorio) || 'Regra geral: exige conclusão do estágio probatório (3 anos) e estabilidade para efetivação.';
+      const requisitosDesc = (progRule && progRule.requisitos) || 'Avaliação de Desempenho (AED) satisfatória e requisitos da lei-base.';
+
+      const matrixHtml = (progRule && progRule.matriz)
         ? `
           <div class="detail-section">
-            <h3>Regras estruturadas de progressão e promoção (${escapeHtml(progRule.status)})</h3>
-            <div class="progression-grid">
-              <div class="progression-card">
-                <div class="progression-label">Progressão Horizontal</div>
-                <div class="progression-value">${escapeHtml(progRule.horizontal)}</div>
+            <div class="prog-matrix-box">
+              <div class="prog-matrix-head">
+                <div class="prog-matrix-title">Matriz de Progressão na Carreira</div>
+                <div class="prog-matrix-sub">Uma posição combina classe e nível de referência · ${escapeHtml(progRule.fonte_matriz || plan.norma_base)}</div>
               </div>
-              <div class="progression-card">
-                <div class="progression-label">Progressão Vertical / Promoção</div>
-                <div class="progression-value">${escapeHtml(progRule.vertical)}</div>
+              <div class="prog-matrix-axis-h">PROGRESSÃO HORIZONTAL · MUDANÇA DE NÍVEL →</div>
+              <div class="prog-matrix-scroll">
+                <table class="prog-matrix-table" aria-label="Matriz de progressão classe por nível">
+                  <thead>
+                    <tr>
+                      <th class="prog-matrix-corner">Classe ↑ / Nível →</th>
+                      ${progRule.matriz.niveis.map(function (n) {
+                        return `<th class="prog-matrix-col-head">${escapeHtml(n)}</th>`;
+                      }).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${progRule.matriz.classes.map(function (c) {
+                      return `
+                        <tr>
+                          <th class="prog-matrix-row-head">${escapeHtml(c)}</th>
+                          ${progRule.matriz.niveis.map(function (n) {
+                            return `<td class="prog-matrix-cell">${escapeHtml(c)}-${escapeHtml(n)}</td>`;
+                          }).join('')}
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
               </div>
-              <div class="progression-card">
-                <div class="progression-label">Interstício</div>
-                <div class="progression-value">${escapeHtml(progRule.intersticio)}</div>
-              </div>
-              <div class="progression-card">
-                <div class="progression-label">Estágio Probatório</div>
-                <div class="progression-value">${escapeHtml(progRule.estagio_probatorio)}</div>
-              </div>
-              <div class="progression-card progression-card-wide">
-                <div class="progression-label">Requisitos (AED / Capacitação / Ressalvas)</div>
-                <div class="progression-value">${escapeHtml(progRule.requisitos)}</div>
+              <div class="prog-matrix-legend">
+                <strong>COMO LER:</strong>
+                <span><strong>Horizontal:</strong> A-I → A-II (mesma classe, outro nível · por tempo e AED)</span>
+                <span><strong>Vertical:</strong> A-I → B-I (outra classe, mesmo nível · por qualificação/graduação)</span>
               </div>
             </div>
           </div>
@@ -800,21 +820,76 @@
         : '';
 
       bodyEl.innerHTML = `
-        ${progTableHtml}
-
         <div class="detail-section">
-          <h3>Resumo normativo da evolução funcional</h3>
-          <div class="callout-box">
-            ${escapeHtml(plan.evolucao)}
+          <h3>Diagrama de Evolução Funcional${progRule ? ` (${escapeHtml(progRule.status)})` : ''}</h3>
+
+          <div class="prog-meta-pills">
+            <div class="prog-meta-pill">
+              <span class="prog-meta-pill-label">Tempo / Interstício</span>
+              <span class="prog-meta-pill-val">${escapeHtml(tempoLabel)}</span>
+            </div>
+            <div class="prog-meta-pill">
+              <span class="prog-meta-pill-label">Nível de Graduação / Titulação</span>
+              <span class="prog-meta-pill-val">${escapeHtml(graduacaoLabel)}</span>
+            </div>
+          </div>
+
+          <div class="prog-track">
+            <div class="prog-track-title">PROGRESSÃO HORIZONTAL (mudança de nível →)</div>
+            <div class="prog-steps">
+              <div class="prog-step">
+                <span class="prog-step-num">1</span>
+                <div class="prog-step-text"><strong>Tempo / Interstício</strong><span>${escapeHtml(tempoLabel)}</span></div>
+              </div>
+              <span class="prog-step-arrow" aria-hidden="true">→</span>
+              <div class="prog-step">
+                <span class="prog-step-num">2</span>
+                <div class="prog-step-text"><strong>Critério</strong><span>${escapeHtml(horizontalDesc)}</span></div>
+              </div>
+              <span class="prog-step-arrow" aria-hidden="true">→</span>
+              <div class="prog-step prog-step-result">
+                <span class="prog-step-num">3</span>
+                <div class="prog-step-text"><strong>Resultado</strong><span>Avanço de Nível / Referência</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="prog-track prog-track-vertical">
+            <div class="prog-track-title">PROMOÇÃO VERTICAL (mudança de classe ↑)</div>
+            <div class="prog-steps">
+              <div class="prog-step">
+                <span class="prog-step-num">1</span>
+                <div class="prog-step-text"><strong>Graduação / Titulação</strong><span>${escapeHtml(graduacaoLabel)}</span></div>
+              </div>
+              <span class="prog-step-arrow" aria-hidden="true">→</span>
+              <div class="prog-step">
+                <span class="prog-step-num">2</span>
+                <div class="prog-step-text"><strong>Requisitos</strong><span>${escapeHtml(verticalDesc)}</span></div>
+              </div>
+              <span class="prog-step-arrow" aria-hidden="true">→</span>
+              <div class="prog-step prog-step-result">
+                <span class="prog-step-num">3</span>
+                <div class="prog-step-text"><strong>Resultado</strong><span>Mudança de Classe</span></div>
+              </div>
+            </div>
           </div>
         </div>
 
+        ${matrixHtml}
+
         <div class="detail-section">
-          <h3>Direitos e vantagens aplicáveis (Nível 3 GEDIV-PB)</h3>
-          <div class="callout-box callout-info">
-            Para servidores estatutários da Administração Direta e autarquias regidas pelo Regime Jurídico Único, aplicam-se subsidiariamente as regras da <strong>Lei Complementar nº 58/2003</strong>. Consulte a aba <strong>Direitos e vantagens</strong> para ver as fichas padronizadas de 14 campos.
+          <div class="prog-ref-grid">
+            <div class="prog-ref-card">
+              <div class="prog-ref-title">Estágio Probatório e Requisitos</div>
+              <p>${escapeHtml(estagioDesc)}</p>
+              <p class="prog-ref-sub"><strong>Requisitos:</strong> ${escapeHtml(requisitosDesc)}</p>
+            </div>
+            <div class="prog-ref-card">
+              <div class="prog-ref-title">Base Legal Subsidiária (Nível 3 GEDIV-PB)</div>
+              <p>Para servidores estatutários da Administração Direta e autarquias, aplicam-se subsidiariamente as regras da <strong>Lei Complementar nº 58/2003</strong>.</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="drawer-go-direitos" style="margin-top:8px;">Abrir guia de Direitos e vantagens →</button>
+            </div>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="drawer-go-direitos">Abrir guia de Direitos e vantagens →</button>
         </div>
       `;
       return;
