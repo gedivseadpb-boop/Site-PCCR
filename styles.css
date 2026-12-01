@@ -1747,3 +1747,50 @@ main {
     transform: rotate(90deg);
   }
 }
+
+
+/* Full-width expandable cargos + mini matrix inside .plan-row */
+.plan-row > .plan-cargos-details {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+.plan-cargos-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.plan-mini-matrix {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 8px 10px;
+}
+
+.plan-mini-matrix-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--pb-navy, #003366);
+  margin-bottom: 4px;
+}
+
+.prog-matrix-table-compact {
+  font-size: 0.72rem;
+  border-spacing: 3px;
+}
+
+.prog-matrix-table-compact .prog-matrix-col-head,
+.prog-matrix-table-compact .prog-matrix-row-head,
+.prog-matrix-table-compact .prog-matrix-cell {
+  padding: 3px 5px;
+}
+
+@media (max-width: 900px) {
+  .plan-cargos-split {
+    grid-template-columns: 1fr;
+  }
+}

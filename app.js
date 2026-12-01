@@ -483,6 +483,28 @@
       return null;
     }
 
+    function inferMatrixForPlan(plan, progRule) {
+      if (progRule && progRule.matriz) return progRule.matriz;
+      const txt = `${plan.evolucao || ''} ${plan.faixa_resumo || ''}`;
+      const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+      const mClass = txt.match(/([A-G])\s*[–\-a]\s*([A-G])/i);
+      const mNivel = txt.match(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X)\s*[–\-a]\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)\b/);
+      if (mClass && mNivel) {
+        const c1 = letters.indexOf(mClass[1].toUpperCase());
+        const c2 = letters.indexOf(mClass[2].toUpperCase());
+        const n1 = romans.indexOf(mNivel[1]);
+        const n2 = romans.indexOf(mNivel[2]);
+        if (c1 !== -1 && c2 >= c1 && n1 !== -1 && n2 >= n1) {
+          return {
+            classes: letters.slice(c1, c2 + 1).reverse(),
+            niveis: romans.slice(n1, n2 + 1)
+          };
+        }
+      }
+      return null;
+    }
+
     gridEl.innerHTML = sortedGroups.map(function (entry) {
       const groupName = entry[0];
       const groupPlans = entry[1];
@@ -496,6 +518,7 @@
           : '';
         const linkedCargos = getLinkedSalaryRows(plan);
         const progRule = getProgressionForPlan(plan);
+        const matrix = inferMatrixForPlan(plan, progRule);
 
         const cargosSummaryLabel = linkedCargos.length > 0
           ? `Ver ${linkedCargos.length} ${linkedCargos.length === 1 ? 'cargo vinculado' : 'cargos vinculados'} e progressão`
@@ -518,6 +541,32 @@
           ? `<div class="plan-prog-mini"><strong>Progressão (${escapeHtml(progRule.status)}):</strong> ${escapeHtml(progRule.intersticio)}</div>`
           : `<div class="plan-prog-mini"><strong>Progressão:</strong> ${escapeHtml(plan.evolucao)}</div>`;
 
+        const miniMatrixHtml = matrix
+          ? `
+            <div class="plan-mini-matrix">
+              <div class="plan-mini-matrix-title">Diagrama de Progressão (Classe ↑ × Nível →)</div>
+              <div class="prog-matrix-scroll" style="padding:4px 0 0;">
+                <table class="prog-matrix-table prog-matrix-table-compact" aria-label="Matriz resumida de progressão">
+                  <thead>
+                    <tr>
+                      <th class="prog-matrix-corner">↑/→</th>
+                      ${matrix.niveis.map(function (n) { return `<th class="prog-matrix-col-head">${escapeHtml(n)}</th>`; }).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${matrix.classes.map(function (c) {
+                      return `<tr>
+                        <th class="prog-matrix-row-head">${escapeHtml(c)}</th>
+                        ${matrix.niveis.map(function (n) { return `<td class="prog-matrix-cell">${escapeHtml(c)}-${escapeHtml(n)}</td>`; }).join('')}
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `
+          : '';
+
         return `
           <article class="plan-row" data-plan-id="${escapeHtml(plan.id)}">
             <div class="plan-identity">
@@ -537,13 +586,6 @@
                 </span>
                 ${adiHtml}
               </div>
-              <details class="plan-cargos-details">
-                <summary class="plan-cargos-summary">${escapeHtml(cargosSummaryLabel)}</summary>
-                <div class="plan-cargos-body">
-                  ${cargosBodyHtml}
-                  ${progMiniHtml}
-                </div>
-              </details>
             </div>
 
             <div class="plan-remun-col">
@@ -568,6 +610,17 @@
                 ${isCompared ? '✓ Comparando' : '+ Comparar'}
               </button>
             </div>
+
+            <details class="plan-cargos-details">
+              <summary class="plan-cargos-summary">${escapeHtml(cargosSummaryLabel)}</summary>
+              <div class="plan-cargos-body${matrix ? ' plan-cargos-split' : ''}">
+                <div class="plan-cargos-col">
+                  ${cargosBodyHtml}
+                  ${progMiniHtml}
+                </div>
+                ${miniMatrixHtml}
+              </div>
+            </details>
           </article>
         `;
       }).join('');
@@ -776,13 +829,34 @@
       const estagioDesc = (progRule && progRule.estagio_probatorio) || 'Regra geral: exige conclusão do estágio probatório (3 anos) e estabilidade para efetivação.';
       const requisitosDesc = (progRule && progRule.requisitos) || 'Avaliação de Desempenho (AED) satisfatória e requisitos da lei-base.';
 
-      const matrixHtml = (progRule && progRule.matriz)
+      let drawerMatrix = (progRule && progRule.matriz) || null;
+      if (!drawerMatrix) {
+        const txt = `${plan.evolucao || ''} ${plan.faixa_resumo || ''}`;
+        const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+        const mClass = txt.match(/([A-G])\s*[–\-a]\s*([A-G])/i);
+        const mNivel = txt.match(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X)\s*[–\-a]\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)\b/);
+        if (mClass && mNivel) {
+          const c1 = letters.indexOf(mClass[1].toUpperCase());
+          const c2 = letters.indexOf(mClass[2].toUpperCase());
+          const n1 = romans.indexOf(mNivel[1]);
+          const n2 = romans.indexOf(mNivel[2]);
+          if (c1 !== -1 && c2 >= c1 && n1 !== -1 && n2 >= n1) {
+            drawerMatrix = {
+              classes: letters.slice(c1, c2 + 1).reverse(),
+              niveis: romans.slice(n1, n2 + 1)
+            };
+          }
+        }
+      }
+
+      const matrixHtml = drawerMatrix
         ? `
           <div class="detail-section">
             <div class="prog-matrix-box">
               <div class="prog-matrix-head">
                 <div class="prog-matrix-title">Matriz de Progressão na Carreira</div>
-                <div class="prog-matrix-sub">Uma posição combina classe e nível de referência · ${escapeHtml(progRule.fonte_matriz || plan.norma_base)}</div>
+                <div class="prog-matrix-sub">Uma posição combina classe e nível de referência · ${escapeHtml((progRule && progRule.fonte_matriz) || plan.norma_base)}</div>
               </div>
               <div class="prog-matrix-axis-h">PROGRESSÃO HORIZONTAL · MUDANÇA DE NÍVEL →</div>
               <div class="prog-matrix-scroll">
@@ -790,17 +864,17 @@
                   <thead>
                     <tr>
                       <th class="prog-matrix-corner">Classe ↑ / Nível →</th>
-                      ${progRule.matriz.niveis.map(function (n) {
+                      ${drawerMatrix.niveis.map(function (n) {
                         return `<th class="prog-matrix-col-head">${escapeHtml(n)}</th>`;
                       }).join('')}
                     </tr>
                   </thead>
                   <tbody>
-                    ${progRule.matriz.classes.map(function (c) {
+                    ${drawerMatrix.classes.map(function (c) {
                       return `
                         <tr>
                           <th class="prog-matrix-row-head">${escapeHtml(c)}</th>
-                          ${progRule.matriz.niveis.map(function (n) {
+                          ${drawerMatrix.niveis.map(function (n) {
                             return `<td class="prog-matrix-cell">${escapeHtml(c)}-${escapeHtml(n)}</td>`;
                           }).join('')}
                         </tr>
