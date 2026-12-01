@@ -1790,7 +1790,105 @@
       "acao": "Expandir Nível 3 com fichas padronizadas de 14 campos por vantagem (competência GEDIV — Dec. 41.415/2021, art. 56)",
       "url": "https://sapl3.al.pb.leg.br/norma/10035"
     }
-  ]
+  ],
+  "progressionRules": {
+    "AST": {
+      "status": "Saneado (P1)",
+      "horizontal": "Por antiguidade e mérito (Avaliação Especial/Periódica de Desempenho)",
+      "vertical": "Promoção por titulação/capacitação conforme classes da carreira",
+      "intersticio": "3 anos (contagem inicia no ingresso; aquisição efetiva após estabilidade)",
+      "estagio_probatorio": "Nota saneada: o tempo de estágio probatório conta para o interstício, mas a concessão efetiva exige estabilidade e aprovação na AED (3 anos).",
+      "requisitos": "Estabilidade, AED satisfatória e capacitação prevista em lei-base"
+    },
+    "SEI-2000": {
+      "status": "Saneado (P1)",
+      "horizontal": "Por tempo de serviço e avaliação de desempenho",
+      "vertical": "Por qualificação/titulação e capacitação técnica",
+      "intersticio": "5 anos (corrigido conforme ficha detalhada e lei-base)",
+      "estagio_probatorio": "Exige estabilidade para efetivação da progressão",
+      "requisitos": "Cursos de capacitação de 40h + avaliação de desempenho satisfatória"
+    },
+    "UEPB-TAE": {
+      "status": "Saneado (P1)",
+      "horizontal": "Progressão funcional por tempo e avaliação (Lei nº 8.442/2007)",
+      "vertical": "Promoção por titulação acadêmica",
+      "intersticio": "Conforme Lei nº 8.442/2007 com alterações da Lei nº 9.240/2010",
+      "estagio_probatorio": "Regra histórica separada da revogação parcial pela Lei nº 9.240/2010; eficácia atual condicionada à estabilidade.",
+      "requisitos": "Estabilidade, AED e comprovação de titulação/cursos"
+    },
+    "ACI-1800": {
+      "status": "Saneado (P1)",
+      "horizontal": "Progressão nas referências do quadro efetivo de Auditor de Controle Interno",
+      "vertical": "Promoção entre classes da carreira efetiva",
+      "intersticio": "Conforme lei-base do grupo ACI-1800",
+      "estagio_probatorio": "Aplicável exclusivamente ao quadro efetivo (separado de gerências/cargos em comissão).",
+      "requisitos": "Avaliação de desempenho e requisitos específicos da CGE/PB"
+    },
+    "CEHAP": {
+      "status": "Saneado (P1)",
+      "horizontal": "Progressão funcional prevista na Lei instituidora nº 8.447/2008",
+      "vertical": "Alterações de enquadramento pela Lei nº 8.675/2008 (versionamento separado)",
+      "intersticio": "Conforme norma instituidora e regulamento interno",
+      "estagio_probatorio": "Conforme regime jurídico aplicável",
+      "requisitos": "Avaliação de desempenho e disponibilidade orçamentária"
+    },
+    "OSPB": {
+      "status": "Saneado (P0)",
+      "horizontal": "Regime vigente reestruturado pela Lei nº 14.407/2026 (ARS-3000 e AA-3001)",
+      "vertical": "Promoção conforme nova estrutura da Lei nº 14.407/2026",
+      "intersticio": "Conforme Lei nº 14.407/2026 (Lei nº 8.009/2005 mantida apenas como histórico)",
+      "estagio_probatorio": "Exige estabilidade",
+      "requisitos": "Avaliação artística/funcional e titulação"
+    },
+    "SUPLAN": {
+      "status": "Saneado (P0 · ADI 7.218)",
+      "horizontal": "Progressão funcional do quadro efetivo (39 cargos mapeados)",
+      "vertical": "Promoção sujeita à modulação de efeitos da ADI 7.218/PB (STF)",
+      "intersticio": "Conforme lei-base da autarquia",
+      "estagio_probatorio": "Exige estabilidade; observar ressalva da ADI 7.218/PB",
+      "requisitos": "Avaliação de desempenho e conformidade constitucional"
+    },
+    "SSA": {
+      "status": "Saneado (P0)",
+      "horizontal": "Progressão funcional pela Lei nº 7.376/2003 (SAPL/norma/9947) e alterações",
+      "vertical": "Promoção por titulação na área de saúde",
+      "intersticio": "Conforme cadeia normativa 2003–2023",
+      "estagio_probatorio": "Exige estabilidade",
+      "requisitos": "AED e comprovação de qualificação/titulação"
+    },
+    "SFT": {
+      "status": "Auditado",
+      "horizontal": "Progressão por mérito e tempo de serviço na carreira fiscal",
+      "vertical": "Promoção entre classes (AFTE / AFMT)",
+      "intersticio": "Conforme estatuto do Fisco Estadual",
+      "estagio_probatorio": "Exige estabilidade",
+      "requisitos": "Avaliação de desempenho fiscal e capacitação"
+    },
+    "GPC-600": {
+      "status": "Auditado",
+      "horizontal": "Progressão funcional por classe/nível na Polícia Civil",
+      "vertical": "Promoção técnico-policial por antiguidade e merecimento",
+      "intersticio": "Conforme Lei Orgânica da Polícia Civil e PCCR GPC-600",
+      "estagio_probatorio": "Exige conclusão do estágio probatório",
+      "requisitos": "Avaliação de desempenho, cursos de formação/aperfeiçoamento e ausência de sanções"
+    },
+    "GAJ-1700": {
+      "status": "Auditado (Ressalva PGE)",
+      "horizontal": "Progressão nas referências da Polícia Penal / Administração Penitenciária",
+      "vertical": "Promoção entre classes conforme lei-base",
+      "intersticio": "Conforme PCCR GAJ-1700",
+      "estagio_probatorio": "Exige estabilidade",
+      "requisitos": "Avaliação de desempenho e capacitação penitenciária (teses sem parecer PGE mantidas fora da vitrine)"
+    },
+    "MAG": {
+      "status": "Auditado",
+      "horizontal": "Progressão por tempo de serviço e avaliação (30h e 40h)",
+      "vertical": "Promoção por titulação acadêmica (graduação, especialização, mestrado, doutorado)",
+      "intersticio": "Conforme Estatuto do Magistério e PCCR MAG",
+      "estagio_probatorio": "Exige estabilidade",
+      "requisitos": "Titulação reconhecida pelo MEC e avaliação de desempenho"
+    }
+  }
 };
 
   global.PCCR_DATA = PCCR_DATA;

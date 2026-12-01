@@ -435,59 +435,138 @@
     }
 
     emptyEl.hidden = true;
-    gridEl.innerHTML = filtered.map(function (plan) {
-      const tMeta = getTableStatusMeta(plan.status_tabela);
-      const vMeta = getVigenciaMeta(plan.situacao_vigencia);
-      const isCompared = state.compareIds.indexOf(plan.id) !== -1;
-      const cleanSigla = formatDisplaySigla(plan.sigla);
-      const adiHtml = hasAdiImpact(plan)
-        ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">STF ADI 7.218/PB</span>`
-        : '';
+
+    const groupOrder = [
+      'Executivo estadual',
+      'Executivo · entidades vinculadas',
+      'Outros Poderes e órgãos autônomos',
+      'Universidade estadual',
+      'Legislação transversal'
+    ];
+    const groupsMap = new Map();
+    filtered.forEach(function (plan) {
+      const key = plan.ambito || 'Outros';
+      if (!groupsMap.has(key)) groupsMap.set(key, []);
+      groupsMap.get(key).push(plan);
+    });
+
+    const sortedGroups = Array.from(groupsMap.entries()).sort(function (a, b) {
+      const ia = groupOrder.indexOf(a[0]);
+      const ib = groupOrder.indexOf(b[0]);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a[0].localeCompare(b[0], 'pt-BR');
+    });
+
+    function getProgressionForPlan(plan) {
+      const rules = DATA.progressionRules || {};
+      if (rules[plan.sigla]) return rules[plan.sigla];
+      if (plan.sigla === 'UEPB' && plan.nome && plan.nome.toLowerCase().indexOf('técnico') !== -1 && rules['UEPB-TAE']) {
+        return rules['UEPB-TAE'];
+      }
+      return null;
+    }
+
+    gridEl.innerHTML = sortedGroups.map(function (entry) {
+      const groupName = entry[0];
+      const groupPlans = entry[1];
+      const rowsHtml = groupPlans.map(function (plan) {
+        const tMeta = getTableStatusMeta(plan.status_tabela);
+        const vMeta = getVigenciaMeta(plan.situacao_vigencia);
+        const isCompared = state.compareIds.indexOf(plan.id) !== -1;
+        const cleanSigla = formatDisplaySigla(plan.sigla);
+        const adiHtml = hasAdiImpact(plan)
+          ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">STF ADI 7.218/PB</span>`
+          : '';
+        const linkedCargos = getLinkedSalaryRows(plan);
+        const progRule = getProgressionForPlan(plan);
+
+        const cargosSummaryLabel = linkedCargos.length > 0
+          ? `Ver ${linkedCargos.length} ${linkedCargos.length === 1 ? 'cargo vinculado' : 'cargos vinculados'} e progressão`
+          : 'Ver estrutura de cargos e progressão';
+
+        const cargosBodyHtml = linkedCargos.length > 0
+          ? `<ul class="plan-cargos-list">
+              ${linkedCargos.map(function (r) {
+                return `
+                  <li class="plan-cargo-item">
+                    <span class="plan-cargo-name"><strong>${escapeHtml(r.cargo)}</strong> <span class="plan-cargo-regime">(${escapeHtml(r.regime)})</span></span>
+                    <span class="plan-cargo-range">${escapeHtml(formatBRL(r.inicial))} → ${escapeHtml(formatBRL(r.final))}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>`
+          : `<p class="plan-cargos-empty">Cargos detalhados na norma-base (${escapeHtml(plan.norma_base)}). ${escapeHtml(plan.faixa_resumo)}</p>`;
+
+        const progMiniHtml = progRule
+          ? `<div class="plan-prog-mini"><strong>Progressão (${escapeHtml(progRule.status)}):</strong> ${escapeHtml(progRule.intersticio)}</div>`
+          : `<div class="plan-prog-mini"><strong>Progressão:</strong> ${escapeHtml(plan.evolucao)}</div>`;
+
+        return `
+          <article class="plan-row" data-plan-id="${escapeHtml(plan.id)}">
+            <div class="plan-identity">
+              <div class="plan-sigla-row">
+                <span class="plan-sigla">${escapeHtml(cleanSigla)}</span>
+                <span class="plan-ambito">${escapeHtml(plan.area)} · ${escapeHtml(plan.regime_juridico)}</span>
+              </div>
+              <h3 class="plan-title">${escapeHtml(plan.nome)}</h3>
+              <div class="plan-status-cluster" aria-label="Situação documental do plano">
+                <span class="status-line" title="Disponibilidade da tabela remuneratória">
+                  <span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>
+                  ${escapeHtml(plan.status_tabela)}
+                </span>
+                <span class="status-line" title="Situação de vigência e revisão">
+                  <span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>
+                  ${escapeHtml(vMeta.label)}
+                </span>
+                ${adiHtml}
+              </div>
+              <details class="plan-cargos-details">
+                <summary class="plan-cargos-summary">${escapeHtml(cargosSummaryLabel)}</summary>
+                <div class="plan-cargos-body">
+                  ${cargosBodyHtml}
+                  ${progMiniHtml}
+                </div>
+              </details>
+            </div>
+
+            <div class="plan-remun-col">
+              <div class="plan-remun-type">${escapeHtml(tMeta.valueType)}</div>
+              <p class="plan-remun-value">${escapeHtml(plan.faixa_resumo)}</p>
+              <div class="plan-source-mini">
+                Fonte: <a href="${escapeHtml(plan.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.fonte_tabela)} ↗</a>
+                · Ref. ${escapeHtml(DATA.metadata.baseDateBR)}
+              </div>
+            </div>
+
+            <div class="plan-actions-col">
+              <button type="button" class="btn btn-primary btn-sm" data-open-plan="${escapeHtml(plan.id)}">
+                Abrir ficha →
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                data-toggle-compare="${escapeHtml(plan.id)}"
+                aria-pressed="${isCompared ? 'true' : 'false'}"
+              >
+                ${isCompared ? '✓ Comparando' : '+ Comparar'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
 
       return `
-        <article class="plan-row" data-plan-id="${escapeHtml(plan.id)}">
-          <div class="plan-identity">
-            <div class="plan-sigla-row">
-              <span class="plan-sigla">${escapeHtml(cleanSigla)}</span>
-              <span class="plan-ambito">${escapeHtml(plan.ambito)} · ${escapeHtml(plan.regime_juridico)}</span>
-            </div>
-            <h3 class="plan-title">${escapeHtml(plan.nome)}</h3>
-            <div class="plan-status-cluster" aria-label="Situação documental do plano">
-              <span class="status-line" title="Disponibilidade da tabela remuneratória">
-                <span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>
-                ${escapeHtml(plan.status_tabela)}
-              </span>
-              <span class="status-line" title="Situação de vigência e revisão">
-                <span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>
-                ${escapeHtml(vMeta.label)}
-              </span>
-              ${adiHtml}
-            </div>
+        <section class="plan-group-section" aria-label="Grupo ${escapeHtml(groupName)}">
+          <header class="plan-group-header">
+            <h3 class="plan-group-title">${escapeHtml(groupName)}</h3>
+            <span class="plan-group-count">${groupPlans.length} ${groupPlans.length === 1 ? 'plano' : 'planos'}</span>
+          </header>
+          <div class="plan-group-list">
+            ${rowsHtml}
           </div>
-
-          <div class="plan-remun-col">
-            <div class="plan-remun-type">${escapeHtml(tMeta.valueType)}</div>
-            <p class="plan-remun-value">${escapeHtml(plan.faixa_resumo)}</p>
-            <div class="plan-source-mini">
-              Fonte: <a href="${escapeHtml(plan.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.fonte_tabela)} ↗</a>
-              · Ref. ${escapeHtml(DATA.metadata.baseDateBR)}
-            </div>
-          </div>
-
-          <div class="plan-actions-col">
-            <button type="button" class="btn btn-primary btn-sm" data-open-plan="${escapeHtml(plan.id)}">
-              Abrir ficha →
-            </button>
-            <button
-              type="button"
-              class="btn btn-secondary btn-sm"
-              data-toggle-compare="${escapeHtml(plan.id)}"
-              aria-pressed="${isCompared ? 'true' : 'false'}"
-            >
-              ${isCompared ? '✓ Comparando' : '+ Comparar'}
-            </button>
-          </div>
-        </article>
+        </section>
       `;
     }).join('');
   }
@@ -669,9 +748,47 @@
     }
 
     if (state.activeDrawerTab === 'evolucao') {
+      const rules = DATA.progressionRules || {};
+      let progRule = rules[plan.sigla] || null;
+      if (!progRule && plan.sigla === 'UEPB' && plan.nome && plan.nome.toLowerCase().indexOf('técnico') !== -1) {
+        progRule = rules['UEPB-TAE'] || null;
+      }
+
+      const progTableHtml = progRule
+        ? `
+          <div class="detail-section">
+            <h3>Regras estruturadas de progressão e promoção (${escapeHtml(progRule.status)})</h3>
+            <div class="progression-grid">
+              <div class="progression-card">
+                <div class="progression-label">Progressão Horizontal</div>
+                <div class="progression-value">${escapeHtml(progRule.horizontal)}</div>
+              </div>
+              <div class="progression-card">
+                <div class="progression-label">Progressão Vertical / Promoção</div>
+                <div class="progression-value">${escapeHtml(progRule.vertical)}</div>
+              </div>
+              <div class="progression-card">
+                <div class="progression-label">Interstício</div>
+                <div class="progression-value">${escapeHtml(progRule.intersticio)}</div>
+              </div>
+              <div class="progression-card">
+                <div class="progression-label">Estágio Probatório</div>
+                <div class="progression-value">${escapeHtml(progRule.estagio_probatorio)}</div>
+              </div>
+              <div class="progression-card progression-card-wide">
+                <div class="progression-label">Requisitos (AED / Capacitação / Ressalvas)</div>
+                <div class="progression-value">${escapeHtml(progRule.requisitos)}</div>
+              </div>
+            </div>
+          </div>
+        `
+        : '';
+
       bodyEl.innerHTML = `
+        ${progTableHtml}
+
         <div class="detail-section">
-          <h3>Progressão e promoção (evolução funcional)</h3>
+          <h3>Resumo normativo da evolução funcional</h3>
           <div class="callout-box">
             ${escapeHtml(plan.evolucao)}
           </div>

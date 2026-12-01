@@ -1299,3 +1299,174 @@ main {
   .plan-actions-col .btn { flex: 1; }
   .drawer-topbar, .drawer-header, .drawer-tabs, .drawer-body { padding-left: 16px; padding-right: 16px; }
 }
+
+
+/* ==========================================================================
+   Grupos institucionais, cargos expansíveis e quadro de progressão
+   ========================================================================== */
+
+.plan-group-section {
+  margin-bottom: 1.75rem;
+}
+
+.plan-group-section:last-child {
+  margin-bottom: 0;
+}
+
+.plan-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.75rem;
+  background: var(--surface-subtle, #f4f6f9);
+  border-left: 3px solid var(--brand-primary, #0b3d91);
+  border-radius: 6px;
+}
+
+.plan-group-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-primary, #10203a);
+}
+
+.plan-group-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle, #dbe2ea);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  white-space: nowrap;
+}
+
+.plan-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.plan-cargos-details {
+  margin-top: 0.65rem;
+  border: 1px solid var(--border-subtle, #dbe2ea);
+  border-radius: 6px;
+  background: var(--surface-subtle, #f8fafc);
+}
+
+.plan-cargos-summary {
+  cursor: pointer;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brand-primary, #0b3d91);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.plan-cargos-summary::-webkit-details-marker {
+  display: none;
+}
+
+.plan-cargos-summary::before {
+  content: "▸";
+  font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+
+.plan-cargos-details[open] > .plan-cargos-summary::before {
+  transform: rotate(90deg);
+}
+
+.plan-cargos-body {
+  padding: 0.55rem 0.75rem 0.7rem;
+  border-top: 1px solid var(--border-subtle, #dbe2ea);
+  font-size: 0.82rem;
+}
+
+.plan-cargos-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.plan-cargo-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.3rem 0.45rem;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 4px;
+}
+
+.plan-cargo-regime {
+  color: var(--text-secondary, #475569);
+  font-weight: 400;
+}
+
+.plan-cargo-range {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-primary, #0f172a);
+}
+
+.plan-cargos-empty {
+  margin: 0;
+  color: var(--text-secondary, #475569);
+}
+
+.plan-prog-mini {
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border-subtle, #cbd5e1);
+  color: var(--text-secondary, #334155);
+  line-height: 1.4;
+}
+
+.progression-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.progression-card {
+  background: var(--surface-subtle, #f8fafc);
+  border: 1px solid var(--border-subtle, #dbe2ea);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.progression-card-wide {
+  grid-column: 1 / -1;
+}
+
+.progression-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--brand-primary, #0b3d91);
+  margin-bottom: 0.3rem;
+}
+
+.progression-value {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-primary, #1e293b);
+}
+
+@media (max-width: 640px) {
+  .progression-grid {
+    grid-template-columns: 1fr;
+  }
+}
