@@ -61,6 +61,7 @@
     glossaryQuery: '',
     selectedPlanId: null,
     activeDrawerTab: 'resumo',
+    activeProgSubgroup: {},
     compareIds: [],
     lastFocusedEl: null
   };
@@ -716,17 +717,28 @@
             </ul>`
           : `<p class="plan-cargos-empty">Detalhamento nominal por cargo não cadastrado nesta síntese. Consulte a norma-base (${escapeHtml(plan.norma_base)}) para a relação completa de cargos.</p>`;
 
-        const progMiniHtml = progStruct
-          ? `<div class="plan-prog-mini"><strong>Estrutura conferida (${escapeHtml(progStruct.conferidoEm)}):</strong> ${escapeHtml(progStruct.estruturaResumo)}</div>`
-          : (progRule
-            ? `<div class="plan-prog-mini"><strong>Evolução (${escapeHtml(progRule.status)}):</strong> ${escapeHtml(progRule.intersticio)}</div>`
-            : `<div class="plan-prog-mini"><strong>Evolução (síntese normativa):</strong> ${escapeHtml(plan.evolucao)}</div>`);
+        let progMiniHtml = '';
+        if (progStruct && (progStruct.status === 'confirmada' || progStruct.status === 'parcial')) {
+          const badgeText = progStruct.status === 'parcial'
+            ? `Estrutura parcial (${progStruct.conferidoEm})`
+            : `Estrutura conferida (${progStruct.conferidoEm})`;
+          progMiniHtml = `<div class="plan-prog-mini"><strong>${escapeHtml(badgeText)}:</strong> ${escapeHtml(progStruct.estruturaResumo)}</div>`;
+        } else if (progStruct && progStruct.status === 'pendente') {
+          progMiniHtml = `<div class="plan-prog-mini"><strong>Estrutura visual pendente (${escapeHtml(progStruct.conferidoEm)}):</strong> ${escapeHtml(progStruct.motivo)}</div>`;
+        } else if (progStruct && progStruct.status === 'nao_aplicavel') {
+          progMiniHtml = `<div class="plan-prog-mini"><strong>Norma geral (${escapeHtml(progStruct.conferidoEm)}):</strong> ${escapeHtml(progStruct.motivo)}</div>`;
+        } else if (progRule) {
+          progMiniHtml = `<div class="plan-prog-mini"><strong>Evolução (${escapeHtml(progRule.status)}):</strong> ${escapeHtml(progRule.intersticio)}</div>`;
+        } else {
+          progMiniHtml = `<div class="plan-prog-mini"><strong>Evolução (síntese normativa):</strong> ${escapeHtml(plan.evolucao)}</div>`;
+        }
 
         let miniVisualHtml = '';
-        if (progStruct && progStruct.type === 'matrix') {
+        if (progStruct && progStruct.type === 'matrix' && progStruct.niveis.length <= 7) {
+          const joiner = progStruct.cellJoin || '-';
           miniVisualHtml = `
             <div class="plan-mini-matrix">
-              <div class="plan-mini-matrix-title">Tabela visual conferida (Classe ↑ × Nível →)</div>
+              <div class="plan-mini-matrix-title">Tabela visual conferida (${escapeHtml(progStruct.cornerVLabel || 'Classe ↑')} × ${escapeHtml(progStruct.cornerHLabel || 'Nível →')})</div>
               <div class="prog-matrix-scroll" style="padding:4px 0 0;">
                 <table class="prog-matrix-table prog-matrix-table-compact" aria-label="Matriz resumida de progressão">
                   <thead>
@@ -739,7 +751,7 @@
                     ${progStruct.classes.map(function (c) {
                       return `<tr>
                         <th class="prog-matrix-row-head" scope="row">${escapeHtml(c.code)}</th>
-                        ${progStruct.niveis.map(function (n) { return `<td class="prog-matrix-cell">${escapeHtml(c.code)}-${escapeHtml(n)}</td>`; }).join('')}
+                        ${progStruct.niveis.map(function (n) { return `<td class="prog-matrix-cell">${escapeHtml(c.code)}${escapeHtml(joiner)}${escapeHtml(n)}</td>`; }).join('')}
                       </tr>`;
                     }).join('')}
                   </tbody>
@@ -754,6 +766,33 @@
               <div class="prog-linear-mini">
                 ${progStruct.steps.map(function (st, idx) {
                   return `${idx > 0 ? '<span class="prog-linear-arrow" aria-hidden="true">→</span>' : ''}<span class="prog-linear-pill">${escapeHtml(st.code)}</span>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (progStruct && progStruct.type === 'steps') {
+          miniVisualHtml = `
+            <div class="plan-mini-matrix">
+              <div class="plan-mini-matrix-title">Escala sequencial conferida (abra a ficha para interagir)</div>
+              <div class="prog-linear-mini">
+                ${progStruct.groups.map(function (g, idx) {
+                  const first = g.items[0].code;
+                  const last = g.items[g.items.length - 1].code;
+                  const spanLabel = first === last ? `${g.label} (${first})` : `${g.label} (${first}–${last})`;
+                  return `${idx > 0 ? '<span class="prog-linear-arrow" aria-hidden="true">→</span>' : ''}<span class="prog-linear-pill">${escapeHtml(spanLabel)}</span>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (progStruct && progStruct.type === 'subgroups') {
+          const subCount = progStruct.subgroups.length;
+          const partialNote = progStruct.status === 'parcial' ? ' · com pendência explícita' : '';
+          miniVisualHtml = `
+            <div class="plan-mini-matrix">
+              <div class="plan-mini-matrix-title">${subCount} subgrupos/estruturas com seletor interativo na ficha${escapeHtml(partialNote)}</div>
+              <div class="prog-linear-mini">
+                ${progStruct.subgroups.map(function (sg) {
+                  return `<span class="prog-linear-pill">${escapeHtml(sg.shortLabel || sg.label)}</span>`;
                 }).join('')}
               </div>
             </div>
@@ -1082,141 +1121,436 @@
       return;
     }
 
-    // ABA 3: EVOLUÇÃO NA CARREIRA (componente visual reutilizável baseado em fonte conferida)
+    // ABA 3: EVOLUÇÃO NA CARREIRA (componente visual reutilizável baseado em fonte primária)
     if (state.activeDrawerTab === 'evolucao') {
-      const struct = (DATA.progressionStructures && DATA.progressionStructures[plan.id]) || null;
-      const cleanSigla = formatDisplaySigla(plan.sigla);
+      const root = (DATA.progressionStructures && DATA.progressionStructures[plan.id]) || null;
 
-      if (struct && struct.type === 'matrix') {
-        const notaEscopoHtml = struct.notaEscopo
-          ? `<div class="prog-board-note">${escapeHtml(struct.notaEscopo)}</div>`
+      function renderSourcesFooterHtml(rootObj, activeObj) {
+        const mainTitle = (activeObj && activeObj.fonteTitulo) || (rootObj && rootObj.fonteTitulo) || plan.norma_base;
+        const mainUrl = (activeObj && activeObj.fonteUrl) || (rootObj && rootObj.fonteUrl) || plan.url_norma_base;
+        const extras = (activeObj && activeObj.fontesAdicionais) || (rootObj && rootObj.fontesAdicionais) || [];
+        const extrasHtml = extras.length > 0
+          ? `<div class="prog-source-extras"><strong>Normas complementares conferidas:</strong> ${extras.map(function (f) {
+              return `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo)} ↗</a>`;
+            }).join(' · ')}</div>`
           : '';
+        return `
+          <div class="prog-source-line">
+            <strong>Fonte oficial:</strong>
+            <a href="${escapeHtml(mainUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mainTitle)} ↗</a>
+            · Conferido em ${escapeHtml((rootObj && rootObj.conferidoEm) || '01/12/2026')}
+          </div>
+          ${extrasHtml}
+        `;
+      }
 
+      if (root && root.type === 'pending') {
+        const fontesList = (root.fontesConsultadas || []).map(function (item) {
+          return `<li>${escapeHtml(item)}</li>`;
+        }).join('');
         bodyEl.innerHTML = `
           <div class="detail-section">
-            <div class="prog-board" data-prog-plan="${escapeHtml(plan.id)}">
-              <div class="prog-board-header">
+            <div class="prog-board prog-board-pending" data-prog-plan="${escapeHtml(plan.id)}">
+              <div class="prog-board-header prog-board-header-pending">
                 <div>
-                  <div class="prog-board-kicker">PROGRESSÃO NA CARREIRA · ${escapeHtml(plan.sigla)}</div>
-                  <h3 class="prog-board-title">Uma posição combina classe e nível de referência</h3>
-                  <div class="prog-board-sub">${escapeHtml(struct.estruturaResumo)}</div>
+                  <div class="prog-board-kicker">EVOLUÇÃO NA CARREIRA · ${escapeHtml(plan.sigla)}</div>
+                  <h3 class="prog-board-title">Visualização de progressão pendente</h3>
+                  <div class="prog-board-sub">${escapeHtml(root.motivo)}</div>
                 </div>
-                <span class="prog-verified-badge" title="Estrutura conferida diretamente na legislação oficial">
-                  ✓ Conferido em ${escapeHtml(struct.conferidoEm)}
-                </span>
+                <span class="prog-status-badge prog-status-pending">Pendente · ${escapeHtml(root.conferidoEm)}</span>
               </div>
 
-              <div class="prog-board-scope">
-                <strong>Cargos abrangidos:</strong> ${escapeHtml(struct.cargosAbrangidos)}
-              </div>
-              ${notaEscopoHtml}
-
-              <div class="prog-board-canvas">
-                <div class="prog-axes-bar" aria-label="Eixos de evolução na carreira">
-                  <div class="prog-axis-pill prog-axis-v">
-                    <span class="prog-axis-icon" aria-hidden="true">↑</span>
-                    <div class="prog-axis-copy">
-                      <strong>${escapeHtml(struct.vertical.titulo)}</strong>
-                      <span>${escapeHtml(struct.vertical.eixo)}</span>
-                    </div>
-                  </div>
-                  <div class="prog-axis-pill prog-axis-h">
-                    <span class="prog-axis-icon" aria-hidden="true">→</span>
-                    <div class="prog-axis-copy">
-                      <strong>${escapeHtml(struct.horizontal.titulo)}</strong>
-                      <span>${escapeHtml(struct.horizontal.eixo)}</span>
-                    </div>
-                  </div>
+              <div class="prog-pending-body">
+                <div class="prog-pending-block">
+                  <h4>O que falta confirmar em fonte oficial</h4>
+                  <p>${escapeHtml(root.oQueFalta)}</p>
                 </div>
-
-                <p class="table-scroll-hint">Deslize a tabela lateralmente para visualizar todos os níveis →</p>
-
-                <div class="prog-matrix-scroll" tabindex="0" aria-label="Tabela visual interativa de progressão na carreira">
-                  <table class="prog-matrix-table prog-matrix-interactive">
-                    <caption class="sr-only">
-                      Tabela de progressão na carreira ${escapeHtml(plan.nome)}: ${escapeHtml(struct.estruturaResumo)}
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th class="prog-matrix-corner prog-sticky-col" scope="col">
-                          <span class="prog-axis-v-tag">↑ Classe</span>
-                          <span class="prog-axis-h-tag">Nível →</span>
-                        </th>
-                        ${struct.niveis.map(function (n) {
-                          return `<th class="prog-matrix-col-head" scope="col">${escapeHtml(n)}</th>`;
-                        }).join('')}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${struct.classes.map(function (cls, cIdx) {
-                        return `
-                          <tr>
-                            <th class="prog-matrix-row-head prog-sticky-col" scope="row" title="${escapeHtml(cls.hint)}">
-                              <span class="prog-class-code">${escapeHtml(cls.code)}</span>
-                              <span class="prog-class-hint">${escapeHtml(cls.hint)}</span>
-                            </th>
-                            ${struct.niveis.map(function (niv, nIdx) {
-                              const posLabel = `${cls.code}-${niv}`;
-                              return `
-                                <td class="prog-matrix-cell-td">
-                                  <button
-                                    type="button"
-                                    class="prog-cell-btn"
-                                    data-prog-cell="${escapeHtml(posLabel)}"
-                                    data-class-idx="${cIdx}"
-                                    data-level-idx="${nIdx}"
-                                    aria-pressed="false"
-                                    aria-label="Posição ${escapeHtml(posLabel)}: Classe ${escapeHtml(cls.code)} — ${escapeHtml(cls.hint)}, Nível ${escapeHtml(niv)}"
-                                  >${escapeHtml(posLabel)}</button>
-                                </td>
-                              `;
-                            }).join('')}
-                          </tr>
-                        `;
-                      }).join('')}
-                    </tbody>
-                  </table>
+                <div class="prog-pending-block">
+                  <h4>Fontes oficiais consultadas (${escapeHtml(root.conferidoEm)})</h4>
+                  <ul class="prog-pending-list">${fontesList}</ul>
                 </div>
-
-                <div class="prog-selection-live" id="prog-selection-live" role="status" aria-live="polite">
-                  Selecione qualquer posição da tabela (ex.: <strong>A-I</strong>) por clique ou teclado para destacar a <strong>${escapeHtml(struct.horizontal.titulo)} (→)</strong> e a <strong>${escapeHtml(struct.vertical.titulo)} (↑)</strong>.
+                <div class="prog-pending-block">
+                  <h4>Próxima ação recomendada</h4>
+                  <p>${escapeHtml(root.proximoPasso)}</p>
                 </div>
-              </div>
-
-              <div class="prog-modalities-grid">
-                <div class="prog-mod-card prog-mod-horizontal">
-                  <div class="prog-mod-head">
-                    <span class="prog-mod-symbol" aria-hidden="true">→</span>
-                    <strong>${escapeHtml(struct.horizontal.titulo)}</strong>
-                  </div>
-                  <p class="prog-mod-rule">${escapeHtml(struct.horizontal.regra)}</p>
-                  <div class="prog-mod-ref">${escapeHtml(struct.horizontal.artigos)}</div>
-                </div>
-
-                <div class="prog-mod-card prog-mod-vertical">
-                  <div class="prog-mod-head">
-                    <span class="prog-mod-symbol" aria-hidden="true">↑</span>
-                    <strong>${escapeHtml(struct.vertical.titulo)}</strong>
-                  </div>
-                  <p class="prog-mod-rule">${escapeHtml(struct.vertical.regra)}</p>
-                  <div class="prog-mod-ref">${escapeHtml(struct.vertical.artigos)}</div>
+                <div class="prog-pending-block prog-pending-synth">
+                  <h4>Síntese cadastrada no catálogo</h4>
+                  <p>${escapeHtml(plan.evolucao)}</p>
                 </div>
               </div>
 
               <div class="prog-board-footer">
+                <p class="prog-disclaimer">
+                  Para evitar suposições indevidas sobre classes, níveis ou interstícios, o portal exibe visualizações apenas quando há base normativa pública verificada.
+                </p>
+                ${renderSourcesFooterHtml(root, null)}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (root && root.type === 'not_applicable') {
+        bodyEl.innerHTML = `
+          <div class="detail-section">
+            <div class="prog-board prog-board-na" data-prog-plan="${escapeHtml(plan.id)}">
+              <div class="prog-board-header">
+                <div>
+                  <div class="prog-board-kicker">REGIME JURÍDICO GERAL · ${escapeHtml(plan.sigla)}</div>
+                  <h3 class="prog-board-title">Norma estatutária transversal (sem grade própria de carreira)</h3>
+                  <div class="prog-board-sub">Conferido em ${escapeHtml(root.conferidoEm)}</div>
+                </div>
+                <span class="prog-status-badge prog-status-na">Não aplicável</span>
+              </div>
+              <div class="prog-pending-body">
+                <div class="prog-pending-block">
+                  <h4>Por que não há tabela de progressão nesta ficha</h4>
+                  <p>${escapeHtml(root.motivo)}</p>
+                </div>
+                <div class="prog-pending-block">
+                  <h4>Onde consultar sua progressão</h4>
+                  <p>${escapeHtml(root.orientacao)}</p>
+                  <div style="margin-top:10px;">
+                    <button type="button" class="btn btn-primary btn-sm" id="drawer-close-to-catalog">Voltar ao Catálogo e escolher carreira →</button>
+                  </div>
+                </div>
+              </div>
+              <div class="prog-board-footer">
+                ${renderSourcesFooterHtml(root, null)}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (root && (root.type === 'matrix' || root.type === 'linear' || root.type === 'steps' || root.type === 'subgroups')) {
+        const isSubgroups = root.type === 'subgroups';
+        const subgroups = isSubgroups ? root.subgroups : [];
+        let selectedSubId = state.activeProgSubgroup[plan.id];
+        if (isSubgroups && (!selectedSubId || !subgroups.some(function (sg) { return sg.id === selectedSubId; }))) {
+          selectedSubId = subgroups[0].id;
+          state.activeProgSubgroup[plan.id] = selectedSubId;
+        }
+        const active = isSubgroups
+          ? subgroups.find(function (sg) { return sg.id === selectedSubId; }) || subgroups[0]
+          : root;
+
+        const isParcial = root.status === 'parcial' || active.status === 'parcial';
+        const statusBadgeHtml = isParcial
+          ? `<span class="prog-status-badge prog-status-partial" title="Estrutura oficial conferida com pendências complementares registradas abaixo">⚠ Parcial · Conferido em ${escapeHtml(root.conferidoEm)}</span>`
+          : `<span class="prog-verified-badge" title="Estrutura conferida diretamente na legislação oficial">✓ Conferido em ${escapeHtml(root.conferidoEm)}</span>`;
+
+        const boardHeadline = active.type === 'matrix'
+          ? 'Uma posição combina classe/nível nos dois eixos da carreira'
+          : (active.type === 'steps'
+            ? 'Evolução sequencial por padrões ou níveis contínuos'
+            : 'Evolução linear em etapas sucessivas');
+
+        const subgroupSelectorHtml = isSubgroups
+          ? `
+            <div class="prog-subgroup-bar">
+              <div class="prog-subgroup-head">
+                <span class="prog-subgroup-label" id="prog-subgroup-heading">${escapeHtml(root.selectorLabel || 'Selecione seu cargo ou subgrupo')}</span>
+                <span class="prog-subgroup-count">${subgroups.length} opções</span>
+              </div>
+              <div class="prog-subgroup-pills" role="group" aria-labelledby="prog-subgroup-heading">
+                ${subgroups.map(function (sg) {
+                  const isSel = sg.id === active.id;
+                  return `
+                    <button
+                      type="button"
+                      class="prog-subgroup-btn${isSel ? ' is-active' : ''}"
+                      data-prog-subgroup="${escapeHtml(sg.id)}"
+                      aria-pressed="${isSel ? 'true' : 'false'}"
+                      title="${escapeHtml(sg.label || sg.shortLabel)}"
+                    >${escapeHtml(sg.shortLabel || sg.label)}</button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        const pendenciaText = active.pendencias || root.pendencias || '';
+        const pendenciaHtml = pendenciaText
+          ? `<div class="prog-pendencia-box" role="note"><strong>Pendência / Ressalva normativa:</strong> ${escapeHtml(pendenciaText)}</div>`
+          : '';
+
+        const notaEscopoParts = [];
+        if (root.notaEscopo) notaEscopoParts.push(root.notaEscopo);
+        if (isSubgroups && active.notaEscopo && active.notaEscopo !== root.notaEscopo) notaEscopoParts.push(active.notaEscopo);
+        const notaEscopoHtml = notaEscopoParts.length > 0
+          ? `<div class="prog-board-note">${notaEscopoParts.map(escapeHtml).join(' ')}</div>`
+          : '';
+
+        let canvasHtml = '';
+        let modalitiesHtml = '';
+        let howToReadHtml = '';
+
+        if (active.type === 'matrix') {
+          const joiner = active.cellJoin || '-';
+          const vTag = active.cornerVLabel || '↑ Classe';
+          const hTag = active.cornerHLabel || 'Nível →';
+          const exampleCell = `${active.classes[active.classes.length - 1].code}${joiner}${active.niveis[0]}`;
+          const wideClass = active.niveis.length > 7 ? ' prog-matrix-wide' : '';
+
+          canvasHtml = `
+            <div class="prog-board-canvas">
+              <div class="prog-axes-bar" aria-label="Eixos de evolução na carreira">
+                <div class="prog-axis-pill prog-axis-v">
+                  <span class="prog-axis-icon" aria-hidden="true">↑</span>
+                  <div class="prog-axis-copy">
+                    <strong>${escapeHtml(active.vertical.titulo)}</strong>
+                    <span>${escapeHtml(active.vertical.eixo)}</span>
+                  </div>
+                </div>
+                <div class="prog-axis-pill prog-axis-h">
+                  <span class="prog-axis-icon" aria-hidden="true">→</span>
+                  <div class="prog-axis-copy">
+                    <strong>${escapeHtml(active.horizontal.titulo)}</strong>
+                    <span>${escapeHtml(active.horizontal.eixo)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="table-scroll-hint">Deslize a tabela lateralmente para visualizar todos os níveis (${active.niveis.length} colunas) →</p>
+
+              <div class="prog-matrix-scroll" tabindex="0" aria-label="Tabela visual interativa de progressão na carreira">
+                <table class="prog-matrix-table prog-matrix-interactive${wideClass}">
+                  <caption class="sr-only">
+                    Tabela de progressão na carreira ${escapeHtml(plan.nome)}: ${escapeHtml(active.estruturaResumo)}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th class="prog-matrix-corner prog-sticky-col" scope="col">
+                        <span class="prog-axis-v-tag">${escapeHtml(vTag)}</span>
+                        <span class="prog-axis-h-tag">${escapeHtml(hTag)}</span>
+                      </th>
+                      ${active.niveis.map(function (n) {
+                        return `<th class="prog-matrix-col-head" scope="col">${escapeHtml(n)}</th>`;
+                      }).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${active.classes.map(function (cls, cIdx) {
+                      return `
+                        <tr>
+                          <th class="prog-matrix-row-head prog-sticky-col" scope="row" title="${escapeHtml(cls.hint)}">
+                            <span class="prog-class-code">${escapeHtml(cls.code)}</span>
+                            <span class="prog-class-hint">${escapeHtml(cls.hint)}</span>
+                          </th>
+                          ${active.niveis.map(function (niv, nIdx) {
+                            const posLabel = `${cls.code}${joiner}${niv}`;
+                            return `
+                              <td class="prog-matrix-cell-td">
+                                <button
+                                  type="button"
+                                  class="prog-cell-btn"
+                                  data-prog-cell="${escapeHtml(posLabel)}"
+                                  data-class-idx="${cIdx}"
+                                  data-level-idx="${nIdx}"
+                                  aria-pressed="false"
+                                  aria-label="Posição ${escapeHtml(posLabel)}: ${escapeHtml(cls.code)} — ${escapeHtml(cls.hint)}, coluna ${escapeHtml(niv)}"
+                                >${escapeHtml(posLabel)}</button>
+                              </td>
+                            `;
+                          }).join('')}
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="prog-selection-live" id="prog-selection-live" role="status" aria-live="polite">
+                Selecione qualquer posição da tabela (ex.: <strong>${escapeHtml(exampleCell)}</strong>) por clique ou teclado para destacar a <strong>${escapeHtml(active.horizontal.titulo)} (→)</strong> e a <strong>${escapeHtml(active.vertical.titulo)} (↑)</strong>.
+              </div>
+            </div>
+          `;
+
+          modalitiesHtml = `
+            <div class="prog-modalities-grid">
+              <div class="prog-mod-card prog-mod-horizontal">
+                <div class="prog-mod-head">
+                  <span class="prog-mod-symbol" aria-hidden="true">→</span>
+                  <strong>${escapeHtml(active.horizontal.titulo)}</strong>
+                </div>
+                <p class="prog-mod-rule">${escapeHtml(active.horizontal.regra)}</p>
+                <div class="prog-mod-ref">${escapeHtml(active.horizontal.artigos)}</div>
+              </div>
+
+              <div class="prog-mod-card prog-mod-vertical">
+                <div class="prog-mod-head">
+                  <span class="prog-mod-symbol" aria-hidden="true">↑</span>
+                  <strong>${escapeHtml(active.vertical.titulo)}</strong>
+                </div>
+                <p class="prog-mod-rule">${escapeHtml(active.vertical.regra)}</p>
+                <div class="prog-mod-ref">${escapeHtml(active.vertical.artigos)}</div>
+              </div>
+            </div>
+          `;
+
+          howToReadHtml = `
+            <div><strong>→ Eixo horizontal:</strong> ${escapeHtml(active.comoLer.horizontal)}</div>
+            <div><strong>↑ Eixo vertical:</strong> ${escapeHtml(active.comoLer.vertical)}</div>
+          `;
+        } else if (active.type === 'linear') {
+          const denseClass = active.steps.length > 4 ? ' prog-linear-track-many' : '';
+          canvasHtml = `
+            <div class="prog-board-canvas">
+              <div class="prog-axis-h-banner">
+                <span class="prog-axis-icon" aria-hidden="true">→</span>
+                <span><strong>${escapeHtml(active.modalidadeUnica.titulo.toUpperCase())}</strong></span>
+              </div>
+
+              <ol class="prog-linear-track${denseClass}" aria-label="Ordem linear das etapas da carreira">
+                ${active.steps.map(function (st, idx) {
+                  return `
+                    <li class="prog-linear-step-li">
+                      <button
+                        type="button"
+                        class="prog-linear-step prog-step-trigger"
+                        data-prog-linear-idx="${idx}"
+                        aria-pressed="false"
+                        aria-label="Etapa ${idx + 1} de ${active.steps.length}: ${escapeHtml(st.code)} — ${escapeHtml(st.sub)}"
+                      >
+                        <span class="prog-linear-num" aria-hidden="true">${idx + 1}</span>
+                        <div class="prog-linear-code">${escapeHtml(st.code)}</div>
+                        <div class="prog-linear-sub">${escapeHtml(st.sub)}</div>
+                      </button>
+                    </li>
+                  `;
+                }).join('')}
+              </ol>
+
+              <div class="prog-selection-live" id="prog-selection-live" role="status" aria-live="polite">
+                Selecione qualquer etapa (ex.: <strong>${escapeHtml(active.steps[0].code)}</strong>) por clique ou setas do teclado para visualizar a próxima etapa prevista.
+              </div>
+            </div>
+          `;
+
+          modalitiesHtml = `
+            <div class="prog-modalities-grid prog-modalities-single">
+              <div class="prog-mod-card prog-mod-horizontal">
+                <div class="prog-mod-head">
+                  <span class="prog-mod-symbol" aria-hidden="true">→</span>
+                  <strong>${escapeHtml(active.modalidadeUnica.titulo)}</strong>
+                </div>
+                <p class="prog-mod-rule">${escapeHtml(active.modalidadeUnica.regra)}</p>
+                <div class="prog-mod-ref">${escapeHtml(active.modalidadeUnica.artigos)}</div>
+              </div>
+            </div>
+          `;
+
+          howToReadHtml = `<div><strong>→ Evolução linear:</strong> ${escapeHtml(active.comoLer.linear)}</div>`;
+        } else if (active.type === 'steps') {
+          let globalStepIdx = 0;
+          const hasNextGroupRule = Boolean(active.stepRuleNextGroup);
+          const groupsHtml = active.groups.map(function (grp, gIdx) {
+            const btnsHtml = grp.items.map(function (item, iIdx) {
+              const sIdx = globalStepIdx;
+              globalStepIdx += 1;
+              return `
+                <button
+                  type="button"
+                  class="prog-step-chip prog-step-trigger"
+                  data-prog-step-idx="${sIdx}"
+                  data-group-idx="${gIdx}"
+                  data-item-idx="${iIdx}"
+                  aria-pressed="false"
+                  aria-label="${escapeHtml(grp.label)}, ${escapeHtml(item.label || item.code)} (${escapeHtml(item.code)})"
+                >${escapeHtml(item.code)}</button>
+              `;
+            }).join('');
+
+            return `
+              <div class="prog-step-group">
+                <div class="prog-step-group-head">
+                  <strong>${escapeHtml(grp.label)}</strong>
+                  <span>${escapeHtml(grp.hint || '')}</span>
+                </div>
+                <div class="prog-step-chips">${btnsHtml}</div>
+              </div>
+            `;
+          }).join('');
+
+          const firstCode = active.groups[0].items[0].code;
+          canvasHtml = `
+            <div class="prog-board-canvas">
+              <div class="prog-axis-h-banner">
+                <span class="prog-axis-icon" aria-hidden="true">→</span>
+                <span><strong>ESCALA SEQUENCIAL (${globalStepIdx} POSIÇÕES)</strong> · Avanço contínuo ao longo da carreira</span>
+              </div>
+
+              <div class="prog-steps-groups" role="region" aria-label="Escala sequencial de progressão">
+                ${groupsHtml}
+              </div>
+
+              <div class="prog-selection-live" id="prog-selection-live" role="status" aria-live="polite">
+                Selecione qualquer posição da escala (ex.: <strong>${escapeHtml(firstCode)}</strong>) para destacar o próximo degrau previsto${hasNextGroupRule && !active.stepsUniform ? ' (distinguindo Progressão na mesma classe e Promoção para a classe seguinte)' : ''}.
+              </div>
+            </div>
+          `;
+
+          modalitiesHtml = `
+            <div class="prog-modalities-grid${hasNextGroupRule ? '' : ' prog-modalities-single'}">
+              <div class="prog-mod-card prog-mod-horizontal">
+                <div class="prog-mod-head">
+                  <span class="prog-mod-symbol" aria-hidden="true">→</span>
+                  <strong>${escapeHtml(active.stepRuleSameGroup.titulo)}</strong>
+                </div>
+                <p class="prog-mod-rule">${escapeHtml(active.stepRuleSameGroup.regra)}</p>
+                <div class="prog-mod-ref">${escapeHtml(active.stepRuleSameGroup.artigos)}</div>
+              </div>
+              ${hasNextGroupRule ? `
+                <div class="prog-mod-card prog-mod-vertical">
+                  <div class="prog-mod-head">
+                    <span class="prog-mod-symbol" aria-hidden="true">↑</span>
+                    <strong>${escapeHtml(active.stepRuleNextGroup.titulo)}</strong>
+                  </div>
+                  <p class="prog-mod-rule">${escapeHtml(active.stepRuleNextGroup.regra)}</p>
+                  <div class="prog-mod-ref">${escapeHtml(active.stepRuleNextGroup.artigos)}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+
+          howToReadHtml = `<div><strong>→ Escala sequencial:</strong> ${escapeHtml(active.comoLer.steps)}</div>`;
+        }
+
+        bodyEl.innerHTML = `
+          <div class="detail-section">
+            <div class="prog-board" data-prog-plan="${escapeHtml(plan.id)}" data-prog-active-sub="${escapeHtml(isSubgroups ? active.id : '')}">
+              <div class="prog-board-header">
+                <div>
+                  <div class="prog-board-kicker">PROGRESSÃO NA CARREIRA · ${escapeHtml(plan.sigla)}</div>
+                  <h3 class="prog-board-title">${escapeHtml(boardHeadline)}</h3>
+                  <div class="prog-board-sub">${escapeHtml(active.estruturaResumo)}</div>
+                </div>
+                ${statusBadgeHtml}
+              </div>
+
+              ${subgroupSelectorHtml}
+
+              <div class="prog-board-scope">
+                <strong>Cargos abrangidos:</strong> ${escapeHtml(active.cargosAbrangidos)}
+              </div>
+              ${pendenciaHtml}
+              ${notaEscopoHtml}
+              ${canvasHtml}
+              ${modalitiesHtml}
+
+              <div class="prog-board-footer">
                 <div class="prog-how-to-read">
                   <div class="prog-how-title">COMO LER</div>
-                  <div><strong>→ Horizontal:</strong> ${escapeHtml(struct.comoLer.horizontal)}</div>
-                  <div><strong>↑ Vertical:</strong> ${escapeHtml(struct.comoLer.vertical)}</div>
+                  ${howToReadHtml}
                 </div>
                 <p class="prog-disclaimer">
                   As posições exibidas ilustram a estrutura prevista na legislação e <strong>não representam direito automático</strong>: a concessão depende do cumprimento dos requisitos legais, disponibilidade/vagas quando aplicável e análise administrativa de cada caso.
                 </p>
-                <div class="prog-source-line">
-                  <strong>Fonte oficial:</strong>
-                  <a href="${escapeHtml(struct.fonteUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(struct.fonteTitulo)} ↗</a>
-                  · Conferido em ${escapeHtml(struct.conferidoEm)}
-                </div>
+                ${renderSourcesFooterHtml(root, active)}
               </div>
             </div>
           </div>
@@ -1224,100 +1558,11 @@
         return;
       }
 
-      if (struct && struct.type === 'linear') {
-        bodyEl.innerHTML = `
-          <div class="detail-section">
-            <div class="prog-board" data-prog-plan="${escapeHtml(plan.id)}">
-              <div class="prog-board-header">
-                <div>
-                  <div class="prog-board-kicker">PROGRESSÃO NA CARREIRA · ${escapeHtml(plan.sigla)}</div>
-                  <h3 class="prog-board-title">Evolução linear em classes sucessivas</h3>
-                  <div class="prog-board-sub">${escapeHtml(struct.estruturaResumo)}</div>
-                </div>
-                <span class="prog-verified-badge" title="Estrutura conferida diretamente na legislação oficial">
-                  ✓ Conferido em ${escapeHtml(struct.conferidoEm)}
-                </span>
-              </div>
-
-              <div class="prog-board-scope">
-                <strong>Cargos abrangidos:</strong> ${escapeHtml(struct.cargosAbrangidos)}
-              </div>
-
-              <div class="prog-board-canvas">
-                <div class="prog-axis-h-banner">
-                  <span class="prog-axis-icon" aria-hidden="true">→</span>
-                  <span><strong>${escapeHtml(struct.modalidadeUnica.titulo.toUpperCase())}</strong></span>
-                </div>
-
-                <ol class="prog-linear-track" aria-label="Ordem linear das classes da carreira">
-                  ${struct.steps.map(function (st, idx) {
-                    return `
-                      <li class="prog-linear-step">
-                        <span class="prog-linear-num" aria-hidden="true">${idx + 1}</span>
-                        <div class="prog-linear-code">${escapeHtml(st.code)}</div>
-                        <div class="prog-linear-sub">${escapeHtml(st.sub)}</div>
-                      </li>
-                    `;
-                  }).join('')}
-                </ol>
-              </div>
-
-              <div class="prog-modalities-grid prog-modalities-single">
-                <div class="prog-mod-card prog-mod-horizontal">
-                  <div class="prog-mod-head">
-                    <span class="prog-mod-symbol" aria-hidden="true">→</span>
-                    <strong>${escapeHtml(struct.modalidadeUnica.titulo)}</strong>
-                  </div>
-                  <p class="prog-mod-rule">${escapeHtml(struct.modalidadeUnica.regra)}</p>
-                  <div class="prog-mod-ref">${escapeHtml(struct.modalidadeUnica.artigos)}</div>
-                </div>
-              </div>
-
-              <div class="prog-board-footer">
-                <div class="prog-how-to-read">
-                  <div class="prog-how-title">COMO LER</div>
-                  <div><strong>→ Progressão linear:</strong> ${escapeHtml(struct.comoLer.linear)}</div>
-                </div>
-                <p class="prog-disclaimer">
-                  A representação ilustra a estrutura prevista em lei e <strong>não constitui direito automático</strong>: a promoção depende de vaga, cumprimento dos requisitos legais e deliberação do órgão competente.
-                </p>
-                <div class="prog-source-line">
-                  <strong>Fonte oficial:</strong>
-                  <a href="${escapeHtml(struct.fonteUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(struct.fonteTitulo)} ↗</a>
-                  · Conferido em ${escapeHtml(struct.conferidoEm)}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      // Estado pendente honesto para carreiras cuja estrutura ainda não foi auditada artigo por artigo
+      // Fallback genérico caso algum plano não possua registro
       bodyEl.innerHTML = `
         <div class="detail-section">
           <h3>Evolução na carreira — síntese disponível</h3>
-          <div class="info-panel">
-            ${escapeHtml(plan.evolucao)}
-          </div>
-        </div>
-
-        <div class="detail-section">
-          <h3>Tabela visual de progressão</h3>
-          <div class="info-panel info-panel-warn">
-            <strong>Estrutura visual pendente de levantamento documental.</strong>
-            <p style="margin:8px 0 0;">
-              Para não presumir classes, níveis, interstícios nem unificar cargos com estruturas distintas, a visualização gráfica de progressão desta carreira somente será habilitada após conferência integral dos artigos e anexos na legislação vigente.
-            </p>
-          </div>
-        </div>
-
-        <div class="detail-section">
-          <h3>Fonte normativa para consulta direta</h3>
-          <div class="info-panel">
-            <strong>Norma-base:</strong> <a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>
-            · <button type="button" class="btn btn-ghost btn-sm" id="drawer-go-glossario" style="padding:2px 6px;min-height:auto;">Ver definições no Glossário →</button>
-          </div>
+          <div class="info-panel">${escapeHtml(plan.evolucao)}</div>
         </div>
       `;
       return;
@@ -2169,13 +2414,25 @@
       });
     });
 
+    function resolveActiveProgression(board) {
+      if (!board || !DATA || !DATA.progressionStructures) return null;
+      const planId = board.dataset.progPlan;
+      const root = DATA.progressionStructures[planId];
+      if (!root) return null;
+      if (root.type === 'subgroups') {
+        const subId = board.dataset.progActiveSub || state.activeProgSubgroup[planId];
+        return root.subgroups.find(function (sg) { return sg.id === subId; }) || root.subgroups[0];
+      }
+      return root;
+    }
+
     function handleProgressionCellSelect(cellBtn) {
       const board = cellBtn.closest('.prog-board');
-      if (!board || !DATA || !DATA.progressionStructures) return;
-      const planId = board.dataset.progPlan;
-      const struct = DATA.progressionStructures[planId];
+      const struct = resolveActiveProgression(board);
       if (!struct || struct.type !== 'matrix') return;
 
+      const joiner = struct.cellJoin || '-';
+      const exampleCell = `${struct.classes[struct.classes.length - 1].code}${joiner}${struct.niveis[0]}`;
       const wasSelected = cellBtn.getAttribute('aria-pressed') === 'true';
       const allBtns = board.querySelectorAll('.prog-cell-btn[data-prog-cell]');
       allBtns.forEach(function (btn) {
@@ -2186,7 +2443,7 @@
       const liveEl = board.querySelector('#prog-selection-live');
       if (wasSelected) {
         if (liveEl) {
-          liveEl.innerHTML = `Selecione qualquer posição da tabela (ex.: <strong>A-I</strong>) por clique ou teclado para destacar a <strong>${escapeHtml(struct.horizontal.titulo)} (→)</strong> e a <strong>${escapeHtml(struct.vertical.titulo)} (↑)</strong>.`;
+          liveEl.innerHTML = `Selecione qualquer posição da tabela (ex.: <strong>${escapeHtml(exampleCell)}</strong>) por clique ou teclado para destacar a <strong>${escapeHtml(struct.horizontal.titulo)} (→)</strong> e a <strong>${escapeHtml(struct.vertical.titulo)} (↑)</strong>.`;
         }
         return;
       }
@@ -2200,34 +2457,59 @@
       const niv = struct.niveis[nIdx];
       if (!cls || !niv) return;
 
-      const pos = `${cls.code}-${niv}`;
+      const pos = `${cls.code}${joiner}${niv}`;
       let hSummary = '';
       if (nIdx + 1 < struct.niveis.length) {
         const nextNiv = struct.niveis[nIdx + 1];
-        const nextHPos = `${cls.code}-${nextNiv}`;
+        const nextHPos = `${cls.code}${joiner}${nextNiv}`;
         const nextHBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${cIdx}"][data-level-idx="${nIdx + 1}"]`);
         if (nextHBtn) nextHBtn.classList.add('is-next-h');
-        hSummary = `<strong>${escapeHtml(pos)} → ${escapeHtml(nextHPos)}</strong> (mesma classe ${escapeHtml(cls.code)}, próximo nível ${escapeHtml(nextNiv)})`;
+        hSummary = `<strong>${escapeHtml(pos)} → ${escapeHtml(nextHPos)}</strong> (mesma linha ${escapeHtml(cls.code)}, próximo degrau ${escapeHtml(nextNiv)})`;
       } else {
-        hSummary = `Último nível previsto na classe ${escapeHtml(cls.code)} (Nível ${escapeHtml(niv)})`;
+        hSummary = `Último degrau horizontal previsto nesta linha (${escapeHtml(niv)})`;
       }
 
       let vSummary = '';
       if (cIdx - 1 >= 0) {
         const nextCls = struct.classes[cIdx - 1];
-        const nextVPos = `${nextCls.code}-${niv}`;
-        const nextVBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${cIdx - 1}"][data-level-idx="${nIdx}"]`);
-        if (nextVBtn) nextVBtn.classList.add('is-next-v');
-        vSummary = `<strong>${escapeHtml(pos)} → ${escapeHtml(nextVPos)}</strong> (classe ${escapeHtml(nextCls.code)} — ${escapeHtml(nextCls.hint)}, mesmo nível ${escapeHtml(niv)})`;
+        if (struct.verticalRule === 'gpc-from-3-to-1') {
+          if (nIdx >= 2) {
+            const targetNiv = struct.niveis[0];
+            const nextVPos = `${nextCls.code}${joiner}${targetNiv}`;
+            const nextVBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${cIdx - 1}"][data-level-idx="0"]`);
+            if (nextVBtn) nextVBtn.classList.add('is-next-v');
+            vSummary = `<strong>${escapeHtml(pos)} → ${escapeHtml(nextVPos)}</strong> (promoção por merecimento a partir do Nível III ascende ao Nível I da classe superior — art. 20; por antiguidade: 7 anos na 4ª Classe / 5 anos nas demais — art. 30)`;
+          } else {
+            vSummary = `Na Polícia Civil, a promoção por merecimento exige alcançar ao menos o <strong>Nível III</strong> para ascender ao Nível I de <strong>${escapeHtml(nextCls.code)}</strong> (art. 20); por antiguidade, exige 7 anos na 4ª Classe ou 5 anos nas demais classes (art. 30).`;
+          }
+        } else if (struct.verticalRule === 'uepb-docentes') {
+          const isDoutorToAssociado = cIdx === 1;
+          if (isDoutorToAssociado && nIdx < struct.niveis.length - 1) {
+            vSummary = `Para promoção à classe <strong>${escapeHtml(nextCls.code)}</strong>, a lei exige alcançar o <strong>Nível D</strong> de Doutor (+ 2 anos e avaliação por banca examinadora — art. 10), ingressando no Nível A de Associado.`;
+          } else {
+            const targetNiv = struct.niveis[0];
+            const nextVPos = `${nextCls.code}${joiner}${targetNiv}`;
+            const nextVBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${cIdx - 1}"][data-level-idx="0"]`);
+            if (nextVBtn) nextVBtn.classList.add('is-next-v');
+            vSummary = isDoutorToAssociado
+              ? `<strong>${escapeHtml(pos)} → ${escapeHtml(nextVPos)}</strong> (após 2 anos no Nível D de Doutor + banca examinadora, posiciona-se no Nível A de Associado — art. 10)`
+              : `<strong>${escapeHtml(pos)} → ${escapeHtml(nextVPos)}</strong> (mudança de classe por titulação posiciona sempre no Nível A da nova classe — art. 9º, par. único)`;
+          }
+        } else {
+          const nextVPos = `${nextCls.code}${joiner}${niv}`;
+          const nextVBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${cIdx - 1}"][data-level-idx="${nIdx}"]`);
+          if (nextVBtn) nextVBtn.classList.add('is-next-v');
+          vSummary = `<strong>${escapeHtml(pos)} → ${escapeHtml(nextVPos)}</strong> (${escapeHtml(nextCls.code)} — ${escapeHtml(nextCls.hint)}, mantendo ${escapeHtml(niv)})`;
+        }
       } else {
-        vSummary = `Classe máxima prevista na estrutura (${escapeHtml(cls.code)})`;
+        vSummary = `Classe/faixa máxima prevista nesta matriz (${escapeHtml(cls.code)})`;
       }
 
       if (liveEl) {
         liveEl.innerHTML = `
           <div class="prog-live-head">
             <span class="prog-live-pos">${escapeHtml(pos)}</span>
-            <span><strong>Classe ${escapeHtml(cls.code)}</strong> — ${escapeHtml(cls.hint)} · <strong>Nível ${escapeHtml(niv)}</strong></span>
+            <span><strong>${escapeHtml(cls.code)}</strong> — ${escapeHtml(cls.hint)} · <strong>${escapeHtml(niv)}</strong></span>
           </div>
           <div class="prog-live-paths">
             <div class="prog-live-path prog-live-h"><span class="prog-live-tag">→ ${escapeHtml(struct.horizontal.titulo)}:</span> ${hSummary}</div>
@@ -2238,14 +2520,161 @@
       }
     }
 
+    function handleProgressionLinearSelect(stepBtn) {
+      const board = stepBtn.closest('.prog-board');
+      const struct = resolveActiveProgression(board);
+      if (!struct || struct.type !== 'linear') return;
+
+      const wasSelected = stepBtn.getAttribute('aria-pressed') === 'true';
+      const allBtns = board.querySelectorAll('.prog-linear-step[data-prog-linear-idx]');
+      allBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', 'false');
+        b.classList.remove('is-selected', 'is-next-h');
+      });
+
+      const liveEl = board.querySelector('#prog-selection-live');
+      if (wasSelected) {
+        if (liveEl) {
+          liveEl.innerHTML = `Selecione qualquer etapa (ex.: <strong>${escapeHtml(struct.steps[0].code)}</strong>) por clique ou setas do teclado para visualizar a próxima etapa prevista.`;
+        }
+        return;
+      }
+
+      const idx = Number(stepBtn.dataset.progLinearIdx);
+      const cur = struct.steps[idx];
+      if (!cur) return;
+
+      stepBtn.setAttribute('aria-pressed', 'true');
+      stepBtn.classList.add('is-selected');
+
+      let nextSummary = '';
+      if (idx + 1 < struct.steps.length) {
+        const nxt = struct.steps[idx + 1];
+        const nxtBtn = board.querySelector(`.prog-linear-step[data-prog-linear-idx="${idx + 1}"]`);
+        if (nxtBtn) nxtBtn.classList.add('is-next-h');
+        nextSummary = `<strong>${escapeHtml(cur.code)} → ${escapeHtml(nxt.code)}</strong> (${escapeHtml(nxt.sub)})`;
+      } else {
+        nextSummary = `Etapa máxima prevista nesta trilha (${escapeHtml(cur.code)}).`;
+      }
+
+      if (liveEl) {
+        liveEl.innerHTML = `
+          <div class="prog-live-head">
+            <span class="prog-live-pos">${escapeHtml(cur.code)}</span>
+            <span>Etapa ${idx + 1} de ${struct.steps.length} — ${escapeHtml(cur.sub)}</span>
+          </div>
+          <div class="prog-live-paths">
+            <div class="prog-live-path prog-live-h"><span class="prog-live-tag">→ Próxima etapa:</span> ${nextSummary}</div>
+          </div>
+          <div class="prog-live-note">Leitura ilustrativa; o avanço efetivo depende dos requisitos legais, vagas quando aplicável e análise administrativa.</div>
+        `;
+      }
+    }
+
+    function handleProgressionStepChipSelect(stepBtn) {
+      const board = stepBtn.closest('.prog-board');
+      const struct = resolveActiveProgression(board);
+      if (!struct || struct.type !== 'steps') return;
+
+      const wasSelected = stepBtn.getAttribute('aria-pressed') === 'true';
+      const allBtns = Array.from(board.querySelectorAll('.prog-step-chip[data-prog-step-idx]'));
+      allBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', 'false');
+        b.classList.remove('is-selected', 'is-next-h', 'is-next-v');
+      });
+
+      const liveEl = board.querySelector('#prog-selection-live');
+      const firstCode = struct.groups[0].items[0].code;
+      if (wasSelected) {
+        if (liveEl) {
+          liveEl.innerHTML = `Selecione qualquer posição da escala (ex.: <strong>${escapeHtml(firstCode)}</strong>) para destacar o próximo degrau previsto.`;
+        }
+        return;
+      }
+
+      const sIdx = Number(stepBtn.dataset.progStepIdx);
+      const gIdx = Number(stepBtn.dataset.groupIdx);
+      const iIdx = Number(stepBtn.dataset.itemIdx);
+      const curGroup = struct.groups[gIdx];
+      const curItem = curGroup && curGroup.items[iIdx];
+      if (!curGroup || !curItem) return;
+
+      stepBtn.setAttribute('aria-pressed', 'true');
+      stepBtn.classList.add('is-selected');
+
+      const nextBtn = allBtns[sIdx + 1] || null;
+      let pathHtml = '';
+      if (nextBtn) {
+        const ngIdx = Number(nextBtn.dataset.groupIdx);
+        const niIdx = Number(nextBtn.dataset.itemIdx);
+        const nextGroup = struct.groups[ngIdx];
+        const nextItem = nextGroup && nextGroup.items[niIdx];
+        const crossesClass = ngIdx !== gIdx && !struct.stepsUniform && Boolean(struct.stepRuleNextGroup);
+
+        if (crossesClass) {
+          nextBtn.classList.add('is-next-v');
+          pathHtml = `<div class="prog-live-path prog-live-v"><span class="prog-live-tag">↑ ${escapeHtml(struct.stepRuleNextGroup.titulo)}:</span> <strong>${escapeHtml(curItem.code)} → ${escapeHtml(nextItem.code)}</strong> (passagem do último padrão de ${escapeHtml(curGroup.label)} para o padrão inicial de ${escapeHtml(nextGroup.label)})</div>`;
+        } else {
+          nextBtn.classList.add('is-next-h');
+          pathHtml = `<div class="prog-live-path prog-live-h"><span class="prog-live-tag">→ ${escapeHtml(struct.stepRuleSameGroup.titulo)}:</span> <strong>${escapeHtml(curItem.code)} → ${escapeHtml(nextItem.code)}</strong> (${escapeHtml(nextGroup.label)} · ${escapeHtml(nextItem.label || nextItem.code)})</div>`;
+        }
+        if (struct.stepsUniform && struct.stepRuleNextGroup) {
+          pathHtml += `<div class="prog-live-path prog-live-v"><span class="prog-live-tag">↑ ${escapeHtml(struct.stepRuleNextGroup.titulo)}:</span> permite avanços adicionais de +4 a +7 níveis na mesma escala (respeitado o teto N-30).</div>`;
+        }
+      } else {
+        pathHtml = `<div class="prog-live-path prog-live-h"><span class="prog-live-tag">✓ Topo da escala:</span> Posição final prevista (${escapeHtml(curItem.code)}).</div>`;
+      }
+
+      if (liveEl) {
+        liveEl.innerHTML = `
+          <div class="prog-live-head">
+            <span class="prog-live-pos">${escapeHtml(curItem.code)}</span>
+            <span><strong>${escapeHtml(curGroup.label)}</strong> · ${escapeHtml(curItem.label || curItem.code)} (posição ${sIdx + 1} de ${allBtns.length})</span>
+          </div>
+          <div class="prog-live-paths">${pathHtml}</div>
+          <div class="prog-live-note">Leitura ilustrativa; o avanço efetivo depende dos requisitos legais e da análise administrativa de cada caso.</div>
+        `;
+      }
+    }
+
     const drawerBodyEl = document.getElementById('drawer-body');
     drawerBodyEl.addEventListener('click', function (e) {
+      const subBtn = e.target.closest('.prog-subgroup-btn[data-prog-subgroup]');
+      if (subBtn) {
+        const board = subBtn.closest('.prog-board');
+        const planId = board && board.dataset.progPlan;
+        const subId = subBtn.dataset.progSubgroup;
+        if (planId && subId) {
+          state.activeProgSubgroup[planId] = subId;
+          renderDrawer();
+          const newSubBtn = drawerBodyEl.querySelector(`.prog-subgroup-btn[data-prog-subgroup="${CSS.escape(subId)}"]`);
+          if (newSubBtn) newSubBtn.focus();
+        }
+        return;
+      }
+
       const cellBtn = e.target.closest('.prog-cell-btn[data-prog-cell]');
       if (cellBtn) {
         handleProgressionCellSelect(cellBtn);
         return;
       }
-      if (e.target.closest('#drawer-go-direitos')) {
+
+      const linearBtn = e.target.closest('.prog-linear-step[data-prog-linear-idx]');
+      if (linearBtn) {
+        handleProgressionLinearSelect(linearBtn);
+        return;
+      }
+
+      const stepBtn = e.target.closest('.prog-step-chip[data-prog-step-idx]');
+      if (stepBtn) {
+        handleProgressionStepChipSelect(stepBtn);
+        return;
+      }
+
+      if (e.target.closest('#drawer-close-to-catalog')) {
+        closePlanDrawer();
+        switchView('catalogo');
+      } else if (e.target.closest('#drawer-go-direitos')) {
         closePlanDrawer();
         switchView('direitos');
       } else if (e.target.closest('#drawer-go-glossario')) {
@@ -2256,25 +2685,43 @@
 
     drawerBodyEl.addEventListener('keydown', function (e) {
       const cellBtn = e.target.closest('.prog-cell-btn[data-prog-cell]');
-      if (!cellBtn) return;
-      const board = cellBtn.closest('.prog-board');
-      if (!board) return;
+      if (cellBtn) {
+        const board = cellBtn.closest('.prog-board');
+        if (!board) return;
+        const cIdx = Number(cellBtn.dataset.classIdx);
+        const nIdx = Number(cellBtn.dataset.levelIdx);
+        let nextC = cIdx;
+        let nextN = nIdx;
 
-      const cIdx = Number(cellBtn.dataset.classIdx);
-      const nIdx = Number(cellBtn.dataset.levelIdx);
-      let nextC = cIdx;
-      let nextN = nIdx;
+        if (e.key === 'ArrowRight') nextN += 1;
+        else if (e.key === 'ArrowLeft') nextN -= 1;
+        else if (e.key === 'ArrowUp') nextC -= 1;
+        else if (e.key === 'ArrowDown') nextC += 1;
+        else return;
 
-      if (e.key === 'ArrowRight') nextN += 1;
-      else if (e.key === 'ArrowLeft') nextN -= 1;
-      else if (e.key === 'ArrowUp') nextC -= 1;
-      else if (e.key === 'ArrowDown') nextC += 1;
-      else return;
+        const targetBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${nextC}"][data-level-idx="${nextN}"]`);
+        if (targetBtn) {
+          e.preventDefault();
+          targetBtn.focus();
+        }
+        return;
+      }
 
-      const targetBtn = board.querySelector(`.prog-cell-btn[data-class-idx="${nextC}"][data-level-idx="${nextN}"]`);
-      if (targetBtn) {
-        e.preventDefault();
-        targetBtn.focus();
+      const stepTrigger = e.target.closest('.prog-step-trigger');
+      if (stepTrigger) {
+        const board = stepTrigger.closest('.prog-board');
+        if (!board) return;
+        const allTriggers = Array.from(board.querySelectorAll('.prog-step-trigger'));
+        const curIdx = allTriggers.indexOf(stepTrigger);
+        if (curIdx === -1) return;
+        let targetIdx = curIdx;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') targetIdx = curIdx + 1;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') targetIdx = curIdx - 1;
+        else return;
+        if (allTriggers[targetIdx]) {
+          e.preventDefault();
+          allTriggers[targetIdx].focus();
+        }
       }
     });
 

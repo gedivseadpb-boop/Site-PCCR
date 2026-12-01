@@ -2225,7 +2225,9 @@ main {
 }
 
 .prog-cell-btn.is-selected,
-.prog-cell-btn[aria-pressed="true"] {
+.prog-cell-btn.is-selected:hover,
+.prog-cell-btn[aria-pressed="true"],
+.prog-cell-btn[aria-pressed="true"]:hover {
   background: var(--pb-navy-deep);
   border-color: var(--pb-navy-deep);
   color: #ffffff;
@@ -2538,6 +2540,365 @@ main {
 .prog-source-line a {
   color: var(--pb-link);
   font-weight: 600;
+}
+
+.prog-source-extras {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.prog-source-extras a {
+  color: var(--pb-link);
+  font-weight: 600;
+}
+
+/* Badges de status da estrutura (Parcial / Pendente / Não aplicável) */
+.prog-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.prog-status-partial {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+}
+
+.prog-status-pending {
+  background: rgba(254, 243, 199, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+.prog-status-na {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #e2e8f0;
+}
+
+.prog-board-header-pending {
+  background: #334155;
+}
+
+/* Seletor de cargo ou subgrupo */
+.prog-subgroup-bar {
+  padding: 13px 20px 14px;
+  background: #f1f5f9;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.prog-subgroup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.prog-subgroup-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--pb-navy-deep);
+}
+
+.prog-subgroup-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.prog-subgroup-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.prog-subgroup-btn {
+  appearance: none;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: var(--radius-pill);
+  color: var(--ink-1);
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 8px 13px;
+  min-height: 36px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.prog-subgroup-btn:hover {
+  border-color: var(--pb-navy);
+  background: #f0f6fc;
+}
+
+.prog-subgroup-btn:focus-visible {
+  outline: 2.5px solid var(--pb-navy);
+  outline-offset: 2px;
+}
+
+.prog-subgroup-btn.is-active,
+.prog-subgroup-btn[aria-pressed="true"] {
+  background: var(--pb-navy-deep);
+  border-color: var(--pb-navy-deep);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(7, 38, 77, 0.2);
+}
+
+/* Caixa explícita de pendência / ressalva normativa */
+.prog-pendencia-box {
+  padding: 11px 20px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  font-size: 0.8rem;
+  line-height: 1.52;
+  color: #78350f;
+}
+
+.prog-pendencia-box strong {
+  color: #78350f;
+}
+
+/* Matriz ampla (9 ou 15 colunas) dentro do container rolável */
+.prog-matrix-wide .prog-matrix-col-head {
+  min-width: 54px;
+  padding: 7px 5px;
+  font-size: 0.76rem;
+}
+
+.prog-matrix-wide .prog-cell-btn {
+  min-width: 54px;
+  padding: 7px 5px;
+  font-size: 0.77rem;
+}
+
+/* Trilha linear interativa (botões em <ol>) */
+.prog-linear-step-li {
+  display: flex;
+}
+
+.prog-linear-track-many {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+button.prog-linear-step {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+button.prog-linear-step:hover {
+  border-color: var(--pb-navy);
+  background: #f2f7fd;
+}
+
+button.prog-linear-step:focus-visible {
+  outline: 2.5px solid var(--pb-navy);
+  outline-offset: 2px;
+}
+
+button.prog-linear-step.is-selected,
+button.prog-linear-step.is-selected:hover,
+button.prog-linear-step[aria-pressed="true"],
+button.prog-linear-step[aria-pressed="true"]:hover {
+  background: var(--pb-navy-deep);
+  border-color: var(--pb-navy-deep);
+  border-top-color: #60a5fa;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(7, 38, 77, 0.22);
+}
+
+button.prog-linear-step.is-selected .prog-linear-num {
+  background: #ffffff;
+  color: var(--pb-navy-deep);
+}
+
+button.prog-linear-step.is-selected .prog-linear-code {
+  color: #ffffff;
+}
+
+button.prog-linear-step.is-selected .prog-linear-sub {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+button.prog-linear-step.is-next-h {
+  background: #e8f1fb;
+  border: 2px solid #0b4f8a;
+}
+
+/* Escala sequencial por grupos (DPE, MPPB, TJPB, TCE-PB, UEPB Classe C) */
+.prog-steps-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prog-step-group {
+  background: #ffffff;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+.prog-step-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 9px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.prog-step-group-head strong {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--pb-navy-deep);
+}
+
+.prog-step-group-head span {
+  font-size: 0.74rem;
+  color: var(--ink-3);
+}
+
+.prog-step-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prog-step-chip {
+  appearance: none;
+  min-width: 56px;
+  min-height: 40px;
+  padding: 7px 11px;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 7px;
+  color: var(--ink-1);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.prog-step-chip:hover {
+  border-color: var(--pb-navy);
+  background: #f2f7fd;
+}
+
+.prog-step-chip:focus-visible {
+  outline: 2.5px solid var(--pb-navy);
+  outline-offset: 2px;
+}
+
+.prog-step-chip.is-selected,
+.prog-step-chip.is-selected:hover,
+.prog-step-chip[aria-pressed="true"],
+.prog-step-chip[aria-pressed="true"]:hover {
+  background: var(--pb-navy-deep);
+  border-color: var(--pb-navy-deep);
+  color: #ffffff;
+  box-shadow: 0 3px 9px rgba(7, 38, 77, 0.24);
+}
+
+.prog-step-chip.is-next-h {
+  background: #e8f1fb;
+  border: 2px solid #0b4f8a;
+  color: #07264d;
+  padding-right: 20px;
+}
+
+.prog-step-chip.is-next-h::after {
+  content: "→";
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0b4f8a;
+}
+
+.prog-step-chip.is-next-v {
+  background: #e6f4f1;
+  border: 2px dashed #0f766e;
+  color: #0b423c;
+  padding-right: 20px;
+}
+
+.prog-step-chip.is-next-v::after {
+  content: "↑";
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0f766e;
+}
+
+/* Estados pendentes específicos e norma geral (LC 58/2003) */
+.prog-pending-body {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.prog-pending-block h4 {
+  margin: 0 0 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pb-navy-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.prog-pending-block p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.prog-pending-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.prog-pending-synth {
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-subtle);
 }
 
 /* Timeline */
@@ -2970,6 +3331,29 @@ main {
   .prog-cell-btn.is-next-h,
   .prog-cell-btn.is-next-v {
     padding-right: 15px;
+  }
+
+  .prog-subgroup-bar,
+  .prog-pendencia-box,
+  .prog-pending-body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .prog-subgroup-btn {
+    font-size: 0.76rem;
+    padding: 7px 11px;
+  }
+
+  .prog-linear-track-many {
+    grid-template-columns: 1fr;
+  }
+
+  .prog-step-chip {
+    min-width: 50px;
+    min-height: 38px;
+    padding: 6px 9px;
+    font-size: 0.77rem;
   }
 
   .remun-summary-row {
