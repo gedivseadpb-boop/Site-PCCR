@@ -2620,6 +2620,12 @@ main {
     font-size: 0.86rem;
     color: var(--ink-1);
     line-height: 1.48;
+    overflow-wrap: anywhere;
+  }
+
+  .tag-inline {
+    white-space: normal;
+    line-height: 1.35;
   }
 
   .table-scroll-hint {
