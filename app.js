@@ -436,28 +436,43 @@
 
     emptyEl.hidden = true;
 
-    const groupOrder = [
-      'Executivo estadual',
-      'Executivo · entidades vinculadas',
-      'Outros Poderes e órgãos autônomos',
-      'Universidade estadual',
-      'Legislação transversal'
-    ];
-    const groupsMap = new Map();
+    const featuredSiglas = new Set([
+      'ATI-1300',
+      'ANS-900',
+      'ACI-1800',
+      'CEHAP',
+      'DPS-1600',
+      'FAP-1300',
+      'INTERPA',
+      'MAG',
+      'OSPB',
+      'GPC-600',
+      'GAJ-1700',
+      'PPGG-1100',
+      'SAT-1900',
+      'SFT',
+      'SEI-2000',
+      'SSA',
+      'AST'
+    ]);
+
+    const featuredPlans = [];
+    const otherPlans = [];
     filtered.forEach(function (plan) {
-      const key = plan.ambito || 'Outros';
-      if (!groupsMap.has(key)) groupsMap.set(key, []);
-      groupsMap.get(key).push(plan);
+      if (featuredSiglas.has(plan.sigla)) {
+        featuredPlans.push(plan);
+      } else {
+        otherPlans.push(plan);
+      }
     });
 
-    const sortedGroups = Array.from(groupsMap.entries()).sort(function (a, b) {
-      const ia = groupOrder.indexOf(a[0]);
-      const ib = groupOrder.indexOf(b[0]);
-      if (ia !== -1 && ib !== -1) return ia - ib;
-      if (ia !== -1) return -1;
-      if (ib !== -1) return 1;
-      return a[0].localeCompare(b[0], 'pt-BR');
-    });
+    const sortedGroups = [];
+    if (featuredPlans.length > 0) {
+      sortedGroups.push(['Grupos Principais (17 PCCRs)', featuredPlans]);
+    }
+    if (otherPlans.length > 0) {
+      sortedGroups.push(['Demais Planos Estaduais', otherPlans]);
+    }
 
     function getProgressionForPlan(plan) {
       const rules = DATA.progressionRules || {};
