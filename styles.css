@@ -153,24 +153,26 @@ code {
    ========================================================================== */
 
 .institutional-banner {
-  background: var(--pb-navy-deep);
+  background: linear-gradient(90deg, var(--pb-navy-deep) 0%, var(--pb-navy) 50%, var(--pb-navy-deep) 100%);
   color: var(--ink-inverse);
   border-top: 3px solid var(--pb-amber);
+  border-bottom: 3px solid var(--pb-amber);
 }
 
 .banner-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 76px;
+  justify-content: center;
+  gap: 16px;
+  min-height: 86px;
   padding: 14px 0;
 }
 
 .banner-brand {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  width: 100%;
   text-decoration: none;
   color: var(--ink-inverse);
   min-width: 0;
@@ -182,65 +184,77 @@ code {
   border-radius: var(--radius-xs);
 }
 
+.banner-inst-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 26px;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.banner-unit-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 1px;
+}
+
+.banner-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  line-height: 1.24;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.banner-unit-line {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.28;
+  white-space: nowrap;
+}
+
 .banner-gov-logo {
-  height: 44px;
+  height: 46px;
   width: auto;
   display: block;
   object-fit: contain;
   flex-shrink: 0;
 }
 
-.banner-brand-copy {
+.banner-observatory {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 28px;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
   min-width: 0;
-}
-
-.banner-eyebrow {
-  font-size: 0.71rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
 }
 
 .banner-site-name {
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: clamp(1.28rem, 2.05vw, 1.62rem);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: #ffffff;
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
-.banner-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.env-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-}
-
-.env-badge-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fbbf24;
-  flex-shrink: 0;
+.banner-site-subtitle {
+  margin-top: 4px;
+  font-size: 0.83rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.38;
+  text-wrap: balance;
 }
 
 .mobile-menu-btn {
@@ -256,6 +270,7 @@ code {
   justify-content: center;
   cursor: pointer;
   font-size: 1.15rem;
+  flex-shrink: 0;
 }
 
 .subnav-bar {
@@ -3277,6 +3292,19 @@ button.prog-linear-step.is-next-h {
    ========================================================================== */
 
 @media (max-width: 1024px) {
+  .primary-nav {
+    gap: 4px;
+  }
+
+  .nav-btn {
+    font-size: 0.85rem;
+    padding: 15px 9px 13px;
+  }
+
+  .subnav-ref {
+    font-size: 0.75rem;
+  }
+
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -3335,30 +3363,95 @@ button.prog-linear-step.is-next-h {
   }
 }
 
+@media (max-width: 960px) {
+  .subnav-ref {
+    display: none;
+  }
+
+  .banner-brand {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  .banner-inst-group {
+    width: 100%;
+    justify-content: center;
+    padding-right: 0;
+    padding-bottom: 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .banner-observatory {
+    padding: 0 12px;
+    border-right: none;
+    width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 0 16px;
   }
 
-  .env-badge,
   .subnav-bar {
     display: none;
   }
 
+  .banner-inner {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: auto;
+    padding: 14px 0 16px;
+  }
+
   .mobile-menu-btn {
     display: inline-flex;
+    position: absolute;
+    top: 14px;
+    right: 16px;
+  }
+
+  .banner-inst-group {
+    justify-content: flex-start;
+    padding-right: 54px;
+    gap: 10px;
   }
 
   .banner-gov-logo {
+    order: 1;
     height: 36px;
   }
 
+  .banner-unit-copy {
+    order: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+
   .banner-eyebrow {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
+  }
+
+  .banner-unit-line {
+    font-size: 0.65rem;
+    white-space: normal;
+  }
+
+  .banner-observatory {
+    padding: 0 4px;
   }
 
   .banner-site-name {
-    font-size: 0.98rem;
+    font-size: 1.15rem;
+  }
+
+  .banner-site-subtitle {
+    font-size: 0.78rem;
+    margin-top: 4px;
   }
 
   .hero-band {
