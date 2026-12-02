@@ -3685,6 +3685,516 @@ button.prog-linear-step.is-next-h {
   }
 }
 
+/* ==========================================================================
+   v4.0 — Consulta Interativa "Minha Remuneração", Direitos no Drawer e Polimento
+   (Preserva integralmente a paleta institucional e as variáveis :root existentes)
+   ========================================================================== */
+
+.drawer-quick-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.remun-lookup-box {
+  background: var(--bg-page);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.remun-lookup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 20px 14px;
+  background: var(--bg-band);
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.remun-lookup-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pb-navy);
+}
+
+.remun-lookup-title {
+  margin: 4px 0 0 !important;
+  font-family: var(--font-display);
+  font-size: 1.05rem !important;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+}
+
+.remun-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--bg-page);
+}
+
+.remun-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.remun-control-wide {
+  grid-column: 1 / -1;
+}
+
+.remun-control-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.remun-static-field {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--pb-navy-deep);
+  background: var(--bg-band);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-xs);
+  padding: 9px 12px;
+  line-height: 1.4;
+}
+
+.remun-judicial-alert {
+  margin: 14px 20px 0;
+}
+
+.remun-result-card {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.remun-result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.remun-result-pos {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-1);
+  line-height: 1.35;
+}
+
+.remun-result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.remun-result-amount-wrap {
+  text-align: right;
+  margin-left: auto;
+}
+
+.remun-result-caption {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.remun-result-amount {
+  font-family: var(--font-display);
+  font-size: 1.72rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--pb-navy-deep);
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+.remun-breakdown {
+  background: var(--bg-band);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-xs);
+  padding: 12px 14px;
+}
+
+.remun-breakdown-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+
+.remun-breakdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.remun-breakdown-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: 0.85rem;
+}
+
+.remun-breakdown-item:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.remun-breakdown-item.is-total {
+  padding-top: 9px;
+  border-top: 1px solid var(--line-default);
+  font-weight: 700;
+  color: var(--pb-navy-deep);
+}
+
+.remun-breakdown-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.remun-breakdown-note {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--ink-3);
+  line-height: 1.42;
+}
+
+.remun-breakdown-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+
+.remun-breakdown-item.is-total .remun-breakdown-val {
+  color: var(--pb-navy-deep);
+  font-weight: 700;
+}
+
+.remun-separate-box {
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  border-radius: var(--radius-xs);
+  padding: 12px 14px;
+  color: var(--info-ink);
+}
+
+.remun-separate-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.remun-separate-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.remun-separate-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+}
+
+.remun-separate-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.remun-separate-note {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+
+.remun-result-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.remun-result-meta strong {
+  color: var(--ink-1);
+}
+
+.remun-result-caveat {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-xs);
+  padding: 10px 13px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--warn-ink);
+}
+
+.remun-full-details {
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 4px;
+}
+
+.remun-full-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--pb-navy-deep);
+}
+
+.remun-full-summary::-webkit-details-marker {
+  display: none;
+}
+
+.remun-full-details[open] .summary-chevron {
+  transform: rotate(180deg);
+}
+
+.remun-full-body {
+  padding-top: 6px;
+}
+
+.remun-nominal-table th,
+.remun-nominal-table td {
+  padding: 7px 8px;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.remun-row-head {
+  font-weight: 600;
+  color: var(--ink-1);
+  background: var(--bg-band);
+  white-space: nowrap;
+}
+
+.remun-cell-td {
+  padding: 4px !important;
+  text-align: right;
+}
+
+.remun-cell-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-1);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.remun-cell-btn:hover {
+  background: var(--pb-tint);
+  border-color: var(--info-border);
+  color: var(--pb-navy-deep);
+}
+
+.remun-cell-btn.is-selected {
+  background: var(--pb-navy);
+  border-color: var(--pb-navy);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.remun-pick-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.remun-pick-row:hover {
+  background: var(--bg-hover);
+}
+
+.remun-pick-row.is-selected {
+  background: var(--pb-tint);
+}
+
+.remun-pick-row.is-selected td,
+.remun-pick-row.is-selected th {
+  font-weight: 700;
+  color: var(--pb-navy-deep);
+}
+
+.remun-row-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--pb-navy-deep);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.remun-row-btn:hover {
+  text-decoration: underline;
+}
+
+.remun-breakdown-table td.is-total-col {
+  font-weight: 700;
+  color: var(--pb-navy-deep);
+}
+
+/* Fichas de Direitos organizadas por tópicos no Drawer e link na seção Direitos */
+.drawer-direitos-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer-direito-item {
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-xs);
+  padding: 14px 16px;
+  background: var(--bg-page);
+}
+
+.drawer-direito-item h4 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--pb-navy-deep);
+}
+
+.drawer-direito-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-direito-dl dt {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--ink-3);
+}
+
+.drawer-direito-dl dd {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+.direito-card-source {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-subtle);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* Ajuste responsivo para larguras intermediárias (961px–1140px) */
+@media (max-width: 1140px) and (min-width: 961px) {
+  .subnav-inner {
+    gap: 12px;
+  }
+
+  .primary-nav {
+    gap: 2px;
+  }
+
+  .nav-btn {
+    font-size: 0.82rem;
+    padding: 14px 7px 12px;
+  }
+
+  .subnav-ref {
+    font-size: 0.74rem;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .remun-lookup-head,
+  .remun-controls-grid,
+  .remun-result-card {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .remun-controls-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .remun-judicial-alert {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+
+  .remun-result-amount-wrap {
+    text-align: left;
+    margin-left: 0;
+  }
+
+  .remun-result-amount {
+    font-size: 1.5rem;
+  }
+}
+
 /* Preferência de redução de movimento (WCAG) */
 @media (prefers-reduced-motion: reduce) {
   *,

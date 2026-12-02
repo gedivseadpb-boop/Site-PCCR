@@ -18,8 +18,8 @@
   const DATA_STATE_LEGEND = [
     {
       dotClass: 'dot-ok',
-      label: 'Tabela nominal publicada (2026)',
-      meaning: 'Valores extraídos de tabela oficial de 2026. Verifique na ficha se o valor é vencimento básico, subsídio ou total com parcelas.'
+      label: 'Tabela nominal 2026 publicada e transcrita',
+      meaning: 'Valores oficiais de 2026 disponíveis para consulta interativa por cargo, classe e nível/referência na aba "Minha Remuneração".'
     },
     {
       dotClass: 'dot-info',
@@ -28,8 +28,8 @@
     },
     {
       dotClass: 'dot-warn',
-      label: 'Anexo oficial disponível (valores não extraídos)',
-      meaning: 'O documento existe em PDF ou planilha ODS no órgão oficial, mas os valores ainda aguardam transcrição estruturada.'
+      label: 'Anexo oficial disponível (aguarda transcrição)',
+      meaning: 'O documento existe em PDF ou planilha ODS no órgão oficial, mas os valores por classe e nível ainda aguardam transcrição estruturada.'
     },
     {
       dotClass: 'dot-warn',
@@ -62,6 +62,7 @@
     selectedPlanId: null,
     activeDrawerTab: 'resumo',
     activeProgSubgroup: {},
+    remunSelection: {},
     compareIds: [],
     lastFocusedEl: null
   };
@@ -330,24 +331,43 @@
     return null;
   }
 
-  function classifyRowNature(regimeText) {
+  function classifyRowNature(regimeOrRow) {
+    const explicitKey = (regimeOrRow && typeof regimeOrRow === 'object') ? regimeOrRow.natureKey : null;
+    if (explicitKey === 'vencimento_base') return { key: 'vencimento_base', label: 'Vencimento básico', tagClass: 'tag-ok' };
+    if (explicitKey === 'subsidio') return { key: 'subsidio', label: 'Subsídio', tagClass: 'tag-info' };
+    if (explicitKey === 'unificado') return { key: 'unificado', label: 'Vencimento unificado', tagClass: 'tag-ok' };
+    if (explicitKey === 'total_parcelas') return { key: 'total_parcelas', label: 'Total com parcelas', tagClass: 'tag-warn' };
+
+    const regimeText = (regimeOrRow && typeof regimeOrRow === 'object') ? regimeOrRow.regime : regimeOrRow;
     const low = normalizeText(regimeText);
     if (low.indexOf('subsidio') !== -1) {
       return { key: 'subsidio', label: 'Subsídio', tagClass: 'tag-info' };
     }
-    if (low.indexOf('total') !== -1 || low.indexOf('parcela') !== -1 || low.indexOf('gratif') !== -1 || low.indexOf('repr') !== -1 || low.indexOf('ison') !== -1 || low.indexOf('soldo') !== -1) {
+    if (low.indexOf('vencimento basico') !== -1 || low.indexOf('venc. base') !== -1) {
+      return { key: 'vencimento_base', label: 'Vencimento básico', tagClass: 'tag-ok' };
+    }
+    if (low.indexOf('total') !== -1 || low.indexOf('parcela') !== -1 || low.indexOf('soldo') !== -1) {
       return { key: 'total_parcelas', label: 'Total com parcelas', tagClass: 'tag-warn' };
     }
     if (low.indexOf('unificado') !== -1) {
       return { key: 'unificado', label: 'Vencimento unificado', tagClass: 'tag-ok' };
     }
-    return { key: 'vencimento_base', label: 'Valor-base (vencimento)', tagClass: 'tag-ok' };
+    return { key: 'vencimento_base', label: 'Vencimento básico', tagClass: 'tag-ok' };
+  }
+
+  function getSalaryTableData(planId) {
+    return (DATA && DATA.salaryTables2026 && DATA.salaryTables2026[planId]) || null;
   }
 
   function analyzePlanRemuneration(plan) {
     const tMeta = getTableStatusMeta(plan.status_tabela);
     const rows = getLinkedSalaryRows(plan);
+    const stData = getSalaryTableData(plan.id);
+    const hasStructuredTables = Boolean(stData && Array.isArray(stData.tables) && stData.tables.length > 0);
+    const hasJudicialTable = hasStructuredTables && stData.tables.some(function (tb) { return Boolean(tb.isJudicial); });
+
     const combinedText = [
+      plan.jornada_confirmada || '',
       plan.faixa_resumo || '',
       plan.evolucao || '',
       rows.map(function (r) { return `${r.cargo} ${r.regime}`; }).join(' ')
@@ -358,17 +378,54 @@
       (combinedText.match(/\b(?:20|24|30|36|40|44)\s*h(?:oras)?\b/gi) || [])
         .map(function (m) { return m.replace(/\s+/g, '').replace(/oras/i, '').toLowerCase(); })
     ));
-    const jornadaLabel = jornadaMatches.length > 0
-      ? jornadaMatches.join(' / ')
-      : 'Não informada nesta síntese (conferir na lei-base)';
+    let jornadaLabel = 'Não informada nesta síntese (conferir na lei-base)';
+    if (plan.jornada_confirmada) {
+      jornadaLabel = plan.jornada_confirmada;
+    } else if (hasStructuredTables) {
+      const confirmedTableJornadas = Array.from(new Set(
+        stData.tables
+          .map(function (tb) { return tb.jornada || ''; })
+          .filter(function (j) { return j && j.indexOf('Não informada') !== 0; })
+      ));
+      if (confirmedTableJornadas.length > 0) {
+        jornadaLabel = confirmedTableJornadas.join(' · ');
+      } else if (jornadaMatches.length > 0) {
+        jornadaLabel = jornadaMatches.join(' / ');
+      }
+    } else if (jornadaMatches.length > 0) {
+      jornadaLabel = jornadaMatches.join(' / ');
+    }
 
     let natureKey = tMeta.code;
     let natureLabel = tMeta.shortLabel;
     let natureTagClass = tMeta.tagClass;
 
-    if (tMeta.isNominal) {
+    if (hasStructuredTables) {
+      const tNatures = Array.from(new Set(stData.tables.map(function (tb) { return tb.natureKey; })));
+      if (tNatures.length > 1) {
+        natureKey = 'mista';
+        natureLabel = 'Composição mista (varia conforme cargo ou opção)';
+        natureTagClass = 'tag-warn';
+      } else if (tNatures[0] === 'subsidio') {
+        natureKey = 'subsidio';
+        natureLabel = 'Subsídio (parcela única)';
+        natureTagClass = 'tag-info';
+      } else if (tNatures[0] === 'total_parcelas') {
+        natureKey = 'total_parcelas';
+        natureLabel = 'Total informado com parcelas';
+        natureTagClass = 'tag-warn';
+      } else if (tNatures[0] === 'unificado') {
+        natureKey = 'unificado';
+        natureLabel = 'Vencimento unificado';
+        natureTagClass = 'tag-ok';
+      } else {
+        natureKey = 'vencimento_base';
+        natureLabel = hasJudicialTable ? 'Vencimento básico (padrão e decisão judicial)' : 'Vencimento básico (valor-base)';
+        natureTagClass = 'tag-ok';
+      }
+    } else if (tMeta.isNominal) {
       const low = normalizeText(combinedText);
-      const rowNatures = new Set(rows.map(function (r) { return classifyRowNature(r.regime).key; }));
+      const rowNatures = new Set(rows.map(function (r) { return classifyRowNature(r).key; }));
       if (rowNatures.size > 1) {
         natureKey = 'mista';
         natureLabel = 'Composição mista (subsídio / vencimento / parcelas)';
@@ -377,7 +434,7 @@
         natureKey = 'subsidio';
         natureLabel = 'Subsídio (parcela única)';
         natureTagClass = 'tag-info';
-      } else if (rowNatures.has('total_parcelas') || low.indexOf('total') !== -1 || low.indexOf('gratif') !== -1 || low.indexOf('soldo') !== -1 || low.indexOf('repr') !== -1 || low.indexOf('alim.') !== -1) {
+      } else if (rowNatures.has('total_parcelas')) {
         natureKey = 'total_parcelas';
         natureLabel = 'Total informado com parcelas';
         natureTagClass = 'tag-warn';
@@ -395,6 +452,9 @@
     return {
       tMeta: tMeta,
       rows: rows,
+      stData: stData,
+      hasStructuredTables: hasStructuredTables,
+      hasJudicialTable: hasJudicialTable,
       natureKey: natureKey,
       natureLabel: natureLabel,
       natureTagClass: natureTagClass,
@@ -417,6 +477,13 @@
       );
     }
 
+    const judicialPlans = selectedPlans.filter(function (p, i) { return analyses[i].hasJudicialTable; });
+    if (judicialPlans.length > 0) {
+      reasons.push(
+        `Condição judicial específica (${judicialPlans.map(function (p) { return formatDisplaySigla(p.sigla); }).join(', ')}): há tabela aplicável exclusivamente a beneficiários de decisão ou acordo judicial — não generalize nem compare diretamente tabelas judiciais com tabelas administrativas padrão.`
+      );
+    }
+
     const natures = Array.from(new Set(analyses.map(function (a) { return a.natureKey; })));
     if (natures.length > 1) {
       const desc = analyses.map(function (a, i) {
@@ -429,7 +496,7 @@
       return a.jornadas.length > 0 ? a.jornadas.join('/') : 'nao_informada';
     })));
     if (jornadaKeys.length > 1) {
-      reasons.push('Jornadas de trabalho diferentes ou não especificadas uniformemente nas fontes resumidas.');
+      reasons.push('Jornadas de trabalho diferentes ou não especificadas uniformemente nas fontes oficiais.');
     } else if (jornadaKeys[0] === 'nao_informada') {
       reasons.push('Jornada de trabalho não detalhada na síntese destas carreiras — confira a carga horária na lei-base antes de comparar valores.');
     }
@@ -470,8 +537,16 @@
 
       if (q) {
         const linkedCargos = getLinkedSalaryRows(p).map(function (r) { return `${r.cargo} ${r.regime}`; }).join(' ');
+        const stData = getSalaryTableData(p.id);
+        const stCargos = stData && Array.isArray(stData.tables)
+          ? stData.tables.map(function (tb) { return `${tb.label} ${tb.cargos || ''}`; }).join(' ')
+          : '';
         const haystack = normalizeText([
           p.nome,
+          p.nome_consulta || '',
+          p.denominacao_normativa || '',
+          p.tipo_registro || '',
+          p.cargos_resumo || '',
           p.sigla,
           formatDisplaySigla(p.sigla),
           getSiglaDescription(p.sigla),
@@ -484,7 +559,8 @@
           p.evolucao,
           p.alertas,
           p.fonte_tabela,
-          linkedCargos
+          linkedCargos,
+          stCargos
         ].join(' '));
         if (haystack.indexOf(q) === -1) return false;
       }
@@ -549,15 +625,36 @@
     if (strip && DATA) {
       const plans = DATA.plans;
       const total = plans.length;
-      const nominais = plans.filter(function (p) { return p.status_tabela === 'Tabela 2026 publicada'; }).length;
+      const civis = plans.filter(function (p) { return !p.tipo_registro || p.tipo_registro === 'PCCR civil'; }).length;
+      const especiais = plans.filter(function (p) { return p.tipo_registro && p.tipo_registro !== 'PCCR civil'; }).length;
+      const transcritas = plans.filter(function (p) { return Boolean(getSalaryTableData(p.id)); }).length;
+      const subtabelasCount = Object.values(DATA.salaryTables2026 || {}).reduce(function (acc, item) {
+        return acc + (Array.isArray(item.tables) ? item.tables.length : 0);
+      }, 0);
       const lineares = plans.filter(function (p) { return p.status_tabela.indexOf('linear') !== -1; }).length;
       const adiCount = plans.filter(function (p) { return String(p.impacto_adi_7218).indexOf('Inconstitucionalidade') !== -1; }).length;
 
       strip.innerHTML = [
-        { value: String(total), label: 'Planos mapeados', note: 'Carreiras e quadros ativos na Paraíba' },
-        { value: String(nominais), label: 'Tabelas nominais 2026', note: 'Valores publicados pela SEAD e DPE' },
-        { value: String(lineares), label: 'Reajuste linear (+10%)', note: 'Sem nova tabela nominal republicada' },
-        { value: String(adiCount), label: 'Com modulação STF (ADI 7.218)', note: 'DETRAN, FUNAD, IMEQ, JUCEP e SUPLAN' }
+        {
+          value: String(total),
+          label: 'Registros mapeados',
+          note: `${civis} PCCRs civis · ${especiais} regimes/quadros distintos (especial, militar e LC 58/2003)`
+        },
+        {
+          value: String(transcritas),
+          label: 'Tabelas 2026 transcritas',
+          note: `Consulta interativa por nível (${subtabelasCount} subtabelas oficiais SEAD e DPE)`
+        },
+        {
+          value: String(lineares),
+          label: 'Reajuste linear (+10%)',
+          note: 'Lei nº 14.381/2026 sem nova tabela nominal republicada'
+        },
+        {
+          value: String(adiCount),
+          label: 'Com modulação STF (ADI 7.218)',
+          note: 'Cargos jurídicos: DETRAN, FUNAD, IMEQ, JUCEP e SUPLAN'
+        }
       ].map(function (item) {
         return `
           <div class="kpi-item">
@@ -619,11 +716,11 @@
     const reasonEl = document.getElementById('export-unavailable-reason');
 
     if (filtered.length === total && activeChips.length === 0) {
-      countEl.textContent = `Exibindo todos os ${total} planos mapeados`;
+      countEl.textContent = `Exibindo todos os ${total} registros mapeados`;
     } else if (filtered.length === 1) {
-      countEl.textContent = `1 plano encontrado (de ${total})`;
+      countEl.textContent = `1 registro encontrado (de ${total})`;
     } else {
-      countEl.textContent = `${filtered.length} planos encontrados (de ${total})`;
+      countEl.textContent = `${filtered.length} registros encontrados (de ${total})`;
     }
 
     if (activeChips.length > 0) {
@@ -799,19 +896,28 @@
           `;
         }
 
+        const isNonCivil = plan.tipo_registro && plan.tipo_registro !== 'PCCR civil';
+        const tipoTagHtml = isNonCivil
+          ? `<span class="tag-inline tag-info">${escapeHtml(plan.tipo_registro)}</span>`
+          : '';
+        const consultHint = plan.nome_consulta && normalizeText(plan.nome_consulta) !== normalizeText(plan.nome)
+          ? plan.nome_consulta
+          : (showMeaning ? siglaMeaning : '');
+
         return `
           <article class="plan-row" data-plan-id="${escapeHtml(plan.id)}">
             <div class="plan-identity">
               <div class="plan-sigla-row">
                 <span class="plan-sigla" title="${escapeHtml(siglaMeaning || plan.nome)}">${escapeHtml(cleanSigla)}</span>
                 <span class="plan-ambito">${escapeHtml(plan.area)} · ${escapeHtml(plan.regime_juridico)}</span>
+                ${tipoTagHtml}
               </div>
               <h3 class="plan-title">${escapeHtml(plan.nome)}</h3>
-              ${showMeaning ? `<p class="plan-sigla-meaning">${escapeHtml(siglaMeaning)}</p>` : ''}
+              ${consultHint ? `<p class="plan-sigla-meaning">${escapeHtml(consultHint)}</p>` : ''}
               <div class="plan-status-cluster" aria-label="Estado documental da carreira">
                 <span class="status-line">
                   <span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>
-                  ${escapeHtml(tMeta.shortLabel)}
+                  ${escapeHtml(analysis.hasStructuredTables ? 'Tabela 2026 transcrita (consulta por nível)' : tMeta.shortLabel)}
                 </span>
                 <span class="status-line">
                   <span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>
@@ -915,6 +1021,386 @@
     });
   }
 
+  function ensureRemunSelection(planId, stData) {
+    if (!stData || !Array.isArray(stData.tables) || stData.tables.length === 0) return null;
+    let cur = state.remunSelection[planId];
+    let activeTable = cur && stData.tables.find(function (t) { return t.id === cur.tableId; });
+    if (!activeTable) {
+      activeTable = stData.tables[0];
+      cur = { tableId: activeTable.id };
+    }
+    if (activeTable.layout === 'matrix' || activeTable.layout === 'breakdown_matrix') {
+      const validCls = activeTable.classes.some(function (c) { return c.code === cur.cls; });
+      if (!validCls) cur.cls = activeTable.classes[0].code;
+      const validLvl = activeTable.levels.indexOf(cur.level) !== -1;
+      if (!validLvl) cur.level = activeTable.levels[0];
+    } else {
+      const rIdx = Number(cur.rowIdx);
+      if (Number.isNaN(rIdx) || rIdx < 0 || rIdx >= activeTable.rows.length) cur.rowIdx = 0;
+    }
+    state.remunSelection[planId] = cur;
+    return { sel: cur, table: activeTable };
+  }
+
+  function getRemunNatureTagClass(natureKey) {
+    if (natureKey === 'subsidio') return 'tag-info';
+    if (natureKey === 'total_parcelas') return 'tag-warn';
+    return 'tag-ok';
+  }
+
+  function renderInteractiveRemunerationHtml(plan, stData) {
+    const resolved = ensureRemunSelection(plan.id, stData);
+    if (!resolved) return '';
+    const sel = resolved.sel;
+    const tb = resolved.table;
+    const tagCls = getRemunNatureTagClass(tb.natureKey);
+
+    // 1. Controls (Cargo/Tabela + Classe/Nível ou Posição)
+    let tableControlHtml = '';
+    if (stData.tables.length > 1) {
+      tableControlHtml = `
+        <div class="remun-control-group remun-control-wide">
+          <label class="remun-control-label" for="remun-select-table">Cargo ou tabela oficial (${stData.tables.length} opções)</label>
+          <select id="remun-select-table" class="filter-select" data-remun-control="table">
+            ${stData.tables.map(function (t) {
+              const selectedAttr = t.id === tb.id ? ' selected' : '';
+              return `<option value="${escapeHtml(t.id)}"${selectedAttr}>${escapeHtml(t.label)}</option>`;
+            }).join('')}
+          </select>
+        </div>
+      `;
+    } else {
+      tableControlHtml = `
+        <div class="remun-control-group remun-control-wide">
+          <span class="remun-control-label">Tabela oficial selecionada</span>
+          <div class="remun-static-field">${escapeHtml(tb.label)}</div>
+        </div>
+      `;
+    }
+
+    let posControlsHtml = '';
+    let posBadge = '';
+    let primaryValue = null;
+    let primaryCaption = tb.natureLabel;
+    let breakdownItemsHtml = '';
+
+    if (tb.layout === 'matrix' || tb.layout === 'breakdown_matrix') {
+      const clsObj = tb.classes.find(function (c) { return c.code === sel.cls; }) || tb.classes[0];
+      posControlsHtml = `
+        <div class="remun-control-group">
+          <label class="remun-control-label" for="remun-select-class">${escapeHtml(tb.classLabel || 'Classe')}</label>
+          <select id="remun-select-class" class="filter-select" data-remun-control="cls">
+            ${tb.classes.map(function (c) {
+              const selectedAttr = c.code === sel.cls ? ' selected' : '';
+              return `<option value="${escapeHtml(c.code)}"${selectedAttr}>${escapeHtml(c.label || c.code)}</option>`;
+            }).join('')}
+          </select>
+        </div>
+        <div class="remun-control-group">
+          <label class="remun-control-label" for="remun-select-level">${escapeHtml(tb.levelLabel || 'Nível / Referência')}</label>
+          <select id="remun-select-level" class="filter-select" data-remun-control="level">
+            ${tb.levels.map(function (lv) {
+              const selectedAttr = lv === sel.level ? ' selected' : '';
+              return `<option value="${escapeHtml(lv)}"${selectedAttr}>Nível ${escapeHtml(lv)}</option>`;
+            }).join('')}
+          </select>
+        </div>
+      `;
+      posBadge = `${clsObj.label || clsObj.code} · Nível ${sel.level}`;
+
+      const cellData = tb.values[sel.cls] && tb.values[sel.cls][sel.level];
+      if (tb.layout === 'matrix') {
+        primaryValue = cellData;
+      } else if (cellData && typeof cellData === 'object') {
+        const totalCol = tb.parcelColumns.find(function (pc) { return pc.isTotal; }) || tb.parcelColumns[tb.parcelColumns.length - 1];
+        primaryValue = cellData[totalCol.key];
+        primaryCaption = totalCol.label;
+        breakdownItemsHtml = `
+          <div class="remun-breakdown" aria-label="Composição das parcelas na tabela oficial">
+            <div class="remun-breakdown-title">Composição discriminada na fonte oficial</div>
+            <ul class="remun-breakdown-list">
+              ${tb.parcelColumns.map(function (pc) {
+                const v = cellData[pc.key];
+                return `
+                  <li class="remun-breakdown-item${pc.isTotal ? ' is-total' : ''}">
+                    <div class="remun-breakdown-left">
+                      <span class="remun-breakdown-name">${escapeHtml(pc.label)}</span>
+                      ${pc.note ? `<span class="remun-breakdown-note">${escapeHtml(pc.note)}</span>` : ''}
+                    </div>
+                    <span class="remun-breakdown-val">${v === null || v === undefined ? '—' : escapeHtml(formatBRL(v))}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+        `;
+      }
+    } else {
+      // layout === 'rows'
+      const rowObj = tb.rows[sel.rowIdx] || tb.rows[0];
+      posControlsHtml = `
+        <div class="remun-control-group remun-control-wide">
+          <label class="remun-control-label" for="remun-select-row">${escapeHtml(tb.rowLabel || 'Referência / Cargo')}</label>
+          <select id="remun-select-row" class="filter-select" data-remun-control="rowIdx">
+            ${tb.rows.map(function (r, idx) {
+              const selectedAttr = idx === Number(sel.rowIdx) ? ' selected' : '';
+              return `<option value="${idx}"${selectedAttr}>${escapeHtml(r.label || r.code)}</option>`;
+            }).join('')}
+          </select>
+        </div>
+      `;
+      posBadge = rowObj.label || rowObj.code;
+      const totalCol = tb.parcelColumns.find(function (pc) { return pc.isTotal; }) || tb.parcelColumns[tb.parcelColumns.length - 1];
+      primaryValue = rowObj[totalCol.key];
+      primaryCaption = totalCol.label;
+      if (tb.parcelColumns.length > 1) {
+        breakdownItemsHtml = `
+          <div class="remun-breakdown" aria-label="Composição das parcelas na tabela oficial">
+            <div class="remun-breakdown-title">Composição discriminada na fonte oficial</div>
+            <ul class="remun-breakdown-list">
+              ${tb.parcelColumns.map(function (pc) {
+                const v = rowObj[pc.key];
+                return `
+                  <li class="remun-breakdown-item${pc.isTotal ? ' is-total' : ''}">
+                    <div class="remun-breakdown-left">
+                      <span class="remun-breakdown-name">${escapeHtml(pc.label)}</span>
+                      ${pc.note ? `<span class="remun-breakdown-note">${escapeHtml(pc.note)}</span>` : ''}
+                    </div>
+                    <span class="remun-breakdown-val">${v === null || v === undefined ? '—' : escapeHtml(formatBRL(v))}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+        `;
+      }
+    }
+
+    const judicialBannerHtml = tb.isJudicial
+      ? `
+        <div class="info-panel info-panel-danger remun-judicial-alert" role="alert">
+          <strong>Tabela condicionada a decisão ou acordo judicial específico:</strong> os valores abaixo aplicam-se <strong>exclusivamente aos servidores abrangidos pela decisão ou acordo</strong>, não se estendendo automaticamente a toda a categoria nem equivalendo a direito geral.
+        </div>
+      `
+      : '';
+
+    const separateParcelsHtml = Array.isArray(tb.separateParcels) && tb.separateParcels.length > 0
+      ? `
+        <div class="remun-separate-box" role="note">
+          <div class="remun-separate-title">Parcela(s) registrada(s) separadamente na fonte oficial (não somada(s) automaticamente)</div>
+          <ul class="remun-separate-list">
+            ${tb.separateParcels.map(function (sp) {
+              return `
+                <li class="remun-separate-item">
+                  <div class="remun-separate-head">
+                    <strong>${escapeHtml(sp.name)}</strong>
+                    <span class="remun-separate-val">${escapeHtml(formatBRL(sp.value))}</span>
+                  </div>
+                  <p class="remun-separate-note">${escapeHtml(sp.note)}</p>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        </div>
+      `
+      : '';
+
+    // 2. Full Official Transcribed Table (synchronized with selector above)
+    let fullTableHtml = '';
+    if (tb.layout === 'matrix') {
+      fullTableHtml = `
+        <p class="table-scroll-hint">Deslize a tabela lateralmente para visualizar todos os níveis · clique em qualquer valor para consultar →</p>
+        <div class="table-wrap" tabindex="0" aria-label="Tabela nominal completa transcrita de ${escapeHtml(tb.label)}">
+          <table class="data-table remun-nominal-table">
+            <thead>
+              <tr>
+                <th scope="col">${escapeHtml(tb.classLabel || 'Classe')}</th>
+                ${tb.levels.map(function (lv) {
+                  return `<th scope="col" class="col-money">${escapeHtml(lv)}</th>`;
+                }).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${tb.classes.map(function (c) {
+                return `
+                  <tr>
+                    <th scope="row" class="remun-row-head">${escapeHtml(c.label || c.code)}</th>
+                    ${tb.levels.map(function (lv) {
+                      const v = tb.values[c.code] && tb.values[c.code][lv];
+                      const isSel = c.code === sel.cls && lv === sel.level;
+                      return `
+                        <td class="remun-cell-td">
+                          <button
+                            type="button"
+                            class="remun-cell-btn${isSel ? ' is-selected' : ''}"
+                            data-remun-pick-cls="${escapeHtml(c.code)}"
+                            data-remun-pick-lvl="${escapeHtml(lv)}"
+                            aria-current="${isSel ? 'true' : 'false'}"
+                            aria-label="${escapeHtml(c.label || c.code)}, Nível ${escapeHtml(lv)}: ${escapeHtml(formatBRL(v))}"
+                          >${escapeHtml(formatBRL(v))}</button>
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else if (tb.layout === 'breakdown_matrix') {
+      const flatRows = [];
+      tb.classes.forEach(function (c) {
+        tb.levels.forEach(function (lv) {
+          const cellObj = tb.values[c.code] && tb.values[c.code][lv];
+          if (cellObj) flatRows.push({ cls: c, lvl: lv, data: cellObj });
+        });
+      });
+      fullTableHtml = `
+        <p class="table-scroll-hint">Deslize a tabela lateralmente para ver todas as parcelas · clique em qualquer linha para selecionar →</p>
+        <div class="table-wrap" tabindex="0" aria-label="Tabela completa discriminada por parcelas de ${escapeHtml(tb.label)}">
+          <table class="data-table remun-nominal-table remun-breakdown-table">
+            <thead>
+              <tr>
+                <th scope="col">Posição</th>
+                ${tb.parcelColumns.map(function (pc) {
+                  return `<th scope="col" class="col-money">${escapeHtml(pc.label)}</th>`;
+                }).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${flatRows.map(function (fr) {
+                const isSel = fr.cls.code === sel.cls && fr.lvl === sel.level;
+                const posTxt = `${fr.cls.code}-${fr.lvl}`;
+                return `
+                  <tr class="remun-pick-row${isSel ? ' is-selected' : ''}" data-remun-pick-cls="${escapeHtml(fr.cls.code)}" data-remun-pick-lvl="${escapeHtml(fr.lvl)}">
+                    <th scope="row">
+                      <button
+                        type="button"
+                        class="remun-row-btn"
+                        data-remun-pick-cls="${escapeHtml(fr.cls.code)}"
+                        data-remun-pick-lvl="${escapeHtml(fr.lvl)}"
+                        aria-current="${isSel ? 'true' : 'false'}"
+                      >${escapeHtml(posTxt)}</button>
+                    </th>
+                    ${tb.parcelColumns.map(function (pc) {
+                      const v = fr.data[pc.key];
+                      return `<td class="col-money${pc.isTotal ? ' is-total-col' : ''}">${v === null || v === undefined ? '—' : escapeHtml(formatBRL(v))}</td>`;
+                    }).join('')}
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      fullTableHtml = `
+        <p class="table-scroll-hint">Deslize a tabela lateralmente para ver todas as colunas · clique em qualquer linha para selecionar →</p>
+        <div class="table-wrap" tabindex="0" aria-label="Tabela nominal completa de ${escapeHtml(tb.label)}">
+          <table class="data-table remun-nominal-table remun-breakdown-table">
+            <thead>
+              <tr>
+                <th scope="col">${escapeHtml(tb.rowLabel || 'Posição')}</th>
+                ${tb.parcelColumns.map(function (pc) {
+                  return `<th scope="col" class="col-money">${escapeHtml(pc.label)}</th>`;
+                }).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${tb.rows.map(function (r, idx) {
+                const isSel = idx === Number(sel.rowIdx);
+                return `
+                  <tr class="remun-pick-row${isSel ? ' is-selected' : ''}" data-remun-pick-row="${idx}">
+                    <th scope="row">
+                      <button
+                        type="button"
+                        class="remun-row-btn"
+                        data-remun-pick-row="${idx}"
+                        aria-current="${isSel ? 'true' : 'false'}"
+                      >${escapeHtml(r.label || r.code)}</button>
+                    </th>
+                    ${tb.parcelColumns.map(function (pc) {
+                      const v = r[pc.key];
+                      return `<td class="col-money${pc.isTotal ? ' is-total-col' : ''}">${v === null || v === undefined ? '—' : escapeHtml(formatBRL(v))}</td>`;
+                    }).join('')}
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="detail-section">
+        <div class="remun-lookup-box" data-remun-plan="${escapeHtml(plan.id)}">
+          <div class="remun-lookup-head">
+            <div>
+              <div class="remun-lookup-kicker">MINHA REMUNERAÇÃO · TABELA OFICIAL 2026</div>
+              <h3 class="remun-lookup-title">Consulte o valor oficial por cargo, classe e nível</h3>
+            </div>
+            <span class="tag-inline tag-ok">✓ Tabela ${escapeHtml(stData.referenceDate)}</span>
+          </div>
+
+          <div class="remun-controls-grid">
+            ${tableControlHtml}
+            ${posControlsHtml}
+          </div>
+
+          ${judicialBannerHtml}
+
+          <div class="remun-result-card" role="status" aria-live="polite" aria-atomic="true">
+            <div class="remun-result-top">
+              <div>
+                <div class="remun-result-pos">${escapeHtml(posBadge)}</div>
+                <div class="remun-result-tags">
+                  <span class="tag-inline ${tagCls}">${escapeHtml(tb.natureLabel)}</span>
+                  ${tb.isJudicial ? '<span class="tag-inline tag-danger">Decisão / Acordo Judicial</span>' : ''}
+                </div>
+              </div>
+              <div class="remun-result-amount-wrap">
+                <div class="remun-result-caption">${escapeHtml(primaryCaption)}</div>
+                <div class="remun-result-amount">${escapeHtml(formatBRL(primaryValue))}</div>
+              </div>
+            </div>
+
+            ${breakdownItemsHtml}
+            ${separateParcelsHtml}
+
+            <div class="remun-result-meta">
+              <div><strong>Cargos abrangidos:</strong> ${escapeHtml(tb.cargos || plan.cargos_resumo || plan.area)}</div>
+              <div><strong>Jornada:</strong> ${escapeHtml(tb.jornada || 'Não informada nesta tabela (conferir na lei-base)')}</div>
+              <div>
+                <strong>Fonte oficial:</strong>
+                <a href="${escapeHtml(stData.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(stData.sourceTitle)} ↗</a>
+                · Efeitos financeiros: ${escapeHtml(stData.vigenciaEfeitos || '01/01/2026')}
+              </div>
+            </div>
+
+            <div class="remun-result-caveat">
+              <strong>Ressalva importante:</strong> ${formatMoneyInline(tb.caveat || '')}
+              Valor tabelado oficial — <strong>não equivale a contracheque individual</strong>, pois não considera descontos obrigatórios, vantagens pessoais ou enquadramento funcional específico.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <details class="remun-full-details" open>
+          <summary class="remun-full-summary">
+            <span>Tabela nominal completa transcrita (${escapeHtml(tb.label)})</span>
+            <span class="summary-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="remun-full-body">
+            ${fullTableHtml}
+          </div>
+        </details>
+      </div>
+    `;
+  }
+
   function renderDrawer() {
     const plan = DATA.plans.find(function (p) { return p.id === state.selectedPlanId; });
     if (!plan) return;
@@ -925,15 +1411,17 @@
     const isCompared = state.compareIds.indexOf(plan.id) !== -1;
     const cleanSigla = formatDisplaySigla(plan.sigla);
     const siglaMeaning = getSiglaDescription(plan.sigla);
+    const isNonCivil = plan.tipo_registro && plan.tipo_registro !== 'PCCR civil';
 
     document.getElementById('drawer-sigla-wrap').innerHTML = `
       <span class="plan-sigla" title="${escapeHtml(siglaMeaning || plan.nome)}">${escapeHtml(cleanSigla)}</span>
       <span style="font-size:0.82rem;color:var(--ink-3);">${escapeHtml(plan.area)} · ${escapeHtml(plan.ambito)}</span>
+      ${isNonCivil ? `<span class="tag-inline tag-info">${escapeHtml(plan.tipo_registro)}</span>` : ''}
     `;
     document.getElementById('drawer-title').textContent = plan.nome;
 
     document.getElementById('drawer-badges').innerHTML = `
-      <span class="status-line"><span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(tMeta.shortLabel)}</span>
+      <span class="status-line"><span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(analysis.hasStructuredTables ? 'Tabela 2026 transcrita' : tMeta.shortLabel)}</span>
       <span class="status-line"><span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(vMeta.label)}</span>
       ${hasAdiImpact(plan) ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">${escapeHtml(getAdiShortLabel(plan.impacto_adi_7218))}</span>` : ''}
     `;
@@ -952,45 +1440,78 @@
     bodyEl.setAttribute('aria-labelledby', `tab-${state.activeDrawerTab}`);
     bodyEl.scrollTop = 0;
 
-    // ABA 1: VISÃO GERAL
+    // ABA 1: IDENTIFICAÇÃO
     if (state.activeDrawerTab === 'resumo') {
-      const groupNote = plan.sigla !== cleanSigla ? ` · <span style="white-space:nowrap;">Grupo ${escapeHtml(plan.sigla)}</span>` : '';
+      const groupNote = plan.sigla !== cleanSigla ? ` · Grupo ${plan.sigla}` : '';
+      const cargosTxt = plan.cargos_resumo
+        || (analysis.hasStructuredTables && analysis.stData.tables[0].cargos)
+        || (analysis.rows.length > 0 ? analysis.rows.map(function (r) { return r.cargo; }).join('; ') : 'Consulte a relação completa de cargos na norma instituidora.');
+
       const availableItems = [
-        'Identificação da norma instituidora e da última alteração registrada',
-        tMeta.isNominal ? 'Tabela nominal 2026 publicada com link para a fonte oficial' : `Estado remuneratório classificado como: ${tMeta.shortLabel}`,
-        analysis.rows.length > 0 ? `${analysis.rows.length} ${analysis.rows.length === 1 ? 'faixa nominal por cargo estruturada' : 'faixas nominais por cargo estruturadas'}` : 'Detalhamento individual por cargo ainda não transcrito nesta ficha'
+        'Identificação da norma instituidora, última alteração registrada e links oficiais conferidos',
+        analysis.hasStructuredTables
+          ? `Consulta interativa na aba "2. Minha Remuneração" com ${analysis.stData.tables.length} ${analysis.stData.tables.length === 1 ? 'tabela nominal 2026 transcrita' : 'tabelas nominais 2026 transcritas'}`
+          : `Estado remuneratório registrado: ${tMeta.shortLabel} (sem tabela nominal 2026 transcrita até o momento)`,
+        'Regras e estrutura de evolução funcional disponíveis na aba "3. Evolução funcional"'
       ];
       const pendingNote = !tMeta.isNominal
         ? tMeta.disclaimer
         : (plan.situacao_vigencia.indexOf('requer consolidação') !== -1
-          ? 'Texto legal vigente com alterações sucessivas; recomenda-se conferir o texto consolidado e alterações recentes.'
-          : 'Conferência jurídica individual e enquadramento funcional dependem de análise no órgão de lotação.');
+          ? 'Norma vigente com alterações sucessivas; recomenda-se conferir o texto consolidado e a situação individual junto ao setor de pessoal.'
+          : 'Enquadramento individual, descontos e vantagens pessoais dependem de verificação administrativa no órgão de lotação.');
 
       bodyEl.innerHTML = `
         <div class="detail-section">
-          <h3>Resumo da carreira</h3>
+          <div class="drawer-quick-jumps">
+            <button type="button" class="btn btn-primary btn-sm" data-drawer-jump-tab="remuneracao">
+              ${analysis.hasStructuredTables ? 'Consultar Minha Remuneração →' : 'Ver situação remuneratória →'}
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-drawer-jump-tab="evolucao">
+              Ver Evolução funcional →
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h3>Identificação da carreira ou registro</h3>
           <div class="transparency-grid">
             <div class="transparency-item">
-              <div class="transparency-label">Quem é abrangido / Área</div>
-              <div class="transparency-value">${escapeHtml(plan.area)}${groupNote}</div>
+              <div class="transparency-label">Nome de consulta</div>
+              <div class="transparency-value">${escapeHtml(plan.nome_consulta || plan.nome)}</div>
             </div>
             <div class="transparency-item">
-              <div class="transparency-label">Âmbito e regime jurídico</div>
-              <div class="transparency-value">${escapeHtml(plan.ambito)} · ${escapeHtml(plan.regime_juridico)}</div>
+              <div class="transparency-label">Denominação normativa e sigla</div>
+              <div class="transparency-value">${escapeHtml(plan.denominacao_normativa || plan.nome)} <strong>(${escapeHtml(plan.sigla)})</strong></div>
             </div>
             <div class="transparency-item">
-              <div class="transparency-label">Estado dos dados remuneratórios</div>
-              <div class="transparency-value">${escapeHtml(tMeta.shortLabel)}</div>
+              <div class="transparency-label">Tipo de registro e regime jurídico</div>
+              <div class="transparency-value">${escapeHtml(plan.tipo_registro || 'PCCR civil')} · ${escapeHtml(plan.regime_juridico)}</div>
             </div>
             <div class="transparency-item">
-              <div class="transparency-label">Situação normativa</div>
-              <div class="transparency-value">${escapeHtml(plan.situacao_vigencia)}</div>
+              <div class="transparency-label">Órgão / Âmbito e área</div>
+              <div class="transparency-value">${escapeHtml(plan.ambito)} · ${escapeHtml(plan.area)}${escapeHtml(groupNote)}</div>
+            </div>
+            <div class="transparency-item">
+              <div class="transparency-label">Cargos abrangidos (síntese)</div>
+              <div class="transparency-value">${escapeHtml(cargosTxt)}</div>
+            </div>
+            <div class="transparency-item">
+              <div class="transparency-label">Jornada de trabalho</div>
+              <div class="transparency-value">${escapeHtml(analysis.jornadaLabel)}</div>
+            </div>
+            <div class="transparency-item">
+              <div class="transparency-label">Situação normativa e conferência</div>
+              <div class="transparency-value">${escapeHtml(plan.situacao_vigencia)} · Conferido em ${escapeHtml(plan.conferido_em || DATA.metadata.baseDateBR)}</div>
+            </div>
+            <div class="transparency-item">
+              <div class="transparency-label">Natureza remuneratória na base</div>
+              <div class="transparency-value"><span class="tag-inline ${analysis.natureTagClass}">${escapeHtml(analysis.natureLabel)}</span></div>
             </div>
           </div>
         </div>
 
         <div class="detail-section">
-          <h3>O que está disponível e o que precisa de confirmação</h3>
+          <h3>O que está disponível nesta ficha e o que requer confirmação</h3>
           <div class="info-panel">
             <ul style="margin:0 0 10px;padding-left:18px;">
               ${availableItems.map(function (it) { return `<li>${escapeHtml(it)}</li>`; }).join('')}
@@ -1014,7 +1535,7 @@
         </div>
 
         <div class="detail-section">
-          <h3>Ressalvas registradas para esta carreira</h3>
+          <h3>Ressalvas registradas para esta ficha</h3>
           <div class="info-panel ${hasAdiImpact(plan) ? 'info-panel-danger' : 'info-panel-warn'}">
             ${formatMoneyInline(plan.alertas)}
           </div>
@@ -1023,98 +1544,100 @@
       return;
     }
 
-    // ABA 2: REMUNERAÇÃO
+    // ABA 2: MINHA REMUNERAÇÃO
     if (state.activeDrawerTab === 'remuneracao') {
-      const rowsHtml = analysis.rows.length > 0
-        ? `
+      if (analysis.hasStructuredTables) {
+        const interactiveHtml = renderInteractiveRemunerationHtml(plan, analysis.stData);
+        const rangesSummaryHtml = analysis.rows.length > 0
+          ? `
+            <div class="detail-section">
+              <h3>Síntese das faixas mínimas e máximas (referência geral — não equivale a salário individual)</h3>
+              <p class="table-scroll-hint">Deslize a tabela lateralmente para ver todas as colunas →</p>
+              <div class="table-wrap" tabindex="0" aria-label="Resumo das faixas nominais por cargo">
+                <table class="data-table salary-table">
+                  <thead>
+                    <tr>
+                      <th>Cargo / Tabela</th>
+                      <th class="col-regime">Natureza</th>
+                      <th class="col-money">Inicial</th>
+                      <th class="col-money">Final</th>
+                      <th class="col-source">Fonte / Página</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${analysis.rows.map(function (r) {
+                      const rn = classifyRowNature(r);
+                      return `
+                        <tr>
+                          <td><strong>${escapeHtml(r.cargo)}</strong></td>
+                          <td class="col-regime">
+                            <span class="tag-inline ${rn.tagClass}">${escapeHtml(rn.label)}</span>
+                            <div style="font-size:0.78rem;color:var(--ink-3);margin-top:3px;">${escapeHtml(r.regime)}</div>
+                          </td>
+                          <td class="col-money">${escapeHtml(formatBRL(r.inicial))}</td>
+                          <td class="col-money">${escapeHtml(formatBRL(r.final))}</td>
+                          <td class="col-source"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.fonte)} ↗</a></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `
+          : '';
+
+        bodyEl.innerHTML = `
+          ${interactiveHtml}
+          ${rangesSummaryHtml}
           <div class="detail-section">
-            <h3>Faixas nominais documentadas por cargo (2026)</h3>
-            <div class="nature-legend" aria-label="Legenda da natureza dos valores">
-              <span class="tag-inline tag-ok">Valor-base / Unificado</span>
-              <span class="tag-inline tag-info">Subsídio (parcela única)</span>
-              <span class="tag-inline tag-warn">Total informado com parcelas</span>
-            </div>
-            <p class="table-scroll-hint">Deslize a tabela lateralmente para ver todas as colunas →</p>
-            <div class="table-wrap" tabindex="0" aria-label="Tabela de faixas nominais por cargo">
-              <table class="data-table salary-table">
-                <thead>
-                  <tr>
-                    <th>Cargo / Referência</th>
-                    <th class="col-regime">Natureza / Composição</th>
-                    <th class="col-money">Inicial</th>
-                    <th class="col-money">Final</th>
-                    <th class="col-source">Fonte / Página</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${analysis.rows.map(function (r) {
-                    const rn = classifyRowNature(r.regime);
-                    return `
-                      <tr>
-                        <td><strong>${escapeHtml(r.cargo)}</strong></td>
-                        <td class="col-regime">
-                          <span class="tag-inline ${rn.tagClass}">${escapeHtml(rn.label)}</span>
-                          <div style="font-size:0.78rem;color:var(--ink-3);margin-top:3px;">${escapeHtml(r.regime)}</div>
-                        </td>
-                        <td class="col-money">${escapeHtml(formatBRL(r.inicial))}</td>
-                        <td class="col-money">${escapeHtml(formatBRL(r.final))}</td>
-                        <td class="col-source"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.fonte)} ↗</a></td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `
-        : `
-          <div class="detail-section">
-            <h3>Tabela nominal por cargo</h3>
-            <div class="info-panel info-panel-info">
-              <strong>Tabela nominal estruturada por cargo indisponível nesta ficha.</strong>
-              <div style="margin-top:6px;">${escapeHtml(tMeta.disclaimer)}</div>
-            </div>
+            <h3>Observações gerais sobre a remuneração desta carreira</h3>
+            <div class="info-panel">${formatMoneyInline(plan.alertas)}</div>
           </div>
         `;
+        return;
+      }
 
-      const disclaimerRowHtml = !tMeta.isNominal
-        ? `<div class="remun-summary-row"><span class="remun-summary-key">Limitação / pendência</span><span class="remun-summary-val">${escapeHtml(tMeta.disclaimer)}</span></div>`
-        : '';
-
+      // Caso sem tabela nominal 2026 transcrita (15 registros): transparência total sem estimativas
       bodyEl.innerHTML = `
         <div class="detail-section">
-          <h3>Resumo remuneratório e proveniência</h3>
-          <div class="info-panel ${tMeta.isNominal ? '' : 'info-panel-warn'}">
+          <h3>Situação remuneratória e limites atuais</h3>
+          <div class="info-panel info-panel-warn">
             <div class="remun-summary-list">
               <div class="remun-summary-row">
-                <span class="remun-summary-key">Natureza do valor</span>
+                <span class="remun-summary-key">Estado dos dados</span>
                 <span class="remun-summary-val"><span class="tag-inline ${analysis.natureTagClass}">${escapeHtml(analysis.natureLabel)}</span></span>
               </div>
               <div class="remun-summary-row">
-                <span class="remun-summary-key">Faixa e composição</span>
+                <span class="remun-summary-key">Síntese disponível</span>
                 <span class="remun-summary-val">${formatMoneyInline(plan.faixa_resumo)}</span>
               </div>
               <div class="remun-summary-row">
                 <span class="remun-summary-key">Jornada informada</span>
                 <span class="remun-summary-val">${escapeHtml(analysis.jornadaLabel)}</span>
               </div>
-              ${disclaimerRowHtml}
               <div class="remun-summary-row">
-                <span class="remun-summary-key">Fonte oficial</span>
+                <span class="remun-summary-key">Motivo da ausência de consulta por nível</span>
+                <span class="remun-summary-val">${escapeHtml(tMeta.disclaimer)} Para preservar a fidelidade institucional, este portal não estima nem recalcula valores sem tabela nominal oficial publicada e transcrita.</span>
+              </div>
+              <div class="remun-summary-row">
+                <span class="remun-summary-key">Fonte oficial para consulta</span>
                 <span class="remun-summary-val">
                   <a href="${escapeHtml(plan.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.fonte_tabela)} ↗</a>
                 </span>
               </div>
               <div class="remun-summary-row">
-                <span class="remun-summary-key">Referência do catálogo</span>
-                <span class="remun-summary-val">Atualização legislativa geral: ${escapeHtml(DATA.metadata.baseDateBR)} · Corte documental: ${escapeHtml(DATA.metadata.driveAuditCutoffBR)}</span>
+                <span class="remun-summary-key">Norma instituidora</span>
+                <span class="remun-summary-val">
+                  <a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>
+                </span>
               </div>
             </div>
           </div>
         </div>
-        ${rowsHtml}
+
         <div class="detail-section">
-          <h3>Observações sobre a remuneração</h3>
+          <h3>Observações e pendências registradas</h3>
           <div class="info-panel">${formatMoneyInline(plan.alertas)}</div>
         </div>
       `;
@@ -1598,89 +2121,109 @@
           <div class="detail-section">
             <h3>Regime jurídico militar próprio</h3>
             <div class="info-panel info-panel-warn">
-              <strong>Regime Estatutário Militar:</strong> direitos, licenças, promoções e vantagens seguem o Estatuto dos Policiais Militares e legislação militar estadual própria — <strong>não se aplicam as regras civis da LC nº 58/2003</strong>.
+              <strong>Regime Estatutário Militar:</strong> direitos, licenças, promoções e vantagens seguem o Estatuto dos Policiais Militares e a legislação militar estadual própria — <strong>não se aplicam as regras civis da LC nº 58/2003</strong>.
             </div>
           </div>
           <div class="detail-section">
             <h3>Fonte de referência</h3>
             <div class="info-panel">
-              Consulte a legislação militar aplicável: <a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>.
+              Consulte a legislação militar estadual: <a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>.
             </div>
           </div>
         `;
         return;
       }
 
-      const direitoItems = (DATA.direitosGerais || []).map(function (d) {
+      const direitoCardsHtml = (DATA.direitosGerais || []).map(function (d) {
         return `
-          <li style="margin-bottom:8px;">
-            <strong>${escapeHtml(d.nome)}</strong> — ${escapeHtml(d.formaCalculo)} <span style="color:var(--ink-3);">(${escapeHtml(d.baseLegal)})</span>
-          </li>
+          <article class="drawer-direito-item">
+            <h4>${escapeHtml(d.nome)}</h4>
+            <dl class="drawer-direito-dl">
+              <div><dt>Quem tem direito</dt><dd>${escapeHtml(d.quemTemDireito)}</dd></div>
+              <div><dt>Duração / cálculo</dt><dd>${escapeHtml(d.formaCalculo)}</dd></div>
+              <div><dt>Requisitos e documentos</dt><dd>${escapeHtml(d.requisitos)} ${escapeHtml(d.documentos)}</dd></div>
+              <div><dt>Procedimento</dt><dd>${escapeHtml(d.procedimento)} (${escapeHtml(d.unidadeResponsavel)})</dd></div>
+              <div>
+                <dt>Base legal</dt>
+                <dd>
+                  ${escapeHtml(d.baseLegal)}
+                  ${d.urlBaseLegal ? ` · <a href="${escapeHtml(d.urlBaseLegal)}" target="_blank" rel="noopener noreferrer">Consultar norma oficial ↗</a>` : ''}
+                </dd>
+              </div>
+            </dl>
+          </article>
         `;
       }).join('');
 
       bodyEl.innerHTML = `
         <div class="detail-section">
-          <h3>Direitos e vantagens aplicáveis</h3>
+          <h3>Regras gerais × regras específicas desta carreira</h3>
           <div class="info-panel info-panel-info">
-            <strong>Cobertura parcial documentada:</strong> ${isOutroPoder
-              ? 'órgãos autônomos e outros Poderes possuem estatutos e regulamentos próprios, com aplicação subsidiária da Lei Complementar nº 58/2003 quando prevista em lei.'
-              : 'para servidores civis estatutários, aplicam-se subsidiariamente as regras gerais da Lei Complementar nº 58/2003, além das vantagens previstas na lei específica da carreira.'}
+            <strong>Separação de escopo:</strong> ${isOutroPoder
+              ? 'órgãos autônomos e outros Poderes possuem estatutos e regulamentos próprios, aplicando-se a Lei Complementar nº 58/2003 apenas de forma subsidiária quando prevista em lei.'
+              : 'para servidores civis estatutários, as licenças e direitos gerais abaixo derivam da Lei Complementar nº 58/2003 (com redação da LC nº 190/2024), enquanto vantagens e gratificações próprias constam na lei específica da carreira.'}
           </div>
         </div>
 
         <div class="detail-section">
-          <h3>Licenças gerais já documentadas no portal (LC nº 58/2003)</h3>
-          <div class="info-panel">
-            <ul style="margin:0 0 12px;padding-left:18px;">${direitoItems}</ul>
-            <button type="button" class="btn btn-secondary btn-sm" id="drawer-go-direitos">Abrir fichas completas em Direitos e vantagens →</button>
+          <h3>Direitos estatutários gerais já documentados (LC nº 58/2003)</h3>
+          <div class="drawer-direitos-stack">${direitoCardsHtml}</div>
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="drawer-go-direitos">Ver todas as 14 variáveis na seção Direitos e vantagens →</button>
           </div>
         </div>
 
         <div class="detail-section">
-          <h3>Vantagens específicas desta carreira</h3>
+          <h3>Vantagens e regras específicas desta carreira</h3>
           <div class="info-panel">
-            Adicionais, gratificações e auxílios próprios desta carreira constam na norma específica (<a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>) e seguem em levantamento para futuras fichas individuais.
+            Adicionais, gratificações e auxílios específicos desta carreira constam na norma instituidora (<a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>) e na última alteração registrada (<a href="${escapeHtml(plan.url_ultima_alteracao)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.ultima_alteracao)} ↗</a>). Fichas individuais de vantagens setoriais seguem em levantamento.
           </div>
         </div>
       `;
       return;
     }
 
-    // ABA 5: FONTES, HISTÓRICO E ALERTAS
+    // ABA 5: LEGISLAÇÃO E HISTÓRICO
     const hist = Array.isArray(plan.historico_normativo) ? plan.historico_normativo : [];
     bodyEl.innerHTML = `
       <div class="detail-section">
-        <h3>Proveniência e distinção de datas</h3>
+        <h3>Normas oficiais e distinção de datas</h3>
         <div class="transparency-grid">
           <div class="transparency-item">
             <div class="transparency-label">Norma instituidora</div>
             <div class="transparency-value"><a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a></div>
           </div>
           <div class="transparency-item">
-            <div class="transparency-label">Fonte remuneratória</div>
+            <div class="transparency-label">Última alteração registrada</div>
+            <div class="transparency-value"><a href="${escapeHtml(plan.url_ultima_alteracao)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.ultima_alteracao)} ↗</a></div>
+          </div>
+          <div class="transparency-item">
+            <div class="transparency-label">Fonte remuneratória oficial</div>
             <div class="transparency-value"><a href="${escapeHtml(plan.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.fonte_tabela)} ↗</a></div>
           </div>
           <div class="transparency-item">
-            <div class="transparency-label">Corte documental (GEDIV)</div>
-            <div class="transparency-value">${escapeHtml(DATA.metadata.driveAuditCutoffBR)}</div>
-          </div>
-          <div class="transparency-item">
-            <div class="transparency-label">Atualização geral do catálogo</div>
-            <div class="transparency-value">${escapeHtml(DATA.metadata.baseDateBR)}</div>
+            <div class="transparency-label">Datas de referência e conferência</div>
+            <div class="transparency-value">
+              Ficha conferida: <strong>${escapeHtml(plan.conferido_em || DATA.metadata.baseDateBR)}</strong> ·
+              Tabela SEAD: ${escapeHtml(DATA.metadata.seadTableDateBR || '09/06/2026')} ·
+              Levantamento base: ${escapeHtml(DATA.metadata.documentAuditDateBR || DATA.metadata.driveAuditCutoffBR)}
+            </div>
           </div>
         </div>
       </div>
 
       <div class="detail-section">
-        <h3>Linha do tempo normativa</h3>
+        <h3>Linha do tempo normativa e regulamentos</h3>
         ${hist.length > 0 ? `
           <ol class="timeline-list">
             ${hist.map(function (item) {
+              const linkHtml = item.url
+                ? ` · <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Consultar norma ↗</a>`
+                : '';
               return `
                 <li class="timeline-item">
                   <div class="timeline-date">Publicação / marco: ${escapeHtml(formatDateBR(item.data))}</div>
-                  <div class="timeline-norma">${escapeHtml(item.norma)}</div>
+                  <div class="timeline-norma">${escapeHtml(item.norma)}${linkHtml}</div>
                   <div class="timeline-efeito">${escapeHtml(item.efeito)}</div>
                 </li>
               `;
@@ -1690,14 +2233,15 @@
       </div>
 
       <div class="detail-section">
-        <h3>Decisão judicial (STF · ADI 7.218/PB)</h3>
+        <h3>Decisões judiciais registradas (STF · ADI 7.218/PB e correlatas)</h3>
         <div class="info-panel ${hasAdiImpact(plan) ? 'info-panel-danger' : ''}">
-          <strong>Situação registrada:</strong> ${escapeHtml(plan.impacto_adi_7218)}
+          <strong>Impacto ADI 7.218/PB:</strong> ${escapeHtml(plan.impacto_adi_7218)}
+          ${hasAdiImpact(plan) ? '<div style="margin-top:6px;"><a href="https://www.stf.jus.br/arquivo/informativo/documento/informativo1127.htm" target="_blank" rel="noopener noreferrer">Consultar Informativo STF nº 1127 (ADI 7.218/PB) ↗</a></div>' : ''}
         </div>
       </div>
 
       <div class="detail-section">
-        <h3>Ressalvas e pendências da ficha</h3>
+        <h3>Ressalvas, limitações e pontos pendentes</h3>
         <div class="info-panel info-panel-warn">
           ${formatMoneyInline(plan.alertas)}
         </div>
@@ -1784,7 +2328,7 @@
         <div class="empty-state">
           <h3>Selecione de 2 a 4 carreiras para comparar</h3>
           <p>O comparador destaca automaticamente diferenças de composição remuneratória (vencimento básico × subsídio × total com parcelas), jornada e vigência das tabelas.</p>
-          <button type="button" class="btn btn-primary" id="btn-compare-sample">Carregar exemplo (GAJ × AST × DETRAN)</button>
+          <button type="button" class="btn btn-primary" id="btn-compare-sample">Carregar exemplo (SAT × GAJ × DETRAN)</button>
         </div>
       `;
       return;
@@ -1990,20 +2534,23 @@
       ['documentos', 'Documentos exigidos'],
       ['formaCalculo', 'Duração / forma de cálculo'],
       ['baseLegal', 'Base legal'],
-      ['dataInicio', 'Início da vigência'],
-      ['impedimentos', 'Impedimentos'],
-      ['acumulacao', 'Acumulação'],
+      ['dataInicio', 'Início da vigência e férias'],
+      ['impedimentos', 'Impedimentos e dever de comunicação'],
+      ['acumulacao', 'Adoção conjunta / acumulação'],
       ['procedimento', 'Procedimento'],
       ['unidadeResponsavel', 'Unidade responsável'],
       ['prazoAnalise', 'Prazo de análise'],
       ['recurso', 'Recurso / revisão'],
-      ['historicoAlteracoes', 'Última atualização legal registrada']
+      ['historicoAlteracoes', 'Conferência legislativa']
     ];
 
     grid.innerHTML = (DATA.direitosGerais || []).map(function (d) {
+      const linkHtml = d.urlBaseLegal
+        ? `<div class="direito-card-source"><a href="${escapeHtml(d.urlBaseLegal)}" target="_blank" rel="noopener noreferrer">Consultar base legal oficial no SAPL/ALPB ↗</a></div>`
+        : '';
       return `
         <article class="direito-card">
-          <span class="tag-inline tag-info">LC nº 58/2003 · Ficha padronizada</span>
+          <span class="tag-inline tag-info">LC nº 58/2003 · Redação LC nº 190/2024</span>
           <h3>${escapeHtml(d.nome)}</h3>
           <div class="direito-fields-grid">
             ${fieldLabels.map(function (pair) {
@@ -2015,6 +2562,7 @@
               `;
             }).join('')}
           </div>
+          ${linkHtml}
         </article>
       `;
     }).join('');
@@ -2025,6 +2573,7 @@
           <div style="font-size:0.76rem;font-weight:600;color:var(--ink-3);">Publicação: ${escapeHtml(formatDateBR(law.data))}</div>
           <div style="font-size:0.96rem;font-weight:700;color:var(--pb-navy-deep);">${escapeHtml(law.numero)}</div>
           <div style="font-size:0.86rem;color:var(--ink-2);line-height:1.5;">${formatMoneyInline(law.resumo)}</div>
+          ${law.fonteNota ? `<div style="font-size:0.76rem;color:var(--ink-3);">${escapeHtml(law.fonteNota)}</div>` : ''}
           <a href="${escapeHtml(law.url)}" target="_blank" rel="noopener noreferrer">Consultar norma oficial ↗</a>
         </article>
       `;
@@ -2042,10 +2591,10 @@
     });
 
     auditBody.innerHTML = auditItems.map(function (row) {
-      const isOk = row.status === 'Resolvido';
+      const isOk = row.status === 'Atualizado' || row.status === 'Resolvido';
       return `
         <tr>
-          <td><strong>${escapeHtml(row.prioridade)}</strong></td>
+          <td><strong>${escapeHtml(row.categoria || row.prioridade)}</strong></td>
           <td>${escapeHtml(row.planos)}</td>
           <td><span class="status-line"><span class="status-dot ${isOk ? 'dot-ok' : 'dot-warn'}" aria-hidden="true"></span>${escapeHtml(row.status)}</span></td>
           <td>${formatMoneyInline(row.situacao)}</td>
@@ -2060,7 +2609,7 @@
         <tr>
           <td><strong>${escapeHtml(row.nivel)}</strong></td>
           <td>${escapeHtml(row.escopo)}</td>
-          <td>${escapeHtml(row.diferencialVsPiaui)}</td>
+          <td>${escapeHtml(row.criterioEditorial || '')}</td>
           <td><span class="tag-inline tag-info">${escapeHtml(row.status)}</span></td>
         </tr>
       `;
@@ -2111,10 +2660,11 @@
 
   function plansToCSV(plans) {
     const headers = [
-      'ID', 'Sigla', 'Plano', 'Âmbito', 'Área', 'Regime Jurídico',
-      'Situação Vigência/Revisão', 'Estado Tabela', 'Natureza Remuneratória',
-      'Jornada Informada', 'Impacto ADI 7.218/PB', 'Norma Base',
-      'Última Alteração', 'Referência Remuneratória', 'Fonte Oficial', 'URL Fonte', 'Alertas'
+      'ID', 'Sigla', 'Tipo de Registro', 'Plano / Registro', 'Nome de Consulta',
+      'Âmbito', 'Área', 'Regime Jurídico', 'Situação Vigência/Revisão',
+      'Estado Tabela', 'Natureza Remuneratória', 'Jornada Informada',
+      'Impacto ADI 7.218/PB', 'Norma Base', 'Última Alteração',
+      'Referência Remuneratória', 'Fonte Oficial', 'URL Fonte', 'Alertas'
     ];
     const esc = function (v) {
       return `"${String(v === null || v === undefined ? '' : v).replace(/"/g, '""')}"`;
@@ -2123,10 +2673,11 @@
     plans.forEach(function (p) {
       const a = analyzePlanRemuneration(p);
       lines.push([
-        p.id, p.sigla, p.nome, p.ambito, p.area, p.regime_juridico,
-        p.situacao_vigencia, p.status_tabela, a.natureLabel, a.jornadaLabel,
-        p.impacto_adi_7218, p.norma_base, p.ultima_alteracao, p.faixa_resumo,
-        p.fonte_tabela, p.url_tabela, p.alertas
+        p.id, p.sigla, p.tipo_registro || 'PCCR civil', p.nome, p.nome_consulta || p.nome,
+        p.ambito, p.area, p.regime_juridico, p.situacao_vigencia,
+        p.status_tabela, a.natureLabel, a.jornadaLabel,
+        p.impacto_adi_7218, p.norma_base, p.ultima_alteracao,
+        p.faixa_resumo, p.fonte_tabela, p.url_tabela, p.alertas
       ].map(esc).join(';'));
     });
     return '\uFEFF' + lines.join('\r\n');
@@ -2354,7 +2905,7 @@
         return;
       }
       if (e.target.closest('#btn-compare-sample')) {
-        state.compareIds = ['gaj', 'ast', 'detran'].filter(function (id) {
+        state.compareIds = ['sat', 'gaj', 'detran'].filter(function (id) {
           return DATA.plans.some(function (p) { return p.id === id; });
         });
         safeSaveCompare(state.compareIds);
@@ -2638,7 +3189,68 @@
     }
 
     const drawerBodyEl = document.getElementById('drawer-body');
+    drawerBodyEl.addEventListener('change', function (e) {
+      const selEl = e.target.closest('select[data-remun-control]');
+      if (!selEl || !state.selectedPlanId) return;
+      const planId = state.selectedPlanId;
+      const stData = getSalaryTableData(planId);
+      if (!stData) return;
+      const resolved = ensureRemunSelection(planId, stData);
+      if (!resolved) return;
+
+      const kind = selEl.dataset.remunControl;
+      const controlId = selEl.id;
+      const prevScroll = drawerBodyEl.scrollTop;
+
+      if (kind === 'table') {
+        state.remunSelection[planId] = { tableId: selEl.value };
+        ensureRemunSelection(planId, stData);
+      } else if (kind === 'cls') {
+        resolved.sel.cls = selEl.value;
+      } else if (kind === 'level') {
+        resolved.sel.level = selEl.value;
+      } else if (kind === 'rowIdx') {
+        resolved.sel.rowIdx = Number(selEl.value);
+      }
+
+      renderDrawer();
+      drawerBodyEl.scrollTop = prevScroll;
+      const nextCtrl = controlId && document.getElementById(controlId);
+      if (nextCtrl) nextCtrl.focus();
+    });
+
     drawerBodyEl.addEventListener('click', function (e) {
+      const jumpBtn = e.target.closest('[data-drawer-jump-tab]');
+      if (jumpBtn) {
+        const targetTab = jumpBtn.dataset.drawerJumpTab;
+        if (targetTab) {
+          state.activeDrawerTab = targetTab;
+          renderDrawer();
+          const tabEl = document.getElementById(`tab-${targetTab}`);
+          if (tabEl) tabEl.focus();
+        }
+        return;
+      }
+
+      const pickCellOrRow = e.target.closest('[data-remun-pick-cls][data-remun-pick-lvl], [data-remun-pick-row]');
+      if (pickCellOrRow && state.selectedPlanId && state.activeDrawerTab === 'remuneracao') {
+        const planId = state.selectedPlanId;
+        const stData = getSalaryTableData(planId);
+        const resolved = ensureRemunSelection(planId, stData);
+        if (resolved) {
+          const prevScroll = drawerBodyEl.scrollTop;
+          if (pickCellOrRow.dataset.remunPickRow !== undefined) {
+            resolved.sel.rowIdx = Number(pickCellOrRow.dataset.remunPickRow);
+          } else {
+            resolved.sel.cls = pickCellOrRow.dataset.remunPickCls;
+            resolved.sel.level = pickCellOrRow.dataset.remunPickLvl;
+          }
+          renderDrawer();
+          drawerBodyEl.scrollTop = prevScroll;
+        }
+        return;
+      }
+
       const subBtn = e.target.closest('.prog-subgroup-btn[data-prog-subgroup]');
       if (subBtn) {
         const board = subBtn.closest('.prog-board');

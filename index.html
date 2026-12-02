@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PCCR da Paraíba · Plano de Cargos, Carreira e Remuneração da Paraíba</title>
   <meta name="description" content="Consulte e acompanhe os PCCRs do Estado da Paraíba: legislação vigente, estrutura remuneratória, critérios de progressão funcional e atualizações dos planos de carreira.">
-  <link rel="stylesheet" href="styles.css?v=3.4">
+  <link rel="stylesheet" href="styles.css?v=4.0">
 </head>
 <body>
   <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
@@ -263,7 +263,7 @@
         <div class="scope-notice" role="note">
           <div class="scope-notice-badge">Cobertura parcial</div>
           <div>
-            <strong>O que está disponível hoje:</strong> 3 fichas padronizadas de licenças gerais previstas na <strong>Lei Complementar nº 58/2003</strong> (aplicáveis a servidores civis estatutários da Administração Direta e autarquias regidas pelo RJU) e 6 normas transversais de referência. Outros direitos, adicionais, gratificações e regras de regimes próprios (CLT e militares) ainda estão em levantamento editorial e não constam nesta seção.
+            <strong>O que está disponível hoje:</strong> 3 fichas detalhadas de licenças gerais previstas na <strong>Lei Complementar nº 58/2003</strong> (com a redação conferida pela <strong>LC nº 190/2024</strong>, sem alterações posteriores localizadas no SAPL até 2026 — aplicáveis a servidores civis estatutários da Administração Direta e autarquias regidas pelo RJU) e 7 normas transversais de referência com links oficiais conferidos. Outros direitos, adicionais, gratificações e regras de regimes próprios (CLT e militares) seguem em levantamento e ainda não constam nesta seção.
           </div>
         </div>
 
@@ -271,7 +271,7 @@
 
         <div class="section-subheader">
           <h3>Legislação transversal de referência</h3>
-          <p>Normas gerais com alcance sobre múltiplos planos de carreira, com data de publicação e link oficial.</p>
+          <p>Normas gerais com alcance sobre múltiplos planos de carreira, com data de publicação e link oficial conferido.</p>
         </div>
         <div class="laws-grid" id="laws-grid"></div>
       </section>
@@ -280,52 +280,52 @@
       <section id="view-governanca" aria-labelledby="governanca-heading" hidden>
         <div class="section-header">
           <div>
-            <h2 id="governanca-heading">Governança, datas e pendências</h2>
-            <p>Transparência sobre a origem dos dados, datas de referência distintas e itens que aguardam extração, publicação ou validação jurídica.</p>
+            <h2 id="governanca-heading">Governança, fontes e pendências</h2>
+            <p>Transparência sobre a origem dos dados, datas de referência distintas, cobertura atual das tabelas e itens que ainda aguardam transcrição, publicação oficial ou consolidação.</p>
           </div>
         </div>
 
         <div class="dates-grid" aria-label="Datas de referência distintas">
           <div class="date-card">
-            <span class="date-card-label">Atualização geral do catálogo</span>
+            <span class="date-card-label">Consolidação legislativa geral</span>
             <strong class="date-card-value" id="gov-date-catalog">01/12/2026</strong>
-            <span class="date-card-note">Data da consolidação legislativa registrada no portal.</span>
+            <span class="date-card-note">Data da última consolidação geral das normas registradas no portal.</span>
           </div>
           <div class="date-card">
             <span class="date-card-label">Tabela Padrão SEAD/PB</span>
             <strong class="date-card-value">09/06/2026</strong>
-            <span class="date-card-note">Edição publicada no Portal da Transparência PB.</span>
+            <span class="date-card-note">Edição oficial publicada no Portal da Transparência PB.</span>
           </div>
           <div class="date-card">
-            <span class="date-card-label">Corte do levantamento documental</span>
+            <span class="date-card-label">Levantamento documental base</span>
             <strong class="date-card-value" id="gov-date-audit">21/08/2026</strong>
-            <span class="date-card-note">Auditoria documental GEDIV/SEAD-PB do acervo base.</span>
+            <span class="date-card-note">Corte do levantamento documental GEDIV/SEAD-PB do acervo inicial.</span>
           </div>
           <div class="date-card">
-            <span class="date-card-label">Conferência por carreira</span>
-            <strong class="date-card-value">Individual em cada ficha</strong>
-            <span class="date-card-note">Datas gerais não substituem a publicação nem a vigência de cada lei.</span>
+            <span class="date-card-label">Conferência por ficha</span>
+            <strong class="date-card-value">Individual por carreira</strong>
+            <span class="date-card-note">Datas gerais não substituem a publicação, vigência nem a conferência de cada lei.</span>
           </div>
         </div>
 
         <div class="detail-section">
           <div class="table-toolbar">
-            <h3>Fila de pendências e saneamento documental</h3>
-            <div class="segmented-control" role="group" aria-label="Filtrar fila de governança">
+            <h3>Cobertura atual e itens em aberto</h3>
+            <div class="segmented-control" role="group" aria-label="Filtrar itens de cobertura e pendências">
               <button type="button" class="seg-btn" data-audit-filter="all" aria-pressed="true">Todas</button>
-              <button type="button" class="seg-btn" data-audit-filter="Pendente" aria-pressed="false">Pendentes</button>
-              <button type="button" class="seg-btn" data-audit-filter="Resolvido" aria-pressed="false">Saneadas</button>
+              <button type="button" class="seg-btn" data-audit-filter="Em aberto" aria-pressed="false">Em aberto</button>
+              <button type="button" class="seg-btn" data-audit-filter="Atualizado" aria-pressed="false">Atualizadas</button>
             </div>
           </div>
-          <div class="table-wrap" tabindex="0" aria-label="Tabela de pendências e saneamento documental">
+          <div class="table-wrap" tabindex="0" aria-label="Tabela de cobertura atual e pendências documentais">
             <table class="data-table" id="audit-table">
               <thead>
                 <tr>
-                  <th>Prioridade / Eixo</th>
-                  <th>Carreira ou item</th>
-                  <th>Situação atual</th>
-                  <th>Informação ou achado</th>
-                  <th>Próxima ação / Evidência</th>
+                  <th>Tema</th>
+                  <th>Carreiras ou itens</th>
+                  <th>Situação</th>
+                  <th>Estado atual e limitações</th>
+                  <th>Próxima etapa prevista</th>
                   <th>Fonte</th>
                 </tr>
               </thead>
@@ -335,14 +335,14 @@
         </div>
 
         <div class="detail-section" style="margin-top:32px;">
-          <h3>Organização editorial em 4 camadas</h3>
-          <div class="table-wrap" tabindex="0" aria-label="Tabela da arquitetura editorial em 4 níveis">
+          <h3>Organização editorial do catálogo</h3>
+          <div class="table-wrap" tabindex="0" aria-label="Tabela da organização editorial em 4 camadas">
             <table class="data-table" id="model-table">
               <thead>
                 <tr>
                   <th>Camada</th>
-                  <th>Escopo previsto</th>
-                  <th>Critério editorial adotado</th>
+                  <th>Escopo</th>
+                  <th>Critério de qualidade adotado</th>
                   <th>Situação atual</th>
                 </tr>
               </thead>
@@ -393,29 +393,29 @@
         </summary>
         <div class="catalog-about-body">
           <p>
-            Este portal reúne os Planos de Cargos, Carreira e Remuneração (PCCR) mapeados no Estado da Paraíba para facilitar a consulta pública de servidores, gestores e cidadãos. O acervo foi estruturado com base no levantamento documental de <strong>21 de agosto de 2026</strong> e atualização legislativa geral de <strong>01 de dezembro de 2026</strong>.
+            Este portal reúne os planos de cargos, carreiras e remuneração, quadros especiais, regime militar estadual e normas estatutárias transversais mapeados na Paraíba para apoiar a consulta de servidores, gestores e cidadãos. O acervo distingue a data do levantamento documental base (<strong>21/08/2026</strong>), a edição da Tabela Padrão SEAD/PB (<strong>09/06/2026</strong>), a consolidação legislativa geral (<strong>01/12/2026</strong>) e a situação individual de conferência exibida em cada ficha.
           </p>
           <p>
-            <strong>Natureza do ambiente e ressalva legal:</strong> este endereço (<code>github.io</code>) hospeda um catálogo informativo em revisão editorial contínua e <strong>não substitui a publicação oficial nem equivale a parecer jurídico ou certidão remuneratória</strong>. Para decisões administrativas ou conferência definitiva de vigência e valores, consulte sempre o texto integral da legislação no SAPL/ALPB, no Diário Oficial do Estado e junto ao setor de pessoal do órgão correspondente.
+            <strong>Aviso de uso e limites:</strong> este portal possui caráter informativo e permanece em atualização contínua. As sínteses e tabelas transcritas <strong>não substituem a publicação oficial em Diário Oficial, não equivalem a parecer jurídico ou certidão funcional e não correspondem a contracheque individual</strong>. Para decisões administrativas, enquadramento ou conferência definitiva de vigência e valores, consulte o texto integral da legislação no SAPL/ALPB, no DOE-PB e junto ao setor de gestão de pessoas do órgão competente.
           </p>
 
           <div class="version-strip" aria-label="Informações de referência do catálogo">
             <div>
-              <div class="version-item-label">Versão do catálogo</div>
-              <div class="version-item-value">v3.0 (base 2.0.0)</div>
+              <div class="version-item-label">Versão do portal</div>
+              <div class="version-item-value">v4.0 · Consulta estruturada</div>
             </div>
             <div>
-              <div class="version-item-label">Atualização legislativa</div>
+              <div class="version-item-label">Consolidação e tabela SEAD</div>
               <div class="version-item-value">01/12/2026 · SEAD 09/06/2026</div>
             </div>
             <div>
-              <div class="version-item-label">Curadoria registrada</div>
+              <div class="version-item-label">Levantamento documental</div>
               <div class="version-item-value" id="meta-audit-date">21/08/2026 · GEDIV / SEAD-PB</div>
             </div>
           </div>
 
           <p class="catalog-copyright">
-            © 2026 Governo do Estado da Paraíba · Secretaria de Estado da Administração (SEAD) · Gerência Executiva de Concessão de Direitos e Vantagens (GEDIV).
+            © 2026 Governo do Estado da Paraíba · Secretaria de Estado da Administração (SEAD) · Diretoria Executiva de Recursos Humanos (DEREH) · Gerência Executiva de Concessão de Direitos e Vantagens (GEDIV).
           </p>
         </div>
       </details>
@@ -486,11 +486,11 @@
       </div>
 
       <div class="drawer-tabs" role="tablist" aria-label="Seções da ficha da carreira">
-        <button type="button" class="drawer-tab" id="tab-resumo" role="tab" data-tab="resumo" aria-selected="true" aria-controls="drawer-body">1. Visão geral</button>
-        <button type="button" class="drawer-tab" id="tab-remuneracao" role="tab" data-tab="remuneracao" aria-selected="false" aria-controls="drawer-body">2. Remuneração</button>
-        <button type="button" class="drawer-tab" id="tab-evolucao" role="tab" data-tab="evolucao" aria-selected="false" aria-controls="drawer-body">3. Evolução</button>
-        <button type="button" class="drawer-tab" id="tab-direitos" role="tab" data-tab="direitos" aria-selected="false" aria-controls="drawer-body">4. Direitos</button>
-        <button type="button" class="drawer-tab" id="tab-historico" role="tab" data-tab="historico" aria-selected="false" aria-controls="drawer-body">5. Fontes e alertas</button>
+        <button type="button" class="drawer-tab" id="tab-resumo" role="tab" data-tab="resumo" aria-selected="true" aria-controls="drawer-body">1. Identificação</button>
+        <button type="button" class="drawer-tab" id="tab-remuneracao" role="tab" data-tab="remuneracao" aria-selected="false" aria-controls="drawer-body">2. Minha Remuneração</button>
+        <button type="button" class="drawer-tab" id="tab-evolucao" role="tab" data-tab="evolucao" aria-selected="false" aria-controls="drawer-body">3. Evolução funcional</button>
+        <button type="button" class="drawer-tab" id="tab-direitos" role="tab" data-tab="direitos" aria-selected="false" aria-controls="drawer-body">4. Direitos e vantagens</button>
+        <button type="button" class="drawer-tab" id="tab-historico" role="tab" data-tab="historico" aria-selected="false" aria-controls="drawer-body">5. Legislação e histórico</button>
       </div>
 
       <div class="drawer-body" id="drawer-body" role="tabpanel" aria-labelledby="tab-resumo" tabindex="0"></div>
@@ -507,12 +507,12 @@
         <div>Gerência Executiva de Concessão de Direitos e Vantagens · Estado da Paraíba</div>
       </div>
       <div class="footer-meta">
-        PCCR da Paraíba · Catálogo informativo em evolução · Ref. 01/12/2026
+        PCCR da Paraíba · Catálogo informativo em revisão contínua · Consolidação 01/12/2026
       </div>
     </div>
   </footer>
 
-  <script src="data.js?v=3.0"></script>
-  <script src="app.js?v=3.0"></script>
+  <script src="data.js?v=4.0"></script>
+  <script src="app.js?v=4.0"></script>
 </body>
 </html>
