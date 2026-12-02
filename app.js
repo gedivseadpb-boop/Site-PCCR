@@ -2583,27 +2583,7 @@
 
   function renderGovernancaView() {
     const modelBody = document.getElementById('model-table-body');
-    const auditBody = document.getElementById('audit-table-body');
-    if (!modelBody || !auditBody || !DATA) return;
-
-    const auditItems = (DATA.auditGovernance || []).filter(function (row) {
-      if (state.auditFilter === 'all') return true;
-      return row.status === state.auditFilter;
-    });
-
-    auditBody.innerHTML = auditItems.map(function (row) {
-      const isOk = row.status === 'Atualizado' || row.status === 'Resolvido';
-      return `
-        <tr>
-          <td><strong>${escapeHtml(row.categoria || row.prioridade)}</strong></td>
-          <td>${escapeHtml(row.planos)}</td>
-          <td><span class="status-line"><span class="status-dot ${isOk ? 'dot-ok' : 'dot-warn'}" aria-hidden="true"></span>${escapeHtml(row.status)}</span></td>
-          <td>${formatMoneyInline(row.situacao)}</td>
-          <td>${formatMoneyInline(row.acao)}</td>
-          <td><a href="${escapeHtml(row.url)}" target="_blank" rel="noopener noreferrer" style="white-space:nowrap;">Fonte ↗</a></td>
-        </tr>
-      `;
-    }).join('');
+    if (!modelBody || !DATA) return;
 
     modelBody.innerHTML = (DATA.fourLevelModel || []).map(function (row) {
       return `
@@ -2915,16 +2895,6 @@
         renderCatalog();
         showToast('Exemplo comparativo carregado.');
       }
-    });
-
-    document.querySelectorAll('[data-audit-filter]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.auditFilter = btn.dataset.auditFilter;
-        document.querySelectorAll('[data-audit-filter]').forEach(function (b) {
-          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-        });
-        renderGovernancaView();
-      });
     });
 
     const glossarySearch = document.getElementById('glossary-search-input');
