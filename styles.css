@@ -164,8 +164,9 @@ code {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 86px;
-  padding: 14px 0;
+  min-height: 90px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .banner-brand {
@@ -187,8 +188,8 @@ code {
 .banner-inst-group {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-right: 26px;
+  gap: 14px;
+  padding-right: 24px;
   border-right: 1px solid rgba(255, 255, 255, 0.2);
   flex-shrink: 0;
 }
@@ -197,31 +198,32 @@ code {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  justify-content: center;
   text-align: right;
   gap: 1px;
 }
 
 .banner-eyebrow {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #ffffff;
-  line-height: 1.24;
-  margin-bottom: 2px;
+  line-height: 1.18;
+  margin-bottom: 1px;
   white-space: nowrap;
 }
 
 .banner-unit-line {
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   font-weight: 400;
   color: rgba(255, 255, 255, 0.86);
-  line-height: 1.28;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
 .banner-gov-logo {
-  height: 46px;
+  height: 60px;
   width: auto;
   display: block;
   object-fit: contain;
@@ -3405,7 +3407,8 @@ button.prog-linear-step.is-next-h {
     align-items: stretch;
     gap: 0;
     min-height: auto;
-    padding: 14px 0 16px;
+    padding-top: 12px;
+    padding-bottom: 16px;
   }
 
   .mobile-menu-btn {
@@ -3417,28 +3420,29 @@ button.prog-linear-step.is-next-h {
 
   .banner-inst-group {
     justify-content: flex-start;
-    padding-right: 54px;
+    padding-right: 56px;
+    padding-bottom: 10px;
     gap: 10px;
   }
 
   .banner-gov-logo {
-    order: 1;
-    height: 36px;
+    height: 46px;
   }
 
   .banner-unit-copy {
-    order: 2;
-    align-items: flex-start;
-    text-align: left;
+    align-items: flex-end;
+    text-align: right;
   }
 
   .banner-eyebrow {
-    font-size: 0.68rem;
+    font-size: 0.64rem;
+    line-height: 1.16;
   }
 
   .banner-unit-line {
-    font-size: 0.65rem;
-    white-space: normal;
+    font-size: 0.58rem;
+    line-height: 1.18;
+    white-space: nowrap;
   }
 
   .banner-observatory {
