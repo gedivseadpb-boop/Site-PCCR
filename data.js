@@ -1996,7 +1996,7 @@
       "fontesAdicionais": [
         {
           "titulo": "Lei nº 12.730/2023 (tabelas remuneratórias 2023–2026)",
-          "url": "https://sapl.al.pb.leg.br/norma/16278"
+          "url": "https://sapl.al.pb.leg.br/norma/16231"
         },
         {
           "titulo": "Lei nº 14.738/2026 (nova redação do art. 11, § 1º)",
@@ -2459,7 +2459,7 @@
       "fontesAdicionais": [
         {
           "titulo": "Lei nº 14.259/2026 (tabela nominal 2026 dos padrões 1–10)",
-          "url": "https://sapl.al.pb.leg.br/norma/18581"
+          "url": "https://sapl.al.pb.leg.br/norma/18530"
         }
       ]
     },
@@ -4586,12 +4586,12 @@
       "conferidoEm": "01/12/2026",
       "selectorLabel": "Selecione seu grupo de cargos na Saúde (SSA)",
       "estruturaResumo": "3 estruturas conforme o cargo: Médicos/Dentistas (4×7), Demais Nível Superior (4×7) e Nível Médio/Básico (Classe Única linear I–VII).",
-      "notaEscopo": "Os cargos de Guarda Sanitário (art. 25 da Lei nº 8.357/2007) e Parteira (art. 2º da Lei nº 12.699/2023) compõem Quadro Suplementar em extinção e não possuem progressão funcional (art. 25, § 2º).",
-      "fonteTitulo": "Lei nº 7.376/2003 (arts. 8º–14), Leis nº 8.357/2007, 8.359/2007, 8.551/2008, 12.699/2023 e Tabela SEAD/PB 2026 (págs. 3–5)",
+      "notaEscopo": "Guarda Sanitário integra o Quadro Suplementar em extinção do SSA (art. 25, caput, da Lei nº 7.376/2003, redação da Lei nº 8.357/2007), com vedação expressa de progressão funcional (art. 25, § 2º, da Lei nº 7.376/2003). Já o cargo de Parteira (Quadro Suplementar do Estado da Paraíba) não consta no art. 2º nem no art. 25 da Lei nº 7.376/2003: o art. 2º da Lei nº 12.699/2023 dispõe exclusivamente sobre equiparação salarial ao cargo de Auxiliar de Enfermagem (Lei Federal nº 14.434/2022), sem enquadrar o cargo no art. 2º da Lei nº 7.376/2003 nem reproduzir a tabela de níveis I–VII que havia constado no Anexo Único da MP nº 318/2023; eventual existência ou vedação de progressão para Parteira depende de norma própria do Quadro Suplementar estadual ou confirmação administrativa junto à SEAD/PB.",
+      "fonteTitulo": "Lei nº 7.376/2003 (arts. 8º–14 e 25), Leis nº 8.357/2007, 8.359/2007, 8.551/2008, 12.699/2023 e Tabela SEAD/PB 2026 (págs. 3–5)",
       "fonteUrl": "https://sapl.al.pb.leg.br/norma/9947",
       "fontesAdicionais": [
         {
-          "titulo": "Lei nº 8.357/2007 (alterações de estrutura e níveis)",
+          "titulo": "Lei nº 8.357/2007 (alterações de estrutura, art. 25 e níveis)",
           "url": "https://sapl.al.pb.leg.br/norma/12584"
         },
         {
@@ -4599,7 +4599,7 @@
           "url": "https://sapl.al.pb.leg.br/norma/8955"
         },
         {
-          "titulo": "Lei nº 12.699/2023 (Enfermagem e Parteira)",
+          "titulo": "Lei nº 12.699/2023 (piso da Enfermagem e equiparação salarial de Parteira — art. 2º)",
           "url": "https://sapl.al.pb.leg.br/norma/16209"
         }
       ],
@@ -5244,127 +5244,25 @@
       "status": "confirmada",
       "type": "subgroups",
       "conferidoEm": "01/12/2026",
-      "selectorLabel": "Selecione o regime do PCCR do TJPB (2026 vigente vs. 2027 novo plano)",
-      "estruturaResumo": "2 regimes documentados em lei: Regime vigente em 2026 (Lei nº 9.586/2011: 15 padrões A-I → C-V) e Novo PCCR a partir de jan/2027 (Lei nº 14.572/2026: 17 padrões A-I → D-II).",
-      "fonteTitulo": "Lei nº 9.586/2011 (vigente até 31/12/2026) e Lei nº 14.572/2026 (novo PCCR a partir de jan/2027)",
+      "selectorLabel": "Selecione o regime de referência do TJPB (Lei nº 14.572/2026 vigente vs. Lei nº 9.586/2011 anterior/transitória)",
+      "estruturaResumo": "Lei nº 14.572/2026 em vigor desde a publicação (DOE 27/06/2026; repub. 18/07/2026, art. 105): 17 padrões (A-I → D-II) e interstício imediato de 18 meses (art. 100), com cronograma diferenciado de implantação e efeitos financeiros entre out/2026 e dez/2029.",
+      "notaEscopo": "Vigência × implantação e efeitos na Lei nº 14.572/2026: (1) Entrada em vigor imediata na publicação — sancionada em 26/06/2026, publicada no DOE de 27/06/2026 e republicada em 18/07/2026 (art. 105), com criação da Classe D (arts. 6º, § 2º e 99) e redução imediata do interstício para 18 meses, revogando o antigo interstício de 2 anos da Lei nº 9.586/2011 (art. 100), mantidos provisoriamente apenas critérios e procedimentos operacionais compatíveis até novas resoluções do TJPB; (2) Out/2026: coluna inicial 'Atual (Out/26)' das tabelas do Anexo II (já com D-I e D-II); (3) Jan/2027: implantação, com reflexos financeiros, do reposicionamento extraordinário em +1 padrão na mesma classe ou promoção V→I seguinte, preservadas as datas individuais de interstício e excetuado o estágio probatório (art. 87 e art. 101, II); (4) Mar e Dez de 2027, 2028 e 2029: reajustes remuneratórios escalonados (Analista +2% mar/+8% dez; Técnico, Auxiliar e Oficial de Justiça +2% mar/+6% dez — art. 101, I e IV–VI, e Anexo II); (5) Dez/2027, Dez/2028 e Dez/2029: escalonamento da Gratificação de Gabinete para Analista (79% até nov/2027; 78% dez/2027–nov/2028; 77% dez/2028–nov/2029; 75% a partir de dez/2029 — art. 59, § 2º, I); (6) Out/2029: início de incidência dos novos percentuais do Adicional de Qualificação do art. 66 (art. 97 — com erro material de remissão ao 'art. 67' — e art. 101, III).",
+      "fonteTitulo": "Lei nº 14.572/2026 (DOE 27/06/2026; repub. 18/07/2026) e Lei nº 9.586/2011 (referência transitória do art. 100)",
       "fonteUrl": "https://sapl.al.pb.leg.br/norma/19017",
       "fontesAdicionais": [
         {
-          "titulo": "Lei nº 9.586/2011 (regime vigente em 2026)",
+          "titulo": "Lei nº 9.586/2011 (PCCR anterior — transição operacional compatível pelo art. 100)",
           "url": "https://sapl.al.pb.leg.br/norma/10336"
         }
       ],
       "subgroups": [
         {
-          "id": "tjpb-2026",
-          "shortLabel": "Regime vigente em 2026 (Lei 9.586/2011 · 15 padrões)",
-          "label": "Regime vigente até 31/12/2026 · Lei nº 9.586/2011 (Classes A–C × Padrões I–V = 15 posições)",
-          "type": "steps",
-          "cargosAbrangidos": "Servidores efetivos do Poder Judiciário da Paraíba (Analista Judiciário, Técnico Judiciário, Oficial de Justiça e Auxiliar Judiciário) sob o regime da Lei nº 9.586/2011.",
-          "estruturaResumo": "3 classes (A, B, C) × 5 padrões (I a V) = 15 posições em trilha sequencial contínua (A-I → C-V).",
-          "groups": [
-            {
-              "label": "Classe A",
-              "hint": "Ingresso · Padrões I a V",
-              "items": [
-                {
-                  "code": "A-I",
-                  "label": "Padrão I"
-                },
-                {
-                  "code": "A-II",
-                  "label": "Padrão II"
-                },
-                {
-                  "code": "A-III",
-                  "label": "Padrão III"
-                },
-                {
-                  "code": "A-IV",
-                  "label": "Padrão IV"
-                },
-                {
-                  "code": "A-V",
-                  "label": "Padrão V"
-                }
-              ]
-            },
-            {
-              "label": "Classe B",
-              "hint": "Intermediária · Padrões I a V",
-              "items": [
-                {
-                  "code": "B-I",
-                  "label": "Padrão I"
-                },
-                {
-                  "code": "B-II",
-                  "label": "Padrão II"
-                },
-                {
-                  "code": "B-III",
-                  "label": "Padrão III"
-                },
-                {
-                  "code": "B-IV",
-                  "label": "Padrão IV"
-                },
-                {
-                  "code": "B-V",
-                  "label": "Padrão V"
-                }
-              ]
-            },
-            {
-              "label": "Classe C",
-              "hint": "Topo em 2026 · Padrões I a V",
-              "items": [
-                {
-                  "code": "C-I",
-                  "label": "Padrão I"
-                },
-                {
-                  "code": "C-II",
-                  "label": "Padrão II"
-                },
-                {
-                  "code": "C-III",
-                  "label": "Padrão III"
-                },
-                {
-                  "code": "C-IV",
-                  "label": "Padrão IV"
-                },
-                {
-                  "code": "C-V",
-                  "label": "Padrão V"
-                }
-              ]
-            }
-          ],
-          "stepRuleSameGroup": {
-            "titulo": "Progressão Funcional (na mesma classe)",
-            "regra": "Passagem de um padrão para o seguinte dentro da mesma classe (I → V): interstício de 2 anos de efetivo exercício no padrão (arts. 5º–8º).",
-            "artigos": "Arts. 2º e 5º–8º da Lei nº 9.586/2011"
-          },
-          "stepRuleNextGroup": {
-            "titulo": "Promoção (do Padrão V para o Padrão I seguinte)",
-            "regra": "Passagem do Padrão V de uma classe para o Padrão I da classe imediatamente superior (A-V → B-I; B-V → C-I): interstício de 2 anos + avaliação de desempenho + curso de aperfeiçoamento (arts. 9º–11).",
-            "artigos": "Arts. 9º–11 da Lei nº 9.586/2011"
-          },
-          "comoLer": {
-            "steps": "A-I → A-V (Progressão) → B-I (Promoção) → B-V → C-I (Promoção) → C-V | vigente em 2026; alterne para a opção 'Novo PCCR 2027' para ver a ampliação para Classe D."
-          },
-          "fonteTitulo": "Lei nº 9.586/2011 (arts. 2º e 5º–11 — regime vigente até 31/12/2026)",
-          "fonteUrl": "https://sapl.al.pb.leg.br/norma/10336"
-        },
-        {
           "id": "tjpb-2027",
-          "shortLabel": "Novo PCCR 2027 (Lei 14.572/2026 · 17 padrões)",
-          "label": "Novo PCCR (implantação em jan/2027) · Lei nº 14.572/2026 (Classes A–C I–V + Classe D I–II = 17 posições)",
+          "shortLabel": "PCCR vigente (Lei 14.572/2026 · 17 padrões)",
+          "label": "PCCR vigente desde 27/06/2026 · Lei nº 14.572/2026 (Classes A–C I–V + Classe D I–II = 17 posições)",
           "type": "steps",
-          "cargosAbrangidos": "Servidores efetivos do Poder Judiciário da Paraíba abrangidos pelo novo PCCR da Lei nº 14.572/2026 (Anexo II).",
-          "estruturaResumo": "4 classes totalizando 17 padrões sequenciais: Classes A, B e C (padrões I–V cada) + nova Classe D (padrões I e II).",
+          "cargosAbrangidos": "Servidores efetivos do Poder Judiciário da Paraíba: Analista Judiciário, Oficial de Justiça (nível médio para atuais ocupantes e nível superior para futuros concursos — art. 102), Técnico Judiciário e Auxiliar Judiciário (art. 6º e Anexos I–II).",
+          "estruturaResumo": "4 classes totalizando 17 padrões sequenciais: Classes A, B e C (padrões I–V cada) + nova Classe D (padrões I e II — arts. 6º, § 2º e 99).",
           "groups": [
             {
               "label": "Classe A",
@@ -5446,7 +5344,7 @@
             },
             {
               "label": "Classe D",
-              "hint": "Nova classe final (2027) · Padrões I e II",
+              "hint": "Nova classe final (arts. 6º, § 2º e 99) · Padrões I e II",
               "items": [
                 {
                   "code": "D-I",
@@ -5461,19 +5359,123 @@
           ],
           "stepRuleSameGroup": {
             "titulo": "Progressão Funcional (tempo ou tempo + merecimento)",
-            "regra": "Padrões I a IV: progressão por tempo a cada 18 meses; do Padrão IV para V (ou por merecimento): 15 meses + mínimo 70% na avaliação de desempenho + 30h de capacitação (arts. 21–27).",
-            "artigos": "Arts. 6º e 21–27 da Lei nº 14.572/2026"
+            "regra": "Por tempo de efetivo exercício (padrões I a V): interstício de 18 meses + requisitos em resolução (art. 26, I). Por tempo combinado com merecimento (especificamente na passagem do Padrão IV para o Padrão V): interstício de 15 meses + mínimo de 70% na avaliação de desempenho + capacitação mínima de 24h/ano e 30h no interstício (art. 26, II e § 1º). Interstício de 18 meses aplicável desde a publicação (art. 100).",
+            "artigos": "Arts. 6º, 21–27 e 100 da Lei nº 14.572/2026"
           },
           "stepRuleNextGroup": {
             "titulo": "Promoção (do Padrão V para o Padrão I da classe seguinte)",
-            "regra": "Passagem do Padrão V para o Padrão I da classe imediatamente superior (A-V→B-I, B-V→C-I, C-V→D-I) após 18 meses + avaliação de desempenho + curso de capacitação (art. 28).",
-            "artigos": "Art. 28 e Anexo II da Lei nº 14.572/2026"
+            "regra": "Passagem do Padrão V para o Padrão I da classe imediatamente superior (A-V→B-I, B-V→C-I, C-V→D-I) mediante interstício de 18 meses em relação à progressão anterior + avaliação formal de desempenho + curso de aperfeiçoamento na forma de resolução (art. 28 e art. 100).",
+            "artigos": "Arts. 28, 99, 100 e Anexo II da Lei nº 14.572/2026"
           },
           "comoLer": {
-            "steps": "A-I → A-V → B-I → B-V → C-I → C-V → D-I → D-II | novo desenho com 17 posições a partir de jan/2027."
+            "steps": "A-I → A-V → B-I → B-V → C-I → C-V → D-I → D-II | Lei nº 14.572/2026 em vigor desde 27/06/2026 (interstício imediato de 18 meses); reposicionamento em jan/2027, reajustes mar/dez 2027–2029 e novo AQ em out/2029."
           },
-          "fonteTitulo": "Lei nº 14.572/2026 (arts. 6º, 21–28 e Anexo II — pub. 26/06/2026, repub. 18/07/2026)",
+          "fonteTitulo": "Lei nº 14.572/2026 (arts. 6º, 21–28, 59, 66, 87, 97, 99–102, 105–106 e Anexo II — DOE 27/06/2026; repub. 18/07/2026)",
           "fonteUrl": "https://sapl.al.pb.leg.br/norma/19017"
+        },
+        {
+          "id": "tjpb-2026",
+          "shortLabel": "PCCR anterior / transição (Lei 9.586/2011 · 15 padrões)",
+          "label": "PCCR anterior e transição operacional · Lei nº 9.586/2011 (Classes A–C × Padrões I–V = 15 posições)",
+          "type": "steps",
+          "cargosAbrangidos": "Servidores efetivos do Poder Judiciário da Paraíba (Analista Judiciário, Oficial de Justiça, Técnico Judiciário e Auxiliar Judiciário) na estrutura histórica da Lei nº 9.586/2011.",
+          "estruturaResumo": "3 classes (A, B, C) × 5 padrões (I a V) = 15 posições em trilha sequencial contínua (A-I → C-V), anterior à criação da Classe D.",
+          "notaEscopo": "Regra de transição (art. 100 da Lei nº 14.572/2026): critérios, procedimentos e requisitos operacionais das normas anteriores compatíveis permanecem aplicáveis apenas até a edição das novas resoluções regulamentares do TJPB — estando já revogado desde 27/06/2026 o antigo interstício de 2 anos (24 meses), substituído imediatamente pelo interstício de 18 meses.",
+          "groups": [
+            {
+              "label": "Classe A",
+              "hint": "Ingresso · Padrões I a V",
+              "items": [
+                {
+                  "code": "A-I",
+                  "label": "Padrão I"
+                },
+                {
+                  "code": "A-II",
+                  "label": "Padrão II"
+                },
+                {
+                  "code": "A-III",
+                  "label": "Padrão III"
+                },
+                {
+                  "code": "A-IV",
+                  "label": "Padrão IV"
+                },
+                {
+                  "code": "A-V",
+                  "label": "Padrão V"
+                }
+              ]
+            },
+            {
+              "label": "Classe B",
+              "hint": "Intermediária · Padrões I a V",
+              "items": [
+                {
+                  "code": "B-I",
+                  "label": "Padrão I"
+                },
+                {
+                  "code": "B-II",
+                  "label": "Padrão II"
+                },
+                {
+                  "code": "B-III",
+                  "label": "Padrão III"
+                },
+                {
+                  "code": "B-IV",
+                  "label": "Padrão IV"
+                },
+                {
+                  "code": "B-V",
+                  "label": "Padrão V"
+                }
+              ]
+            },
+            {
+              "label": "Classe C",
+              "hint": "Topo no PCCR anterior (Lei nº 9.586/2011) · Padrões I a V",
+              "items": [
+                {
+                  "code": "C-I",
+                  "label": "Padrão I"
+                },
+                {
+                  "code": "C-II",
+                  "label": "Padrão II"
+                },
+                {
+                  "code": "C-III",
+                  "label": "Padrão III"
+                },
+                {
+                  "code": "C-IV",
+                  "label": "Padrão IV"
+                },
+                {
+                  "code": "C-V",
+                  "label": "Padrão V"
+                }
+              ]
+            }
+          ],
+          "stepRuleSameGroup": {
+            "titulo": "Progressão Funcional (regra histórica da Lei nº 9.586/2011)",
+            "regra": "No texto original da Lei nº 9.586/2011 (art. 8º), a passagem para o padrão seguinte na mesma classe exigia interstício de 2 anos e critérios fixados em resolução. Atenção: o interstício de 2 anos foi revogado pelo art. 100 da Lei nº 14.572/2026 (passando a 18 meses desde 27/06/2026).",
+            "artigos": "Arts. 5º e 7º–10 da Lei nº 9.586/2011 c/c art. 100 da Lei nº 14.572/2026"
+          },
+          "stepRuleNextGroup": {
+            "titulo": "Promoção (regra histórica da Lei nº 9.586/2011)",
+            "regra": "No texto original da Lei nº 9.586/2011 (art. 11), a passagem do Padrão V para o Padrão I da classe seguinte (A-V → B-I; B-V → C-I) exigia interstício de 2 anos + avaliação formal de desempenho + curso de aperfeiçoamento em resolução. Atenção: o interstício passou imediatamente a 18 meses (art. 100 da Lei nº 14.572/2026).",
+            "artigos": "Art. 11 da Lei nº 9.586/2011 c/c art. 100 da Lei nº 14.572/2026"
+          },
+          "comoLer": {
+            "steps": "A-I → A-V (Progressão) → B-I (Promoção) → B-V → C-I (Promoção) → C-V | grade histórica da Lei nº 9.586/2011 (interstício de 2 anos já revogado pelo art. 100 da Lei nº 14.572/2026)."
+          },
+          "fonteTitulo": "Lei nº 9.586/2011 (arts. 2º, 5º e 7º–11 — transição operacional delimitada pelo art. 100 da Lei nº 14.572/2026)",
+          "fonteUrl": "https://sapl.al.pb.leg.br/norma/10336"
         }
       ]
     },
