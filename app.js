@@ -18,18 +18,18 @@
   const DATA_STATE_LEGEND = [
     {
       dotClass: 'dot-ok',
-      label: 'Tabela nominal 2026 publicada e transcrita',
-      meaning: 'Valores oficiais de 2026 disponíveis para consulta interativa por cargo, classe e nível/referência na aba "Minha Remuneração".'
+      label: 'Tabela nominal 2026 disponível',
+      meaning: 'Valores oficiais de 2026 disponíveis para consulta direta por cargo, classe e nível/referência na aba "2. Minha Remuneração".'
     },
     {
       dotClass: 'dot-info',
-      label: 'Reajuste linear (+10%) sem tabela nominal republicada',
-      meaning: 'A Lei nº 14.381/2026 prevê reajuste linear, mas não há nova tabela nominal consolidada publicada; confira na lei-base e no órgão.'
+      label: 'Reajuste linear (+10%) sem nova tabela publicada',
+      meaning: 'A Lei nº 14.381/2026 prevê reajuste linear, sem nova tabela nominal consolidada publicada pela SEAD; confira na lei-base e no órgão.'
     },
     {
       dotClass: 'dot-warn',
-      label: 'Anexo oficial disponível (aguarda transcrição)',
-      meaning: 'O documento existe em PDF ou planilha ODS no órgão oficial, mas os valores por classe e nível ainda aguardam transcrição estruturada.'
+      label: 'Anexo oficial do próprio órgão',
+      meaning: 'Os valores constam em publicação oficial do respectivo órgão ou Poder e ainda não estão integrados à consulta por nível neste portal.'
     },
     {
       dotClass: 'dot-warn',
@@ -39,12 +39,12 @@
     {
       dotClass: 'dot-neutral',
       label: 'Referência anterior publicada (2024)',
-      meaning: 'Última referência localizada é de 2024 (regime CLT), sem ato de reajuste 2025/2026 localizado.'
+      meaning: 'Última tabela oficial publicada é de 2024 (regime CLT), sem ato posterior de reajuste localizado.'
     },
     {
       dotClass: 'dot-danger',
-      label: 'Levantamento pendente',
-      meaning: 'Informação remuneratória ainda em levantamento técnico; não utilize como referência vigente.'
+      label: 'Em consolidação oficial',
+      meaning: 'Informação remuneratória ainda não consolidada em tabela oficial; consulte a legislação e o setor de pessoal do órgão.'
     }
   ];
 
@@ -213,9 +213,9 @@
         dotClass: 'dot-ok',
         tagClass: 'tag-ok',
         isNominal: true,
-        shortLabel: 'Tabela nominal publicada (2026)',
+        shortLabel: 'Tabela 2026 disponível',
         valueType: 'Tabela nominal 2026 publicada',
-        disclaimer: 'Valores extraídos de tabela oficial 2026 publicada. Confira abaixo a natureza (vencimento básico, subsídio ou total com parcelas).'
+        disclaimer: 'Valores conforme tabela oficial 2026 publicada. Confira abaixo a natureza (vencimento básico, subsídio ou total com parcelas).'
       };
     }
     if (s.indexOf('Reajuste 2026 linear') !== -1) {
@@ -224,9 +224,9 @@
         dotClass: 'dot-info',
         tagClass: 'tag-info',
         isNominal: false,
-        shortLabel: 'Reajuste linear (+10%) sem tabela republicada',
+        shortLabel: 'Reajuste linear (+10%) sem nova tabela',
         valueType: 'Reajuste linear 2026 (+10%) sem tabela nominal republicada',
-        disclaimer: 'A Lei nº 14.381/2026 prevê +10% sobre a tabela da lei-base, mas não há tabela nominal 2026 republicada para este plano.'
+        disclaimer: 'A Lei nº 14.381/2026 prevê +10% sobre a tabela da lei-base, sem nova tabela nominal consolidada publicada pela SEAD para este plano.'
       };
     }
     if (s.indexOf('Anexo em') !== -1) {
@@ -235,9 +235,9 @@
         dotClass: 'dot-warn',
         tagClass: 'tag-warn',
         isNominal: false,
-        shortLabel: 'Anexo oficial (valores não extraídos)',
-        valueType: 'Anexo oficial em PDF/ODS — valores ainda não extraídos',
-        disclaimer: 'Existe documento oficial em PDF ou ODS publicado pelo órgão, mas os valores ainda aguardam extração estruturada para o portal.'
+        shortLabel: 'Anexo oficial do órgão',
+        valueType: 'Anexo oficial publicado pelo próprio órgão',
+        disclaimer: 'Os valores constam em publicação oficial do respectivo órgão ou Poder e ainda não estão integrados à consulta por nível neste portal.'
       };
     }
     if (s.indexOf('2027') !== -1) {
@@ -259,7 +259,7 @@
         isNominal: false,
         shortLabel: 'Referência anterior (2024 · CLT)',
         valueType: 'Referência publicada em 2024 (regime próprio CLT)',
-        disclaimer: 'Última tabela localizada é de 2024 (fora da Lei nº 14.381/2026); não localizada resolução de reajuste 2025/2026.'
+        disclaimer: 'Última tabela publicada é de 2024 (regime próprio CLT, fora da Lei nº 14.381/2026), sem resolução posterior de reajuste localizada.'
       };
     }
     return {
@@ -267,9 +267,9 @@
       dotClass: 'dot-danger',
       tagClass: 'tag-danger',
       isNominal: false,
-      shortLabel: 'Levantamento pendente',
-      valueType: 'Levantamento pendente (sem valor validado)',
-      disclaimer: 'Dado remuneratório ainda em levantamento técnico; não utilizar como valor vigente validado.'
+      shortLabel: 'Em consolidação oficial',
+      valueType: 'Sem tabela nominal consolidada',
+      disclaimer: 'Informação remuneratória ainda em consolidação; consulte a legislação vigente e o setor de pessoal do órgão.'
     };
   }
 
@@ -637,13 +637,13 @@
       strip.innerHTML = [
         {
           value: String(total),
-          label: 'Registros mapeados',
+          label: 'Carreiras e normas no portal',
           note: `${civis} PCCRs civis · ${especiais} regimes/quadros distintos (especial, militar e LC 58/2003)`
         },
         {
           value: String(transcritas),
-          label: 'Tabelas 2026 transcritas',
-          note: `Consulta interativa por nível (${subtabelasCount} subtabelas oficiais SEAD e DPE)`
+          label: 'Tabelas 2026 para consulta',
+          note: `Consulta direta por cargo, classe e nível (${subtabelasCount} tabelas oficiais SEAD e DPE)`
         },
         {
           value: String(lineares),
@@ -716,11 +716,11 @@
     const reasonEl = document.getElementById('export-unavailable-reason');
 
     if (filtered.length === total && activeChips.length === 0) {
-      countEl.textContent = `Exibindo todos os ${total} registros mapeados`;
+      countEl.textContent = `Exibindo todos os ${total} planos e normas`;
     } else if (filtered.length === 1) {
-      countEl.textContent = `1 registro encontrado (de ${total})`;
+      countEl.textContent = `1 plano encontrado (de ${total})`;
     } else {
-      countEl.textContent = `${filtered.length} registros encontrados (de ${total})`;
+      countEl.textContent = `${filtered.length} planos encontrados (de ${total})`;
     }
 
     if (activeChips.length > 0) {
@@ -917,7 +917,7 @@
               <div class="plan-status-cluster" aria-label="Estado documental da carreira">
                 <span class="status-line">
                   <span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>
-                  ${escapeHtml(analysis.hasStructuredTables ? 'Tabela 2026 transcrita (consulta por nível)' : tMeta.shortLabel)}
+                  ${escapeHtml(analysis.hasStructuredTables ? 'Tabela 2026 disponível (consulta por nível)' : tMeta.shortLabel)}
                 </span>
                 <span class="status-line">
                   <span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>
@@ -1210,7 +1210,7 @@
     if (tb.layout === 'matrix') {
       fullTableHtml = `
         <p class="table-scroll-hint">Deslize a tabela lateralmente para visualizar todos os níveis · clique em qualquer valor para consultar →</p>
-        <div class="table-wrap" tabindex="0" aria-label="Tabela nominal completa transcrita de ${escapeHtml(tb.label)}">
+        <div class="table-wrap" tabindex="0" aria-label="Tabela oficial completa de ${escapeHtml(tb.label)}">
           <table class="data-table remun-nominal-table">
             <thead>
               <tr>
@@ -1390,7 +1390,7 @@
       <div class="detail-section">
         <details class="remun-full-details" open>
           <summary class="remun-full-summary">
-            <span>Tabela nominal completa transcrita (${escapeHtml(tb.label)})</span>
+            <span>Tabela oficial completa (${escapeHtml(tb.label)})</span>
             <span class="summary-chevron" aria-hidden="true">▾</span>
           </summary>
           <div class="remun-full-body">
@@ -1421,7 +1421,7 @@
     document.getElementById('drawer-title').textContent = plan.nome;
 
     document.getElementById('drawer-badges').innerHTML = `
-      <span class="status-line"><span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(analysis.hasStructuredTables ? 'Tabela 2026 transcrita' : tMeta.shortLabel)}</span>
+      <span class="status-line"><span class="status-dot ${tMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(analysis.hasStructuredTables ? 'Tabela 2026 disponível' : tMeta.shortLabel)}</span>
       <span class="status-line"><span class="status-dot ${vMeta.dotClass}" aria-hidden="true"></span>${escapeHtml(vMeta.label)}</span>
       ${hasAdiImpact(plan) ? `<span class="tag-inline ${getAdiTagClass(plan.impacto_adi_7218)}">${escapeHtml(getAdiShortLabel(plan.impacto_adi_7218))}</span>` : ''}
     `;
@@ -1448,10 +1448,10 @@
         || (analysis.rows.length > 0 ? analysis.rows.map(function (r) { return r.cargo; }).join('; ') : 'Consulte a relação completa de cargos na norma instituidora.');
 
       const availableItems = [
-        'Identificação da norma instituidora, última alteração registrada e links oficiais conferidos',
+        'Norma instituidora, última alteração registrada e links diretos para as fontes oficiais',
         analysis.hasStructuredTables
-          ? `Consulta interativa na aba "2. Minha Remuneração" com ${analysis.stData.tables.length} ${analysis.stData.tables.length === 1 ? 'tabela nominal 2026 transcrita' : 'tabelas nominais 2026 transcritas'}`
-          : `Estado remuneratório registrado: ${tMeta.shortLabel} (sem tabela nominal 2026 transcrita até o momento)`,
+          ? `Consulta por cargo, classe e nível na aba "2. Minha Remuneração" (${analysis.stData.tables.length} ${analysis.stData.tables.length === 1 ? 'tabela oficial 2026 disponível' : 'tabelas oficiais 2026 disponíveis'})`
+          : `Situação remuneratória: ${tMeta.shortLabel} (sem tabela nominal 2026 disponível para consulta por nível)`,
         'Regras e estrutura de evolução funcional disponíveis na aba "3. Evolução funcional"'
       ];
       const pendingNote = !tMeta.isNominal
@@ -1618,7 +1618,7 @@
               </div>
               <div class="remun-summary-row">
                 <span class="remun-summary-key">Motivo da ausência de consulta por nível</span>
-                <span class="remun-summary-val">${escapeHtml(tMeta.disclaimer)} Para preservar a fidelidade institucional, este portal não estima nem recalcula valores sem tabela nominal oficial publicada e transcrita.</span>
+                <span class="remun-summary-val">${escapeHtml(tMeta.disclaimer)} Para preservar a segurança da informação, este portal não estima nem recalcula valores quando não há tabela nominal oficial publicada.</span>
               </div>
               <div class="remun-summary-row">
                 <span class="remun-summary-key">Fonte oficial para consulta</span>
@@ -2159,24 +2159,24 @@
         <div class="detail-section">
           <h3>Regras gerais × regras específicas desta carreira</h3>
           <div class="info-panel info-panel-info">
-            <strong>Separação de escopo:</strong> ${isOutroPoder
+            <strong>Alcance da norma:</strong> ${isOutroPoder
               ? 'órgãos autônomos e outros Poderes possuem estatutos e regulamentos próprios, aplicando-se a Lei Complementar nº 58/2003 apenas de forma subsidiária quando prevista em lei.'
-              : 'para servidores civis estatutários, as licenças e direitos gerais abaixo derivam da Lei Complementar nº 58/2003 (com redação da LC nº 190/2024), enquanto vantagens e gratificações próprias constam na lei específica da carreira.'}
+              : 'para servidores civis estatutários, as licenças e direitos gerais abaixo derivam da Lei Complementar nº 58/2003 (com redação vigente da LC nº 190/2024), enquanto vantagens e gratificações próprias constam na lei específica da carreira.'}
           </div>
         </div>
 
         <div class="detail-section">
-          <h3>Direitos estatutários gerais já documentados (LC nº 58/2003)</h3>
+          <h3>Direitos estatutários gerais disponíveis (LC nº 58/2003)</h3>
           <div class="drawer-direitos-stack">${direitoCardsHtml}</div>
           <div style="margin-top:12px;">
-            <button type="button" class="btn btn-secondary btn-sm" id="drawer-go-direitos">Ver todas as 14 variáveis na seção Direitos e vantagens →</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="drawer-go-direitos">Ver guia completo na seção Direitos e vantagens →</button>
           </div>
         </div>
 
         <div class="detail-section">
           <h3>Vantagens e regras específicas desta carreira</h3>
           <div class="info-panel">
-            Adicionais, gratificações e auxílios específicos desta carreira constam na norma instituidora (<a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>) e na última alteração registrada (<a href="${escapeHtml(plan.url_ultima_alteracao)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.ultima_alteracao)} ↗</a>). Fichas individuais de vantagens setoriais seguem em levantamento.
+            Adicionais, gratificações e auxílios específicos desta carreira constam na norma instituidora (<a href="${escapeHtml(plan.url_norma_base)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.norma_base)} ↗</a>) e na última alteração registrada (<a href="${escapeHtml(plan.url_ultima_alteracao)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.ultima_alteracao)} ↗</a>). As fichas individuais de vantagens específicas serão incluídas progressivamente.
           </div>
         </div>
       `;
@@ -2187,7 +2187,7 @@
     const hist = Array.isArray(plan.historico_normativo) ? plan.historico_normativo : [];
     bodyEl.innerHTML = `
       <div class="detail-section">
-        <h3>Normas oficiais e distinção de datas</h3>
+        <h3>Normas oficiais e datas de referência</h3>
         <div class="transparency-grid">
           <div class="transparency-item">
             <div class="transparency-label">Norma instituidora</div>
@@ -2202,11 +2202,11 @@
             <div class="transparency-value"><a href="${escapeHtml(plan.url_tabela)}" target="_blank" rel="noopener noreferrer">${escapeHtml(plan.fonte_tabela)} ↗</a></div>
           </div>
           <div class="transparency-item">
-            <div class="transparency-label">Datas de referência e conferência</div>
+            <div class="transparency-label">Datas de referência</div>
             <div class="transparency-value">
-              Ficha conferida: <strong>${escapeHtml(plan.conferido_em || DATA.metadata.baseDateBR)}</strong> ·
+              Atualização da ficha: <strong>${escapeHtml(plan.conferido_em || DATA.metadata.baseDateBR)}</strong> ·
               Tabela SEAD: ${escapeHtml(DATA.metadata.seadTableDateBR || '09/06/2026')} ·
-              Levantamento base: ${escapeHtml(DATA.metadata.documentAuditDateBR || DATA.metadata.driveAuditCutoffBR)}
+              Acervo base: ${escapeHtml(DATA.metadata.documentAuditDateBR || DATA.metadata.driveAuditCutoffBR)}
             </div>
           </div>
         </div>
@@ -2528,29 +2528,30 @@
     const lawsGrid = document.getElementById('laws-grid');
     if (!grid || !lawsGrid || !DATA) return;
 
-    const fieldLabels = [
-      ['quemTemDireito', 'Quem pode requerer'],
-      ['requisitos', 'Requisitos'],
-      ['documentos', 'Documentos exigidos'],
-      ['formaCalculo', 'Duração / forma de cálculo'],
-      ['baseLegal', 'Base legal'],
-      ['dataInicio', 'Início da vigência e férias'],
-      ['impedimentos', 'Impedimentos e dever de comunicação'],
-      ['acumulacao', 'Adoção conjunta / acumulação'],
-      ['procedimento', 'Procedimento'],
-      ['unidadeResponsavel', 'Unidade responsável'],
-      ['prazoAnalise', 'Prazo de análise'],
-      ['recurso', 'Recurso / revisão'],
-      ['historicoAlteracoes', 'Conferência legislativa']
-    ];
-
     grid.innerHTML = (DATA.direitosGerais || []).map(function (d) {
+      const hasLc190 = String(d.baseLegal || '').indexOf('190/2024') !== -1;
+      const badgeText = hasLc190 ? 'LC nº 58/2003 · Redação LC nº 190/2024' : 'LC nº 58/2003 · Estatuto Geral';
+      const fieldLabels = [
+        ['quemTemDireito', 'Quem pode requerer'],
+        ['requisitos', 'Requisitos'],
+        ['documentos', 'Documentos exigidos'],
+        ['formaCalculo', 'Duração / forma de cálculo'],
+        ['baseLegal', 'Base legal'],
+        ['dataInicio', hasLc190 ? 'Início da vigência e férias' : 'Início da vigência'],
+        ['impedimentos', hasLc190 ? 'Impedimentos e dever de comunicação' : 'Impedimentos'],
+        ['acumulacao', hasLc190 ? 'Adoção conjunta / acumulação' : 'Acumulação e incompatibilidades'],
+        ['procedimento', 'Procedimento'],
+        ['unidadeResponsavel', 'Unidade responsável'],
+        ['prazoAnalise', 'Prazo de análise'],
+        ['recurso', 'Recurso / revisão'],
+        ['historicoAlteracoes', 'Histórico normativo']
+      ];
       const linkHtml = d.urlBaseLegal
         ? `<div class="direito-card-source"><a href="${escapeHtml(d.urlBaseLegal)}" target="_blank" rel="noopener noreferrer">Consultar base legal oficial no SAPL/ALPB ↗</a></div>`
         : '';
       return `
         <article class="direito-card">
-          <span class="tag-inline tag-info">LC nº 58/2003 · Redação LC nº 190/2024</span>
+          <span class="tag-inline tag-info">${escapeHtml(badgeText)}</span>
           <h3>${escapeHtml(d.nome)}</h3>
           <div class="direito-fields-grid">
             ${fieldLabels.map(function (pair) {

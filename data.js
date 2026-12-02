@@ -16,7 +16,7 @@
     "driveAuditCutoffBR": "21/08/2026",
     "documentAuditDateBR": "21/08/2026",
     "totalPlans": 34,
-    "governanceNote": "Estrutura editorial em 4 camadas alinhada às atribuições da GEDIV/DEREH/SEAD-PB (Decreto nº 41.415/2021, art. 56; Lei nº 13.099/2024).",
+    "governanceNote": "Informações organizadas conforme as atribuições da GEDIV/DEREH/SEAD-PB (Decreto nº 41.415/2021, art. 56; Lei nº 13.099/2024).",
     "masterSourceTitle": "Tabela com o Padrão Remuneratório das Categorias Funcionais do Estado da Paraíba | 2026 (SEAD-PB, 09/06/2026)",
     "masterSourceUrl": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf",
     "portalTransparenciaUrl": "https://transparencia.pb.gov.br/tabela-padrao-remuneratorio"
@@ -74,28 +74,28 @@
   ],
   "fourLevelModel": [
     {
-      "nivel": "Camada 1 · Identificação e enquadramento",
-      "escopo": "Nome de consulta, denominação normativa, sigla, tipo de registro (plano civil, quadro especial, regime militar ou estatuto geral), órgão, cargos, regime jurídico e situação de vigência.",
-      "criterioEditorial": "Exibe abertamente o estado documental de cada registro, separando o que está publicado do que depende de consolidação ou levantamento.",
-      "status": "Ativo nos 34 registros"
+      "nivel": "1. Identificação da carreira",
+      "escopo": "Nome usual e denominação legal, sigla, tipo de vínculo (PCCR civil, quadro especial, regime militar ou estatuto geral), órgão, cargos, regime jurídico e situação de vigência.",
+      "criterioEditorial": "Indica claramente a situação de cada carreira, distinguindo tabelas vigentes, reajustes lineares e normas em implantação.",
+      "status": "Disponível nos 34 registros"
     },
     {
-      "nivel": "Camada 2 · Consulta remuneratória estruturada",
+      "nivel": "2. Remuneração por cargo e nível",
       "escopo": "Consulta por cargo/tabela, classe e nível/referência com distinção explícita entre vencimento básico, subsídio, total com parcelas, parcelas à parte, jornada confirmada e fonte oficial.",
       "criterioEditorial": "Nunca agrupa valores de naturezas diferentes sob o rótulo genérico de 'salário' nem soma automaticamente parcelas condicionadas ou tabelas judiciais.",
-      "status": "19 tabelas nominais 2026 transcritas (42 subtabelas)"
+      "status": "19 tabelas nominais 2026 disponíveis (42 tabelas)"
     },
     {
-      "nivel": "Camada 3 · Guia de Direitos e Vantagens",
-      "escopo": "Fichas estruturadas (quem tem direito, requisitos, documentos, duração/cálculo, início, impedimentos, acumulação, procedimento, unidade responsável, prazo, recurso e base legal).",
+      "nivel": "3. Direitos e vantagens",
+      "escopo": "Orientações práticas sobre quem tem direito, requisitos, documentos, duração ou cálculo, prazos, impedimentos, procedimento, unidade responsável, recurso e base legal.",
       "criterioEditorial": "Separa direitos estatutários gerais da LC nº 58/2003 (redação da LC nº 190/2024) das vantagens específicas de cada carreira e dos regimes CLT e militar.",
-      "status": "3 licenças estatutárias detalhadas · expansão contínua"
+      "status": "3 licenças estatutárias detalhadas · inclusão progressiva"
     },
     {
-      "nivel": "Camada 4 · Legislação, histórico e decisões judiciais",
+      "nivel": "4. Legislação e histórico",
       "escopo": "Norma instituidora, alterações, regulamentos, normas históricas revogadas e decisões judiciais (ADI 7.218/PB, ADI 825.584, ADI 5559) com links oficiais.",
-      "criterioEditorial": "Mantém leis revogadas apenas na linha do tempo histórica (sem duplicar fichas ativas) e delimita precisamente o alcance de cada decisão judicial.",
-      "status": "Integrado às 34 fichas"
+      "criterioEditorial": "Mantém leis revogadas apenas na linha do tempo histórica e delimita o alcance de cada decisão judicial por entidade e cargo.",
+      "status": "Disponível nos 34 registros"
     }
   ],
   "direitosVantagensSchema": [
@@ -131,7 +131,7 @@
       "unidadeResponsavel": "Órgão de lotação / Perícia Médica Oficial / SEAD · DEREH · GEDIV (Administração Direta).",
       "prazoAnalise": "Conforme agenda da perícia oficial e tramitação administrativa.",
       "recurso": "Pedido de reconsideração ou recurso administrativo na forma da LC nº 58/2003.",
-      "historicoAlteracoes": "Texto consolidado conferido no SAPL/ALPB até 2026 (última LC alteradora da LC nº 58/2003: LC nº 190/2024)."
+      "historicoAlteracoes": "Redação vigente consolidada até a Lei Complementar nº 190, de 22/01/2024."
     },
     {
       "id": "licenca-maternidade-adocao",
@@ -149,7 +149,7 @@
       "unidadeResponsavel": "SEAD · DEREH · GEDIV (Administração Direta) ou setor de gestão de pessoas da entidade autárquica/fundacional.",
       "prazoAnalise": "Tramitação prioritária conforme fluxo administrativo da SEAD.",
       "recurso": "Pedido de reconsideração ou recurso hierárquico administrativo (LC nº 58/2003).",
-      "historicoAlteracoes": "Nova redação dada pela LC nº 190, de 22/01/2024 (SAPL 16690). Conferência no SAPL/ALPB (2024–2026) confirmou ausência de lei complementar alteradora posterior."
+      "historicoAlteracoes": "Nova redação dada pela Lei Complementar nº 190, de 22/01/2024 (sem alteração complementar posterior até a data de atualização do portal)."
     },
     {
       "id": "licenca-paternidade-adocao",
@@ -167,7 +167,7 @@
       "unidadeResponsavel": "SEAD · DEREH · GEDIV (Administração Direta) ou setor de gestão de pessoas da entidade.",
       "prazoAnalise": "Conforme fluxo administrativo da SEAD e do órgão de lotação.",
       "recurso": "Pedido de reconsideração ou recurso administrativo (LC nº 58/2003).",
-      "historicoAlteracoes": "Seção IV-A incluída pela LC nº 190, de 22/01/2024 (SAPL 16690). Conferência no SAPL/ALPB (2024–2026) confirmou ausência de lei complementar alteradora posterior."
+      "historicoAlteracoes": "Seção IV-A incluída pela Lei Complementar nº 190, de 22/01/2024 (sem alteração complementar posterior até a data de atualização do portal)."
     }
   ],
   "plans": [
@@ -235,7 +235,7 @@
       "status_tabela": "Anexo em PDF (2023–2026)",
       "faixa_resumo": "Escalonamento 2023–2026 nos Anexos I–IV da Lei nº 12.730/2023 (+24% em 4 parcelas / faixa de 32%)",
       "evolucao": "Promoção funcional após estágio probatório, restrita exclusivamente a efetivos pela Lei nº 14.738/2026. Procurador/Auditor: interstício de 5 anos.",
-      "alertas": "Portal da Transparência exibe apenas folha individual; valores nominais exigem extração do PDF da Lei nº 12.730/2023.",
+      "alertas": "O Portal da Transparência do órgão exibe a folha individual; os valores nominais vigentes constam nos anexos oficiais da Lei nº 12.730/2023 (em PDF no SAPL/ALPB) e ainda não estão integrados à consulta por nível neste portal.",
       "fonte_tabela": "Anexos I–IV da Lei nº 12.730/2023 (DOE 05/07/2023)",
       "url_tabela": "https://sapl.al.pb.leg.br/norma/16231",
       "historico_normativo": [
@@ -360,7 +360,7 @@
       "status_tabela": "Reajuste 2026 linear (+10%)",
       "faixa_resumo": "Base nos anexos da Lei nº 8.447/2008 atualizada pelos reajustes lineares (+5% em 2025; +10% em 2026)",
       "evolucao": "Regime CLT (40h); Classes A–C × Níveis I–VII. Horizontal a cada 5 anos + avaliação; vertical por titulação.",
-      "alertas": "Norma instituidora (Lei nº 8.447/2008) apresentada separadamente das leis alteradoras posteriores (Leis nº 8.550/2008 e nº 8.675/2008). Sem tabela nominal 2026 publicada pela SEAD; incidência de reajuste linear de +10% (art. 4º da Lei nº 14.381/2026) a ser confirmada junto ao RH da companhia.",
+      "alertas": "Plano instituído pela Lei nº 8.447/2008, com alterações posteriores pelas Leis nº 8.550/2008 e nº 8.675/2008. Não há tabela nominal 2026 publicada pela SEAD; a aplicação do reajuste linear de 10% (art. 4º da Lei nº 14.381/2026) deve ser confirmada junto à área de gestão de pessoas da CEHAP.",
       "fonte_tabela": "Lei nº 8.447/2008 + Art. 4º da Lei nº 14.381/2026",
       "url_tabela": "https://cehap.pb.gov.br/anexos/RH-ControleInterno/LEI%20N%C2%BA%208.447-2008%20%20-%20PCCR%20CEHAP.pdf",
       "historico_normativo": [
@@ -401,8 +401,8 @@
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Analista (DP-AN): R$ 5.197,50 a R$ 7.420,88; Técnico (DP-TC): R$ 4.042,50 a R$ 5.948,25 (vigência 01/01/2026)",
       "evolucao": "Progressão: 12–24 meses + avaliação > 70%. Promoção: 12–24 meses + avaliação > 80% + capacitação.",
-      "alertas": "Tabelas de vencimento básico (Padrões 1 a 10) transcritas do Anexo I da Lei nº 14.259/2026 (+10% com efeitos a partir de 01/01/2026). Prevalecem sobre tabelas anteriores de 2024 eventualmente ainda exibidas em páginas estáticas da DPE-PB.",
-      "fonte_tabela": "Anexo I da Lei nº 14.259/2026 (SAPL 18530 / DOE 13/02/2026, pág. 2)",
+      "alertas": "Tabelas de vencimento básico (Padrões 1 a 10) conforme o Anexo I da Lei nº 14.259/2026 (+10% com efeitos a partir de 01/01/2026), que substituem as tabelas anteriores de 2024.",
+      "fonte_tabela": "Anexo I da Lei nº 14.259/2026 (DOE-PB de 13/02/2026, pág. 2)",
       "url_tabela": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2026/18530/14259.pdf",
       "historico_normativo": [
         {
@@ -442,7 +442,7 @@
       "status_tabela": "Reajuste 2026 linear (+10%)",
       "faixa_resumo": "Base nos anexos da Lei nº 8.660/2008 atualizada pelos reajustes lineares (+5% em 2025; +10% em 2026)",
       "evolucao": "Progressão vertical e horizontal com capacitação e avaliação de desempenho (atos confirmados no DOE 2025).",
-      "alertas": "Na ADI 7.218/PB, o STF declarou inconstitucionalidade parcial (com modulação de 24 meses) do art. 39 da Lei nº 8.660/2008 (representação judicial) e restringiu o cargo de Advogado (SJT-501) à consultoria jurídica histórica (art. 69 do ADCT). Não há tabela nominal 2026 publicada pela SEAD (aplica-se reajuste linear de +10% da Lei nº 14.381/2026). Eventuais estudos técnicos ou estimativas de impacto financeiro sem documento primário público anexado não são divulgados neste portal até publicação oficial.",
+      "alertas": "Na ADI 7.218/PB, o STF declarou inconstitucionalidade parcial (com modulação de 24 meses) do art. 39 da Lei nº 8.660/2008 (representação judicial) e restringiu o cargo de Advogado (SJT-501) à consultoria jurídica histórica (art. 69 do ADCT). Não há tabela nominal 2026 publicada pela SEAD; aplica-se o reajuste linear de 10% da Lei nº 14.381/2026. Eventual reestruturação da carreira depende de aprovação e publicação em lei estadual.",
       "fonte_tabela": "Lei nº 8.660/2008 + Art. 4º da Lei nº 14.381/2026",
       "url_tabela": "https://sapl.al.pb.leg.br/norma/9072",
       "historico_normativo": [
@@ -483,7 +483,7 @@
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Vencimento básico — Jornalismo, Publicidade e Propaganda (Superior): R$ 3.465,00 (A-I) a R$ 6.140,94 (C-VII); Serviços Técnicos (Médio): R$ 2.425,50 (A-I) a R$ 4.298,66 (C-VII)",
       "evolucao": "Progressão funcional com capacitação, desempenho e promoção conforme Lei nº 7.956/2006 e LC nº 58/2003.",
-      "alertas": "Divergência verificada no texto da Lei nº 14.377/2026 (conversão da MP nº 351/2025, SAPL 18736): o art. 1º menciona expressamente apenas a Área de Jornalismo, Publicidade e Propaganda, mas o Anexo Único da própria lei publica as tabelas das duas áreas (incluindo Serviços Técnicos). A Tabela SEAD/PB de 09/06/2026 (pág. 13) apresenta os valores das duas áreas já atualizados com o reajuste de 10% da Lei nº 14.381/2026. Recomenda-se confirmação junto ao setor de pessoal quanto ao alcance normativo em casos concretos.",
+      "alertas": "Atenção à redação da Lei nº 14.377/2026 (conversão da MP nº 351/2025): o art. 1º menciona expressamente apenas a Área de Jornalismo, Publicidade e Propaganda, enquanto o Anexo Único da mesma lei publica as tabelas das duas áreas (incluindo Serviços Técnicos). A Tabela SEAD/PB de 09/06/2026 (pág. 13) apresenta os valores das duas áreas já atualizados com o reajuste de 10% da Lei nº 14.381/2026. Recomenda-se confirmação junto ao setor de pessoal em casos concretos.",
       "fonte_tabela": "SEAD/PB — Padrão Remuneratório 2026 (pág. 13)",
       "url_tabela": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf",
       "historico_normativo": [
@@ -815,8 +815,8 @@
       "status_tabela": "Anexo em ODS/PDF (2026)",
       "faixa_resumo": "Data-base 2026 (+6% em 2 parcelas: jan e out/2026); última parcela de comissionados entra em vigor em 01/12/2026",
       "evolucao": "6 classes (A–F) × 3 padrões; progressão a cada 2 anos após probatório e promoção entre classes.",
-      "alertas": "O STF (ADI 5559) declarou a inconstitucionalidade do art. 5º, § 1º da Lei nº 10.432/2015. As tabelas nominais de 2026 encontram-se disponibilizadas pelo MPPB em arquivos de planilha (.ods) na seção 'Plano de Carreira' do Portal da Transparência do órgão e aguardam transcrição estruturada para este catálogo.",
-      "fonte_tabela": "Transparência MPPB — Gestão de Pessoas (arquivos .ods) e Lei nº 14.263/2026",
+      "alertas": "O STF (ADI 5559) declarou a inconstitucionalidade do art. 5º, § 1º da Lei nº 10.432/2015. As tabelas nominais de 2026 estão publicadas pelo MPPB na seção 'Plano de Carreira' do Portal da Transparência do órgão e ainda não estão integradas à consulta por nível neste portal.",
+      "fonte_tabela": "Portal da Transparência do MPPB e Lei nº 14.263/2026",
       "url_tabela": "https://www.mppb.mp.br/index.php/pt/transparencia/portal-da-transparencia/gestao-de-pessoas",
       "historico_normativo": [
         {
@@ -1273,7 +1273,7 @@
       "status_tabela": "Tabela 2026 publicada",
       "faixa_resumo": "Médico: R$ 3.684,67–R$ 8.288,16; Enfermeiro: R$ 5.760,57–R$ 7.078,82; Téc. Enf.: R$ 4.032,39–R$ 4.280,45; Aux. Enf.: R$ 2.880,28–R$ 3.057,47",
       "evolucao": "Vertical por titulação sem interstício após estágio probatório (art. 13 da Lei nº 7.376/2003); horizontal em 7 níveis (I–VII).",
-      "alertas": "Norma instituidora: Lei nº 7.376/2003 (SAPL 9947), com cadeia de alterações nas Leis nº 8.357/2007, 8.359/2007, 8.551/2008, 8.556/2008, 8.701/2008, 8.705/2008 e 12.699/2023. Na Tabela SEAD/PB 2026 (págs. 3–5), os cargos de enfermagem têm vencimento unificado, enquanto médicos, dentistas e demais cargos têm Vencimento Básico e Adicional de Representação discriminados.",
+      "alertas": "Norma instituidora: Lei nº 7.376/2003, alterada pelas Leis nº 8.357/2007, 8.359/2007, 8.551/2008, 8.556/2008, 8.701/2008, 8.705/2008 e 12.699/2023. Na Tabela SEAD/PB 2026 (págs. 3–5), os cargos de enfermagem têm vencimento unificado, enquanto médicos, dentistas e demais cargos têm Vencimento Básico e Adicional de Representação discriminados.",
       "fonte_tabela": "SEAD/PB — Padrão Remuneratório 2026 (págs. 3–5)",
       "url_tabela": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf",
       "historico_normativo": [
@@ -1290,7 +1290,7 @@
         {
           "data": "2023-06-01",
           "norma": "Lei nº 12.699/2023",
-          "efeito": "Alteração superveniente registrada na auditoria GEDIV"
+          "efeito": "Alteração posterior do plano de carreira"
         },
         {
           "data": "2026-04-23",
@@ -1359,7 +1359,7 @@
       "url_ultima_alteracao": "https://sapl.al.pb.leg.br/norma/19111",
       "status_tabela": "Reajuste 2026 linear (+10%)",
       "faixa_resumo": "Sem tabela nominal 2026 publicada pela SEAD; aplica-se o reajuste linear de +10% (art. 4º da Lei nº 14.381/2026) sobre a estrutura remuneratória da autarquia.",
-      "evolucao": "Quadro Permanente Estatutário previsto na Lei nº 5.265/1990 (SAPL 4869); critérios completos de progressão vigentes aguardam consolidação normativa junto à autarquia.",
+      "evolucao": "Quadro Permanente Estatutário previsto na Lei nº 5.265/1990; os critérios completos de progressão vigentes aguardam consolidação normativa junto à autarquia.",
       "alertas": "Na ADI 7.218/PB, o STF declarou inconstitucionalidade parcial (com modulação de 24 meses) sobre cargos jurídicos da autarquia (Advogado — Anexo II e Procurador — Anexo V). A ADPF 243 tratou de plano anterior. Sem tabela nominal 2026 publicada pela SEAD.",
       "fonte_tabela": "Art. 4º da Lei nº 14.381/2026 (reajuste linear)",
       "url_tabela": "https://sapl.al.pb.leg.br/norma/19111",
@@ -1437,7 +1437,7 @@
       "status_tabela": "Anexo em PDF (2024/2026)",
       "faixa_resumo": "Vencimento Básico (Anexo IV, 30 níveis) + Adic. Representação + GCEX; revisão 2026 no PDF da Lei nº 14.389/2026",
       "evolucao": "30 níveis; progressão de 1 nível/ano + avaliação + 20–40h/ano; por titulação: +4 níveis (esp.) até +7 (doutorado).",
-      "alertas": "Transparência TCE-PB ainda linka tabela estática defasada de abr/2023; conferir Anexo IV e Lei nº 14.389/2026.",
+      "alertas": "Para valores vigentes, consulte o Anexo IV da Lei nº 13.236/2024 combinado com a revisão geral da Lei nº 14.389/2026 (páginas estáticas anteriores do órgão podem ainda referir-se à tabela de abr/2023).",
       "fonte_tabela": "Anexo IV da Lei nº 13.236/2024 + Lei nº 14.389/2026",
       "url_tabela": "https://tce.pb.gov.br/wp-content/uploads/2026/07/NOVOPLANODECARGOSLein13.236_20241.pdf",
       "historico_normativo": [
@@ -1809,7 +1809,7 @@
       "regime": "Vencimento básico (2026)",
       "inicial": 5197.5,
       "final": 7420.88,
-      "fonte": "Anexo I da Lei nº 14.259/2026 (SAPL 18530, pág. 2)",
+      "fonte": "Anexo I da Lei nº 14.259/2026 (DOE-PB de 13/02/2026, pág. 2)",
       "url": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2026/18530/14259.pdf"
     },
     {
@@ -1818,7 +1818,7 @@
       "regime": "Vencimento básico (2026)",
       "inicial": 4042.5,
       "final": 5948.25,
-      "fonte": "Anexo I da Lei nº 14.259/2026 (SAPL 18530, pág. 2)",
+      "fonte": "Anexo I da Lei nº 14.259/2026 (DOE-PB de 13/02/2026, pág. 2)",
       "url": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2026/18530/14259.pdf"
     },
     {
@@ -1908,74 +1908,74 @@
   "auditGovernance": [
     {
       "categoria": "Tabelas nominais 2026",
-      "planos": "19 categorias publicadas (SEAD/PB e DPE-PB)",
+      "planos": "19 carreiras e quadros (SEAD/PB e DPE-PB)",
       "status": "Atualizado",
-      "situacao": "Todas as 19 categorias com tabela nominal publicada em 2026 — incluindo DPS-1600 (duas áreas), GAJ-1700 (35 posições discriminadas), SAT-1900 (padrão e decisão judicial como vencimento básico), ANS-900, PPGG-1100 e DPE-PB — foram transcritas célula a célula para consulta interativa.",
-      "acao": "Manter acompanhamento de novas leis ou republicações da Tabela Padrão SEAD/PB.",
+      "situacao": "As 19 carreiras e quadros com tabela nominal publicada em 2026 pela SEAD/PB e pela DPE-PB já permitem consulta direta por cargo, classe e nível na aba 2. Minha Remuneração.",
+      "acao": "Atualizar conforme novas leis ou novas edições da Tabela Padrão SEAD/PB.",
       "url": "https://transparencia.pb.gov.br/upload/SADDES202637630A_95491254.pdf"
     },
     {
-      "categoria": "Normas e fontes oficiais",
-      "planos": "Lei nº 13.099/2024, Decreto nº 41.415/2021, LC nº 190/2024, SSA, ANS, SUPLAN, UEPB e Militares",
+      "categoria": "Fontes oficiais de legislação",
+      "planos": "Normas instituidoras, alterações, regulamentos e estatuto geral",
       "status": "Atualizado",
-      "situacao": "Links diretos conferidos e corrigidos contra o SAPL/ALPB (incluindo Lei nº 13.099/2024 em SAPL 16721, Lei nº 14.377/2026 em SAPL 18736, Lei nº 8.634/2008 em SAPL 9056, Lei nº 5.265/1990 em SAPL 4869 e Lei nº 4.816/1986 em SAPL 4367) e listagem oficial ESPEP/SEAD para o Decreto nº 41.415/2021.",
-      "acao": "Revisão periódica de disponibilidade de URLs e eventuais normas alteradoras.",
-      "url": "https://sapl.al.pb.leg.br/norma/16721"
+      "situacao": "As fichas reúnem links diretos para os textos oficiais publicados no SAPL/ALPB, no Diário Oficial do Estado (DOE-PB) e no repositório da ESPEP/SEAD-PB.",
+      "acao": "Acompanhar novas leis, decretos regulamentares e alterações normativas.",
+      "url": "https://sapl.al.pb.leg.br/norma/pesquisar"
     },
     {
       "categoria": "Decisões judiciais",
       "planos": "DETRAN, FUNAD, IMEQ, JUCEP, SUPLAN, UEPB e PGE-PB (STF · ADI 7.218/PB)",
       "status": "Atualizado",
-      "situacao": "Efeitos da ADI 7.218/PB delimitados por entidade e cargo jurídico (modulação de 24 meses nas 5 autarquias/fundações; UEPB preservada em condição distinta; exclusividade da PGE-PB reafirmada).",
-      "acao": "Acompanhar eventual regulamentação ou transição ao fim do prazo de modulação.",
+      "situacao": "Os efeitos da ADI 7.218/PB estão delimitados por entidade e cargo jurídico (modulação de 24 meses nas 5 autarquias e fundações; UEPB preservada em condição distinta; exclusividade da PGE-PB reafirmada).",
+      "acao": "Acompanhar eventual regulamentação ou norma de transição ao término da modulação.",
       "url": "https://www.stf.jus.br/arquivo/informativo/documento/informativo1127.htm"
     },
     {
-      "categoria": "Transcrição pendente (Outros Poderes)",
+      "categoria": "Outros Poderes e órgãos autônomos",
       "planos": "ALPB, MPPB e TCE-PB",
-      "status": "Em aberto",
-      "situacao": "Normas e anexos remuneratórios oficiais existem em arquivos PDF ou planilhas (.ods) publicados pelos respectivos órgãos, mas ainda não possuem tabela transcrita por classe e nível neste portal.",
-      "acao": "Transcrever e validar os Anexos I–IV da Lei nº 12.730/2023 (ALPB), as planilhas 2026 do Portal da Transparência do MPPB e o Anexo IV da Lei nº 13.236/2024 com a revisão da Lei nº 14.389/2026 (TCE-PB).",
+      "status": "Em andamento",
+      "situacao": "As tabelas remuneratórias oficiais estão publicadas pelos respectivos órgãos (Lei nº 12.730/2023 na ALPB, Portal da Transparência do MPPB e Leis nº 13.236/2024 e 14.389/2026 no TCE-PB), ainda sem consulta interativa por classe e nível neste portal.",
+      "acao": "Integrar as tabelas oficiais à consulta por cargo, classe e nível.",
       "url": "https://sapl.al.pb.leg.br/norma/18747"
     },
     {
       "categoria": "Implantação futura (2027)",
       "planos": "TJPB (Lei nº 14.572/2026)",
-      "status": "Em aberto",
-      "situacao": "Novo PCCR do Poder Judiciário sancionado sem tabela monetária em anexo; o art. 101 atribui à DIFIN/TJPB a publicação da tabela conforme cronograma com efeitos financeiros a partir de janeiro de 2027.",
-      "acao": "Incorporar a tabela monetária oficial assim que publicada pela DIFIN/TJPB.",
+      "status": "Em andamento",
+      "situacao": "O novo PCCR do Poder Judiciário foi sancionado sem tabela monetária em anexo; o art. 101 atribui à DIFIN/TJPB a publicação da tabela conforme cronograma com efeitos financeiros a partir de janeiro de 2027.",
+      "acao": "Disponibilizar a tabela monetária oficial assim que publicada pela DIFIN/TJPB.",
       "url": "https://sapl.al.pb.leg.br/norma/19017"
     },
     {
       "categoria": "Reajuste linear sem tabela republicada",
       "planos": "Entidades da Administração Indireta (CEHAP, DETRAN, FUNAD, FUNDAC, IMEQ, JUCEP, SUPLAN, UEPB) e ATI-1300",
-      "status": "Em aberto",
-      "situacao": "A Lei nº 14.381/2026 concedeu reajuste linear de 10%, sem republicação consolidada de tabelas nominais pela SEAD para essas entidades. No caso do ATI-1300, permanece pendente confirmar se há quadro residual ativo ou absorção pelo Grupo AST.",
-      "acao": "Solicitar tabelas nominais vigentes aos setores de pessoal das entidades e confirmação cadastral do ATI-1300 à SEAD.",
+      "status": "Em andamento",
+      "situacao": "A Lei nº 14.381/2026 concedeu reajuste linear de 10%, sem republicação consolidada de tabelas nominais pela SEAD para essas entidades. No caso do ATI-1300, aguarda-se confirmação sobre permanência em quadro residual ou absorção pelo Grupo AST.",
+      "acao": "Atualizar conforme republicação oficial de tabelas pelas entidades e confirmação normativa do ATI-1300.",
       "url": "https://sapl.al.pb.leg.br/norma/19111"
     },
     {
-      "categoria": "Validação jurídica / documentação primária",
-      "planos": "DETRAN-PB, GAJ-1700 e DPS-1600 (Serviços Técnicos)",
-      "status": "Em aberto",
-      "situacao": "Estudos técnicos sem documento primário público anexado (DETRAN), interpretações administrativas adicionais sobre o art. 8º, § 2º da Lei nº 14.381/2026 (GAJ) e a divergência textual entre art. 1º e Anexo Único da Lei nº 14.377/2026 (DPS) aguardam consolidação ou manifestação formal dos órgãos competentes.",
-      "acao": "Manter ressalvas visíveis nas fichas e atualizar somente mediante publicação oficial ou parecer formal.",
+      "categoria": "Pontos em consolidação normativa",
+      "planos": "GAJ-1700 (Polícia Penal) e DPS-1600 (Serviços Técnicos)",
+      "status": "Em andamento",
+      "situacao": "No GAJ-1700, entendimentos adicionais sobre o art. 8º, § 2º da Lei nº 14.381/2026 dependem de manifestação jurídica formal; no DPS-1600, há divergência redacional entre o art. 1º e o Anexo Único da Lei nº 14.377/2026 quanto à área de Serviços Técnicos.",
+      "acao": "Atualizar as fichas mediante publicação de norma retificadora ou orientação jurídica oficial.",
       "url": "https://sapl.al.pb.leg.br/norma/18736"
     },
     {
       "categoria": "Regime próprio (CLT)",
       "planos": "PB Saúde",
-      "status": "Em aberto",
-      "situacao": "Última tabela salarial localizada refere-se à Resolução Normativa CONSAD nº 002/2024 (regime CLT, fora do alcance da Lei nº 14.381/2026), sem resolução posterior de 2025/2026 localizada.",
-      "acao": "Monitorar novas resoluções normativas do CONSAD/PB Saúde.",
+      "status": "Em andamento",
+      "situacao": "A última tabela salarial oficial localizada refere-se à Resolução Normativa CONSAD nº 002/2024 (regime CLT, fora do alcance da Lei nº 14.381/2026), sem resolução posterior de reajuste localizada.",
+      "acao": "Acompanhar novas resoluções normativas publicadas pelo CONSAD/PB Saúde.",
       "url": "https://pbsaude.pb.gov.br/resolucoes-normativas-1/ResoluoNormativaCONSADn0022024.pdf"
     },
     {
       "categoria": "Direitos e vantagens",
       "planos": "Seção Direitos e vantagens",
-      "status": "Em aberto",
-      "situacao": "Atualmente reúne 3 fichas completas de licenças gerais da LC nº 58/2003 (redação da LC nº 190/2024) e 7 normas transversais. Demais adicionais, gratificações, licenças e regras próprias de carreiras, CLT e militares seguem em levantamento.",
-      "acao": "Expandir progressivamente as fichas padronizadas de direitos e vantagens com base na legislação estadual.",
+      "status": "Em andamento",
+      "situacao": "Reúne atualmente 3 fichas completas de licenças estatutárias gerais da LC nº 58/2003 (redação da LC nº 190/2024) e 7 normas transversais de referência. Demais adicionais, gratificações, licenças e regras próprias de carreiras, CLT e militares serão incluídos progressivamente.",
+      "acao": "Ampliar gradualmente as orientações de direitos e vantagens conforme a legislação estadual vigente.",
       "url": "https://sapl.al.pb.leg.br/norma/16690"
     }
   ],
@@ -4949,7 +4949,7 @@
       "conferidoEm": "01/12/2026",
       "cargosAbrangidos": "Auditor Fiscal Tributário Estadual (AFTE) e Auditor/Agente Fiscal de Mercadorias em Trânsito (AFMT) — ambos compartilham a mesma matriz A–E × I–VII (arts. 4º–7º).",
       "estruturaResumo": "5 classes (A a E) × 7 níveis de referência (I a VII) = 35 posições — interstício horizontal reduzido para 3 anos pela Lei nº 14.379/2026.",
-      "notaEscopo": "Atualização legal de 2026 incorporada: a Lei nº 14.379/2026 (pub. 24/04/2026, efeitos desde 01/01/2026) reduziu o interstício da Promoção Funcional Horizontal de 5 para 3 anos (níveis II a VII atingíveis aos 3, 6, 9, 12, 15 e 18 anos), mantendo o interstício de 5 anos para a Promoção Funcional Vertical (art. 8º, parágrafo único, II).",
+      "notaEscopo": "Alteração legal vigente em 2026: a Lei nº 14.379/2026 (pub. 24/04/2026, efeitos desde 01/01/2026) reduziu o interstício da Promoção Funcional Horizontal de 5 para 3 anos (níveis II a VII atingíveis aos 3, 6, 9, 12, 15 e 18 anos), mantendo o interstício de 5 anos para a Promoção Funcional Vertical (art. 8º, parágrafo único, II).",
       "classes": [
         {
           "code": "E",
@@ -5434,7 +5434,7 @@
       "conferidoEm": "01/12/2026",
       "selectorLabel": "Selecione o regime de referência do TJPB (Lei nº 14.572/2026 vigente vs. Lei nº 9.586/2011 anterior/transitória)",
       "estruturaResumo": "Lei nº 14.572/2026 em vigor desde a publicação (DOE 27/06/2026; repub. 18/07/2026, art. 105): 17 padrões (A-I → D-II) e interstício imediato de 18 meses (art. 100), com cronograma diferenciado de implantação e efeitos financeiros entre out/2026 e dez/2029.",
-      "notaEscopo": "Vigência × implantação e efeitos na Lei nº 14.572/2026: (1) Entrada em vigor imediata na publicação — sancionada em 26/06/2026, publicada no DOE de 27/06/2026 e republicada em 18/07/2026 (art. 105), com criação da Classe D (arts. 6º, § 2º e 99) e redução imediata do interstício para 18 meses, revogando o antigo interstício de 2 anos da Lei nº 9.586/2011 (art. 100), mantidos provisoriamente apenas critérios e procedimentos operacionais compatíveis até novas resoluções do TJPB; (2) Out/2026: coluna inicial 'Atual (Out/26)' das tabelas do Anexo II (já com D-I e D-II); (3) Jan/2027: implantação, com reflexos financeiros, do reposicionamento extraordinário em +1 padrão na mesma classe ou promoção V→I seguinte, preservadas as datas individuais de interstício e excetuado o estágio probatório (art. 87 e art. 101, II); (4) Mar e Dez de 2027, 2028 e 2029: reajustes remuneratórios escalonados (Analista +2% mar/+8% dez; Técnico, Auxiliar e Oficial de Justiça +2% mar/+6% dez — art. 101, I e IV–VI, e Anexo II); (5) Dez/2027, Dez/2028 e Dez/2029: escalonamento da Gratificação de Gabinete para Analista (79% até nov/2027; 78% dez/2027–nov/2028; 77% dez/2028–nov/2029; 75% a partir de dez/2029 — art. 59, § 2º, I); (6) Out/2029: início de incidência dos novos percentuais do Adicional de Qualificação do art. 66 (art. 97 — com erro material de remissão ao 'art. 67' — e art. 101, III).",
+      "notaEscopo": "Vigência × implantação e efeitos na Lei nº 14.572/2026: (1) Entrada em vigor imediata na publicação — sancionada em 26/06/2026, publicada no DOE de 27/06/2026 e republicada em 18/07/2026 (art. 105), com criação da Classe D (arts. 6º, § 2º e 99) e redução imediata do interstício para 18 meses, revogando o antigo interstício de 2 anos da Lei nº 9.586/2011 (art. 100), mantidos provisoriamente apenas critérios e procedimentos operacionais compatíveis até novas resoluções do TJPB; (2) Out/2026: coluna inicial 'Atual (Out/26)' das tabelas do Anexo II (já com D-I e D-II); (3) Jan/2027: implantação, com reflexos financeiros, do reposicionamento extraordinário em +1 padrão na mesma classe ou promoção V→I seguinte, preservadas as datas individuais de interstício e excetuado o estágio probatório (art. 87 e art. 101, II); (4) Mar e Dez de 2027, 2028 e 2029: reajustes remuneratórios escalonados (Analista +2% mar/+8% dez; Técnico, Auxiliar e Oficial de Justiça +2% mar/+6% dez — art. 101, I e IV–VI, e Anexo II); (5) Dez/2027, Dez/2028 e Dez/2029: escalonamento da Gratificação de Gabinete para Analista (79% até nov/2027; 78% dez/2027–nov/2028; 77% dez/2028–nov/2029; 75% a partir de dez/2029 — art. 59, § 2º, I); (6) Out/2029: início de incidência dos novos percentuais do Adicional de Qualificação do art. 66 (art. 97 e art. 101, III).",
       "fonteTitulo": "Lei nº 14.572/2026 (DOE 27/06/2026; repub. 18/07/2026) e Lei nº 9.586/2011 (referência transitória do art. 100)",
       "fonteUrl": "https://sapl.al.pb.leg.br/norma/19017",
       "fontesAdicionais": [
@@ -10019,7 +10019,7 @@
               "VII": 4298.66
             }
           },
-          "caveat": "Ressalva legislativa verificada na Lei nº 14.377/2026 (SAPL 18736): o art. 1º menciona expressamente apenas a Área de Jornalismo, Publicidade e Propaganda, mas o Anexo Único da mesma lei publica ambas as tabelas (incluindo Serviços Técnicos), e a Tabela SEAD/PB 2026 (p. 13) apresenta os valores atualizados com +10% para esta área."
+          "caveat": "Atenção à redação da Lei nº 14.377/2026: o art. 1º menciona expressamente apenas a Área de Jornalismo, Publicidade e Propaganda, enquanto o Anexo Único da mesma lei publica ambas as tabelas (incluindo Serviços Técnicos), e a Tabela SEAD/PB 2026 (p. 13) apresenta os valores atualizados com +10% para esta área."
         }
       ]
     },
@@ -12140,7 +12140,7 @@
     "dpe": {
       "referenceDate": "13/02/2026",
       "vigenciaEfeitos": "01/01/2026",
-      "sourceTitle": "Anexo I da Lei nº 14.259/2026 (SAPL 18530 / DOE 13/02/2026, pág. 2)",
+      "sourceTitle": "Anexo I da Lei nº 14.259/2026 (DOE-PB de 13/02/2026, pág. 2)",
       "sourceUrl": "https://sapl.al.pb.leg.br/media/sapl/public/normajuridica/2026/18530/14259.pdf",
       "tables": [
         {
@@ -12211,7 +12211,7 @@
               "vencimento": 7420.88
             }
           ],
-          "caveat": "Valores do Anexo I da Lei nº 14.259/2026 (+10% com efeitos a partir de 01/01/2026). Prevalecem sobre tabelas defasadas de 2024 eventualmente exibidas na aba estática do site da DPE-PB."
+          "caveat": "Valores do Anexo I da Lei nº 14.259/2026 (+10% com efeitos a partir de 01/01/2026), que substituem as tabelas anteriores de 2024."
         },
         {
           "id": "dpe-tecnico",
